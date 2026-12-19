@@ -1,0 +1,106 @@
+import { createHmac, randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { NextRequest } from "next/server";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import type { POST as WebhookPost } from "@/app/api/webhooks/clerk/route";
+import type { Db } from "@/lib/db";
+import { places, users } from "@/lib/db/schema";
+
+const key = Buffer.from("cheap-eats-test-webhook-key-0123");
+const SECRET = `whsec_${key.toString("base64")}`;
+
+let POST: typeof WebhookPost;
+let db: Db;
+
+beforeAll(async () => {
+  vi.stubEnv("CLERK_WEBHOOK_SECRET", SECRET);
+  ({ POST } = await import("@/app/api/webhooks/clerk/route"));
+  ({ db } = await import("@/lib/db"));
+});
+
+/** Signs the body the way Clerk (Svix) does. */
+function clerkEvent(type: string, data: object, signingKey = key) {
+  const body = JSON.stringify({ type, object: "event", data });
+  const id = `msg_${randomUUID()}`;
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+  const signature = createHmac("sha256", signingKey)
+    .update(`${id}.${timestamp}.${body}`)
+    .digest("base64");
+  return new NextRequest("http://localhost/api/webhooks/clerk", {
+    method: "POST",
+    body,
+    headers: {
+      "content-type": "application/json",
+      "svix-id": id,
+      "svix-timestamp": timestamp,
+      "svix-signature": `v1,${signature}`,
+    },
+  });
+}
+
+const account = (id: string, username: string) => ({
+  id,
+  username,
+  image_url: `https://img.example.test/${username}.png`,
+});
+
+const rowsFor = (clerkId: string) =>
+  db.select().from(users).where(eq(users.clerkId, clerkId));
+
+describe("Clerk webhook", () => {
+  it("rejects a bad signature and writes nothing", async () => {
+    const forged = clerkEvent(
+      "user.created",
+      account("user_forged", "forged"),
+      Buffer.from("not-the-real-signing-key-at-all!"),
+    );
+    const response = await POST(forged);
+    expect(response.status).toBe(400);
+    expect(await rowsFor("user_forged")).toHaveLength(0);
+  });
+
+  it("stores a user once even when Clerk delivers user.created twice", async () => {
+    const created = account("user_twice", "twice");
+    expect((await POST(clerkEvent("user.created", created))).status).toBe(200);
+    expect((await POST(clerkEvent("user.created", created))).status).toBe(200);
+    expect(await rowsFor("user_twice")).toHaveLength(1);
+  });
+
+  it("applies user.updated to the username and avatar", async () => {
+    await POST(clerkEvent("user.created", account("user_rename", "before")));
+    await POST(clerkEvent("user.updated", account("user_rename", "after")));
+    const [row] = await rowsFor("user_rename");
+    expect(row.username).toBe("after");
+    expect(row.avatarUrl).toBe("https://img.example.test/after.png");
+  });
+
+  it("deletes a user who added a place and keeps the place", async () => {
+    await POST(clerkEvent("user.created", account("user_gone", "gone")));
+    const [user] = await rowsFor("user_gone");
+    const [place] = await db
+      .insert(places)
+      .values({
+        submittedBy: user.id,
+        name: "Warung Uji",
+        description: "A test warung for the webhook",
+        lat: "-8.65",
+        lng: "115.14",
+        area: "Canggu",
+        category: "warung",
+        priceRange: "<20k",
+      })
+      .returning();
+
+    const response = await POST(
+      clerkEvent("user.deleted", { id: "user_gone", deleted: true }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(await rowsFor("user_gone")).toHaveLength(0);
+    const [kept] = await db
+      .select()
+      .from(places)
+      .where(eq(places.id, place.id));
+    expect(kept.submittedBy).toBeNull();
+  });
+});

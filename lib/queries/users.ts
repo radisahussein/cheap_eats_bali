@@ -1,0 +1,56 @@
+import { and, asc, eq, like } from "drizzle-orm";
+import { db } from "../db";
+import { users } from "../db/schema";
+
+export type AppUser = typeof users.$inferSelect;
+
+/** Seeded demo accounts carry this Clerk-id prefix; real Clerk ids start with user_. */
+const DEMO_CLERK_ID = "demo:%";
+
+export async function findUserByClerkId(clerkId: string) {
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.clerkId, clerkId))
+    .limit(1);
+  return user ?? null;
+}
+
+/** Creates or refreshes the app's copy of a Clerk account; safe to repeat. */
+export async function upsertClerkUser(account: {
+  clerkId: string;
+  username: string | null;
+  avatarUrl: string | null;
+}) {
+  const fields = {
+    username: account.username ?? `user_${account.clerkId.slice(-8)}`,
+    avatarUrl: account.avatarUrl,
+  };
+  const [user] = await db
+    .insert(users)
+    .values({ clerkId: account.clerkId, ...fields })
+    .onConflictDoUpdate({ target: users.clerkId, set: fields })
+    .returning();
+  return user;
+}
+
+export async function deleteClerkUser(clerkId: string) {
+  await db.delete(users).where(eq(users.clerkId, clerkId));
+}
+
+export async function listDemoUsers() {
+  return db
+    .select()
+    .from(users)
+    .where(like(users.clerkId, DEMO_CLERK_ID))
+    .orderBy(asc(users.role), asc(users.username));
+}
+
+export async function findDemoUser(id: string) {
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.id, id), like(users.clerkId, DEMO_CLERK_ID)))
+    .limit(1);
+  return user ?? null;
+}
