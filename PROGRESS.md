@@ -9,7 +9,7 @@
 
 | Task | Status | Commit |
 |------|--------|--------|
-| 1. Scaffold Next.js 15 + Bun | ✅ | `6324bf3` |
+| 1. Scaffold Next.js 16 + Bun | ✅ | `6324bf3` |
 | 2. Database Schema (Drizzle + Neon) | ✅ | `3ff9183` |
 | 3. Middleware (Arcjet + Clerk) | ✅ | `07f1e79` |
 | 4. Clerk Webhook + User Sync | ✅ | `b10f1c4` |
@@ -36,12 +36,37 @@
 
 ---
 
+## Foundation polish ✅ COMPLETE
+
+**Date:** 2026-12-20
+
+### What was done
+
+- Audit must-fixes: the build no longer needs `DATABASE_URL`; webhook foreign keys set null or cascade, the Clerk webhook upserts on `user.created` and `user.updated` and uses Clerk's `verifyWebhook` (svix removed); one review and one report per user and place; rating 1–5 check; `score` column dropped; Bayesian ranking (m = 3.5, C = 3) with reactions out of the rank; admin comes from `users.role` only; language from the saved cookie, then the browser.
+- Zero-config mode: without `DATABASE_URL`, `lib/db` runs PGlite in memory with the real migrations and a fixed seed of 30 fictional places, 87 reviews, reactions, tags and 6 demo users (one admin). `bun run db:seed` seeds a real database.
+- Auth: `lib/auth.ts` (`getCurrentUser`, `requireUser`, `requireAdmin`) uses Clerk when its keys are set, otherwise a cookie demo sign-in that production builds allow only with `DEMO_MODE=true`. `middleware.ts` became `proxy.ts`; Arcjet guards every mutation when `ARCJET_KEY` is set; PostHog loads only with a key.
+- `lib/env.ts` validates the environment once with Zod; a bad value fails `dev`, `build` and `start` with the variable named.
+- App shell from the design direction: Barlow fonts, light and dark tokens, top band with wordmark, menu panel, EN/ID switch, sign-in state, sample-data notice, home layout without the map, sign-in, admin stats, not found, forbidden and error pages. Starter files removed.
+
+### What was verified
+
+- `bun run lint`, `bun run type-check`, `bun run test` (unit, component and integration on the local database) and `bun run test:e2e` (Playwright, desktop and phone) pass.
+- `bun run build` and `bun run dev` work with no environment variables.
+
+### Left for later parts
+
+- CI workflow (build step, pinned Bun, tests in the pre-commit hook).
+- `timestamptz` columns.
+- Neon needs `bun run db:migrate` for `0001_integrity_fixes` before the next deploy; it fails if duplicate reviews or reports already exist.
+
+---
+
 ## Phase 2: Map & Discovery 🔜 NEXT
 
 **Before starting Phase 2:**
 1. Merge `phase/1-foundation` → `stage`
 2. Create `phase/2-map` branch off `stage`
-3. Tasks: Nav, Place Queries, Bali Map Component
+3. Tasks: Place queries, Bali map component, search and filters (the nav and shell are done)
 
 ---
 

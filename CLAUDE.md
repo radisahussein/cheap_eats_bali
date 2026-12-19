@@ -8,7 +8,7 @@
 - Max 3 attempts to solve/fix something. If exceeded, ask user with: the issue + your suggested solutions.
 
 ## Stack
-- Next.js 15 (App Router) + Bun + TypeScript
+- Next.js 16 (App Router) + Bun + TypeScript
 - Drizzle ORM → Neon Postgres (serverless)
 - Clerk (auth) · Cloudinary (images) · Arcjet (security) · PostHog (analytics)
 - Leaflet + OpenStreetMap (map — 2D top-down only, Bali bounds only)
@@ -33,8 +33,8 @@
 - Current free services: Neon, Clerk, Cloudinary (25GB), Arcjet, PostHog, Vercel, OpenStreetMap/Leaflet.
 
 ## Security
-- Arcjet middleware on all mutation routes (rate limit + bot protection + shield).
-- Clerk middleware for all auth-required routes.
+- Arcjet in `proxy.ts` on every mutation (rate limit + bot protection + shield) when `ARCJET_KEY` is set.
+- Auth-required pages and actions call `requireUser()` / `requireAdmin()` from `lib/auth.ts` (Clerk when its keys are set, the demo sign-in otherwise).
 - Zod validates all inputs at every boundary before any DB write.
 - Drizzle only — no raw SQL.
 - Signed Cloudinary upload URLs only (no direct client uploads).
