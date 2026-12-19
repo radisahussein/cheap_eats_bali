@@ -1,17 +1,16 @@
+import { cookies, headers } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
+import { LOCALE_COOKIE } from "@/lib/constants";
+import { pickLocale } from "./locale";
 
-const locales = ["en", "id"] as const;
-const defaultLocale = "en";
-
-export default getRequestConfig(async ({ requestLocale }) => {
-  const requested = await requestLocale;
-  const locale =
-    requested && (locales as readonly string[]).includes(requested)
-      ? requested
-      : defaultLocale;
-
+export default getRequestConfig(async () => {
+  const locale = pickLocale(
+    (await cookies()).get(LOCALE_COOKIE)?.value,
+    (await headers()).get("accept-language"),
+  );
   return {
     locale,
+    timeZone: "Asia/Makassar",
     messages: (await import(`./messages/${locale}.json`)).default,
   };
 });
