@@ -1,26 +1,240 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  color-scheme: light dark;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #f1f4f9;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --text: #1e1a17;
+  --text-muted: #5e564e;
+  --text-placeholder: #6b645c;
+  --line: #dce2eb;
+  --line-strong: #7c8799;
+  --band: #2456c4;
+  --band-hover: #1c449c;
+  --on-band: #ffffff;
+  --on-band-muted: #dce6fb;
+  --on-band-button-text: #1c449c;
+  --brand: #2456c4;
+  --brand-hover: #1c449c;
+  --on-brand: #ffffff;
+  --brand-text: #2456c4;
+  --brand-tint: #eef3fd;
+  --brand-tint-text: #1c449c;
+  --accent: #bf311c;
+  --on-accent: #ffffff;
+  --danger: #9e2814;
+  --danger-tint: #fdece8;
+  --success: #2d6b35;
+  --success-tint: #e9f4ea;
+  --warning: #7a5200;
+  --warning-tint: #fdf5df;
+  --star: #f2b21b;
+  --focus: #2456c4;
+  --skeleton: #e3e8f0;
+  --selection: #dce6fb;
+
+  --elev-1: 0 1px 2px rgb(16 24 40 / 0.14), 0 2px 6px rgb(16 24 40 / 0.1);
+  --elev-2: 0 4px 8px rgb(16 24 40 / 0.1), 0 12px 24px rgb(16 24 40 / 0.14);
+  --elev-sheet: 0 -6px 24px rgb(16 24 40 / 0.16);
+  --raised-border: transparent;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 120ms;
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-sheet-in: 320ms;
+  --dur-sheet-out: 240ms;
+  --dur-toast-in: 300ms;
+  --dur-toast-out: 200ms;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #0d1320;
+    --surface: #161d2c;
+    --surface-raised: #1e2738;
+    --text: #edf1f7;
+    --text-muted: #a3adbf;
+    --text-placeholder: #a3adbf;
+    --line: #29344a;
+    --line-strong: #5e6b85;
+    --band: #1a3670;
+    --band-hover: #22458a;
+    --on-band-muted: #c9d6f5;
+    --brand: #7ba0f5;
+    --brand-hover: #9ab7f8;
+    --on-brand: #0d1320;
+    --brand-text: #8fb0f7;
+    --brand-tint: #1f2e52;
+    --brand-tint-text: #bcd0fa;
+    --accent: #ff7a63;
+    --on-accent: #1b0a06;
+    --danger: #ff8a78;
+    --danger-tint: #3a1a16;
+    --success: #7acb86;
+    --success-tint: #16301d;
+    --warning: #f3c44f;
+    --warning-tint: #33290f;
+    --star: #f3c44f;
+    --focus: #8fb0f7;
+    --skeleton: #232d40;
+    --selection: #1f2e52;
+
+    --elev-1: 0 1px 2px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.35);
+    --elev-2: 0 4px 8px rgb(0 0 0 / 0.35), 0 12px 24px rgb(0 0 0 / 0.5);
+    --elev-sheet: 0 -6px 24px rgb(0 0 0 / 0.5);
+    --raised-border: var(--line);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-placeholder: var(--text-placeholder);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-raised-border: var(--raised-border);
+  --color-band: var(--band);
+  --color-band-hover: var(--band-hover);
+  --color-on-band: var(--on-band);
+  --color-on-band-muted: var(--on-band-muted);
+  --color-on-band-button-text: var(--on-band-button-text);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-on-brand: var(--on-brand);
+  --color-brand-text: var(--brand-text);
+  --color-brand-tint: var(--brand-tint);
+  --color-brand-tint-text: var(--brand-tint-text);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-success: var(--success);
+  --color-success-tint: var(--success-tint);
+  --color-warning: var(--warning);
+  --color-warning-tint: var(--warning-tint);
+  --color-star: var(--star);
+  --color-skeleton: var(--skeleton);
+
+  --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), var(--font-barlow), sans-serif;
+
+  --shadow-1: var(--elev-1);
+  --shadow-2: var(--elev-2);
+  --shadow-sheet: var(--elev-sheet);
+}
+
+@theme {
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-md: 1.0625rem;
+  --text-md--line-height: 1.5rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.875rem;
+  --text-display-sm: 2.125rem;
+  --text-display-sm--line-height: 2.125rem;
+  --text-display: 2.75rem;
+  --text-display--line-height: 2.625rem;
+  --text-display-lg: 3.5rem;
+  --text-display-lg--line-height: 3.25rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--text);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    caret-color: var(--brand);
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  ::selection {
+    background: var(--selection);
+    color: var(--text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Inside the tarp band the ring is white in both themes. */
+  .band :focus-visible {
+    outline-color: var(--on-band);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  a {
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Press feedback for buttons, chips and round buttons. */
+@utility pressable {
+  transition-property: transform, background-color, color, border-color;
+  transition-duration:
+    var(--dur-press), var(--dur-fast), var(--dur-fast), var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable:active {
+    transform: none;
+  }
+}
+
+/* Pages such as the map fill the screen below the band and scroll inside their own panels. */
+body:has([data-fills-viewport]) {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Hover only where a fine pointer can hover, so taps never leave a stuck hover state. */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
 }

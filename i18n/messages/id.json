@@ -1,43 +1,65 @@
 {
+  "metadata": {
+    "title": "Cheap Eats Bali: warung dan kaki lima murah",
+    "description": "Peta warung, kaki lima, dan food court murah di Bali, diisi oleh warga yang makan di sana. Tanpa iklan, tanpa tempat berbayar."
+  },
+  "shell": {
+    "skipToContent": "Langsung ke konten",
+    "home": "Cheap Eats Bali, kembali ke peta",
+    "sampleData": "Isinya masih data contoh untuk demo."
+  },
   "nav": {
-    "addPlace": "Tambah Tempat",
+    "menu": "Menu",
+    "accountMenu": "Menu untuk @{username}",
+    "map": "Peta",
+    "addPlace": "Tambah tempat",
+    "profile": "Profil saya",
     "signIn": "Masuk",
     "signOut": "Keluar",
-    "profile": "Profil Saya",
-    "admin": "Admin"
+    "admin": "Admin",
+    "language": "Bahasa",
+    "languageNames": {
+      "en": "English",
+      "id": "Bahasa Indonesia"
+    }
   },
-  "map": {
-    "searchPlaceholder": "Cari tempat...",
-    "filters": "Filter",
-    "area": "Area",
-    "price": "Harga",
-    "rating": "Rating",
-    "cuisine": "Masakan",
-    "category": "Kategori",
-    "tags": "Tag"
+  "home": {
+    "placesInView": "{count} tempat di area ini",
+    "sortShort": "Urut: paling direkomendasikan",
+    "sort": "Paling direkomendasikan",
+    "add": "Tambah",
+    "missingPlace": "Warung langgananmu belum ada? Tambahkan.",
+    "emptyTitle": "Belum ada tempat di sini.",
+    "emptyBody": "Tahu warung enak yang murah? Jadi yang pertama menambahkannya."
   },
-  "place": {
-    "addReview": "Tulis Ulasan",
-    "flag": "Laporkan",
-    "submit": "Tambah Tempat",
-    "name": "Nama Tempat",
-    "description": "Deskripsi",
-    "area": "Area",
-    "category": "Kategori",
-    "priceRange": "Kisaran Harga",
-    "priceNotes": "Catatan Harga (opsional)",
-    "photos": "Foto"
+  "signIn": {
+    "headline": "Makan enak, harga warung.",
+    "pitch": "Masuk untuk menambah tempat, menulis ulasan dan memberi tag.",
+    "demoTitle": "Pilih akun demo",
+    "demoBody": "Salinan ini belum tersambung ke Clerk, jadi kamu masuk dengan akun contoh. Tanpa kata sandi.",
+    "demoAdmin": "Admin",
+    "demoUser": "Anggota",
+    "signInAs": "Masuk sebagai @{username}",
+    "offTitle": "Masuk belum tersedia di salinan ini.",
+    "forDevelopers": "Untuk pengembang",
+    "clerkKeys": "Isi NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY dan CLERK_SECRET_KEY untuk masuk lewat Clerk. Akun demo lalu otomatis mati.",
+    "demoModeKey": "Atau isi DEMO_MODE=true untuk memakai akun demo di build produksi."
   },
-  "review": {
-    "rating": "Rating",
-    "emojiTags": "Vibe",
-    "body": "Ulasan kamu (opsional)",
-    "submit": "Kirim Ulasan",
-    "upvote": "Bermanfaat"
+  "admin": {
+    "title": "Admin",
+    "places": "{count} tempat",
+    "reviews": "{count} ulasan",
+    "users": "{count} pengguna",
+    "reports": "{count} laporan aktif"
   },
-  "profile": {
-    "placesSubmitted": "Tempat Ditambahkan",
-    "reviewsWritten": "Ulasan Ditulis",
-    "joinedDate": "Bergabung"
+  "status": {
+    "backToMap": "Kembali ke peta",
+    "reload": "Muat ulang",
+    "notFoundTitle": "Halaman ini tidak ditemukan.",
+    "notFoundBody": "Mungkin sudah dipindah atau link-nya salah.",
+    "forbiddenTitle": "Halaman ini khusus admin.",
+    "forbiddenBody": "Akun ini tidak punya akses admin.",
+    "errorTitle": "Ada yang salah di pihak kami.",
+    "errorBody": "Coba muat ulang halaman ini. Kalau masih gagal, kembali lagi nanti."
   }
 }

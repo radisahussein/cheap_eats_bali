@@ -1,43 +1,65 @@
 {
+  "metadata": {
+    "title": "Cheap Eats Bali: cheap warungs and street food",
+    "description": "A map of cheap warungs, street food and food courts in Bali, added by the people who eat there. No ads, no paid spots."
+  },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "home": "Cheap Eats Bali, back to the map",
+    "sampleData": "These are sample places for the demo."
+  },
   "nav": {
-    "addPlace": "Add Place",
-    "signIn": "Sign In",
-    "signOut": "Sign Out",
-    "profile": "My Profile",
-    "admin": "Admin"
+    "menu": "Menu",
+    "accountMenu": "Menu for @{username}",
+    "map": "Map",
+    "addPlace": "Add a place",
+    "profile": "My profile",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "admin": "Admin",
+    "language": "Language",
+    "languageNames": {
+      "en": "English",
+      "id": "Bahasa Indonesia"
+    }
   },
-  "map": {
-    "searchPlaceholder": "Search places...",
-    "filters": "Filters",
-    "area": "Area",
-    "price": "Price",
-    "rating": "Rating",
-    "cuisine": "Cuisine",
-    "category": "Category",
-    "tags": "Tags"
+  "home": {
+    "placesInView": "{count, plural, one {# place in view} other {# places in view}}",
+    "sortShort": "Sort: most recommended first",
+    "sort": "Most recommended first",
+    "add": "Add",
+    "missingPlace": "Your regular warung isn't here yet? Add it.",
+    "emptyTitle": "No places here yet.",
+    "emptyBody": "Know a good, cheap warung? Be the first to add it."
   },
-  "place": {
-    "addReview": "Write a Review",
-    "flag": "Report",
-    "submit": "Submit Place",
-    "name": "Place Name",
-    "description": "Description",
-    "area": "Area",
-    "category": "Category",
-    "priceRange": "Price Range",
-    "priceNotes": "Price Notes (optional)",
-    "photos": "Photos"
+  "signIn": {
+    "headline": "Good food, warung prices.",
+    "pitch": "Sign in to add places, write reviews and add tags.",
+    "demoTitle": "Choose a demo account",
+    "demoBody": "This copy isn't connected to Clerk, so you sign in with a sample account. No password needed.",
+    "demoAdmin": "Admin",
+    "demoUser": "Member",
+    "signInAs": "Sign in as @{username}",
+    "offTitle": "Sign-in isn't set up on this copy.",
+    "forDevelopers": "For developers",
+    "clerkKeys": "Set NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY and CLERK_SECRET_KEY to sign in with Clerk. The demo accounts then switch off.",
+    "demoModeKey": "Or set DEMO_MODE=true to use the demo accounts in a production build."
   },
-  "review": {
-    "rating": "Rating",
-    "emojiTags": "Vibe",
-    "body": "Your review (optional)",
-    "submit": "Submit Review",
-    "upvote": "Helpful"
+  "admin": {
+    "title": "Admin",
+    "places": "{count, plural, one {# place} other {# places}}",
+    "reviews": "{count, plural, one {# review} other {# reviews}}",
+    "users": "{count, plural, one {# user} other {# users}}",
+    "reports": "{count, plural, one {# open report} other {# open reports}}"
   },
-  "profile": {
-    "placesSubmitted": "Places Submitted",
-    "reviewsWritten": "Reviews Written",
-    "joinedDate": "Joined"
+  "status": {
+    "backToMap": "Back to the map",
+    "reload": "Reload",
+    "notFoundTitle": "This page wasn't found.",
+    "notFoundBody": "It may have moved, or the link is wrong.",
+    "forbiddenTitle": "This page is for admins only.",
+    "forbiddenBody": "This account doesn't have admin access.",
+    "errorTitle": "Something went wrong on our side.",
+    "errorBody": "Try reloading the page. If it still fails, come back a bit later."
   }
 }

@@ -1,33 +1,73 @@
 import { ClerkProvider } from "@clerk/nextjs";
-import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Barlow, Barlow_Condensed } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
+import { Analytics } from "@/components/analytics";
+import { Band } from "@/components/shell/band";
+import { authMode, env } from "@/lib/env";
 import "./globals.css";
 
-const geist = Geist({ subsets: ["latin"] });
+const barlow = Barlow({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-barlow",
+  display: "swap",
+});
+const barlowCondensed = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["700"],
+  variable: "--font-barlow-condensed",
+  display: "swap",
+});
 
-export const metadata: Metadata = {
-  title: "Cheap Eats Bali",
-  description: "Discover local, underrated, affordable food in Bali",
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("metadata");
+  return { title: t("title"), description: t("description") };
+}
+
+// Android's browser bar takes the colour of the tarp band.
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#2456C4" },
+    { media: "(prefers-color-scheme: dark)", color: "#1A3670" },
+  ],
 };
 
 export default async function RootLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
-  const locale = await getLocale();
-  const messages = await getMessages();
-  return (
-    <ClerkProvider>
-      <html lang={locale}>
-        <body className={geist.className}>
-          <NextIntlClientProvider messages={messages}>
-            {children}
-          </NextIntlClientProvider>
-        </body>
-      </html>
-    </ClerkProvider>
+  const [locale, t] = await Promise.all([
+    getLocale(),
+    getTranslations("shell"),
+  ]);
+  const page = (
+    <html
+      lang={locale}
+      className={`${barlow.variable} ${barlowCondensed.variable}`}
+    >
+      <body className="flex min-h-dvh flex-col antialiased">
+        <a
+          href="#main"
+          className="sr-only rounded-md bg-surface-raised px-4 py-3 font-semibold text-text shadow-2 focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[1400]"
+        >
+          {t("skipToContent")}
+        </a>
+        <NextIntlClientProvider>
+          <Band />
+          {children}
+        </NextIntlClientProvider>
+        <Analytics
+          apiKey={env.NEXT_PUBLIC_POSTHOG_KEY}
+          apiHost={env.NEXT_PUBLIC_POSTHOG_HOST}
+        />
+      </body>
+    </html>
   );
+  // Without Clerk keys the provider is left out, so Clerk never starts its keyless mode.
+  return authMode === "clerk" ? <ClerkProvider>{page}</ClerkProvider> : page;
 }

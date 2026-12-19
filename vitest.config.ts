@@ -7,6 +7,9 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["__tests__/**/*.test.{ts,tsx}"],
+    // The first query in a file starts PGlite and applies every migration,
+    // which takes several seconds while test files run in parallel.
+    testTimeout: 20_000,
     // Tests always run on the built-in sample database with no outside
     // services, even when a developer's shell or .env.local sets real keys.
     env: {

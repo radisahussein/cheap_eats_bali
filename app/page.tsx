@@ -1,65 +1,78 @@
-import Image from "next/image";
+import { Plus } from "lucide-react";
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { buttonStyles } from "@/components/ui/styles";
+import { countActivePlaces } from "@/lib/queries/places";
 
-export default function Home() {
+/**
+ * The home layout: a bottom sheet on phones and a left panel on desktop, beside the map area.
+ * The map, pins and list rows fill these regions in the next part.
+ */
+export default async function Home() {
+  const [count, t, tNav] = await Promise.all([
+    countActivePlaces(),
+    getTranslations("home"),
+    getTranslations("nav"),
+  ]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main
+      id="main"
+      data-fills-viewport
+      className="relative flex min-h-0 flex-1"
+    >
+      <section
+        aria-labelledby="results-heading"
+        className="fixed inset-x-0 bottom-0 z-[1100] flex flex-col rounded-t-lg bg-surface pb-[env(safe-area-inset-bottom)] shadow-sheet lg:static lg:z-auto lg:w-[360px] lg:shrink-0 lg:overflow-y-auto lg:rounded-none lg:border-r lg:border-line lg:pb-0 lg:shadow-none xl:w-[400px]"
+      >
+        <div
+          aria-hidden="true"
+          className="mx-auto mt-2 mb-2 h-1 w-9 rounded-full bg-line-strong/60 lg:hidden"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+        <div className="flex min-h-17 items-center gap-3 px-4 pb-3 lg:px-5 lg:pt-5">
+          <div className="min-w-0 flex-1">
+            <h1
+              id="results-heading"
+              className="text-md font-semibold tracking-[-0.005em] tabular lg:text-lg"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+              {count > 0 ? t("placesInView", { count }) : t("emptyTitle")}
+            </h1>
+            <p className="text-sm text-muted">
+              {count > 0 ? (
+                <>
+                  <span className="lg:hidden">{t("sortShort")}</span>
+                  <span className="max-lg:hidden">{t("sort")}</span>
+                </>
+              ) : (
+                t("emptyBody")
+              )}
+            </p>
+          </div>
+          <Link
+            href="/submit"
+            className={`${buttonStyles.secondary} h-9 px-3 lg:hidden`}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <Plus aria-hidden="true" />
+            {t("add")}
+          </Link>
         </div>
-      </main>
-    </div>
+        {count > 0 ? (
+          <Link
+            href="/submit"
+            className="border-t border-line px-5 py-3.5 text-base text-brand-text underline max-lg:hidden"
+          >
+            {t("missingPlace")}
+          </Link>
+        ) : (
+          <div className="px-5 pb-5 max-lg:hidden">
+            <Link href="/submit" className={buttonStyles.primary}>
+              <Plus aria-hidden="true" />
+              {tNav("addPlace")}
+            </Link>
+          </div>
+        )}
+      </section>
+      <div className="flex-1 bg-bg" />
+    </main>
   );
 }

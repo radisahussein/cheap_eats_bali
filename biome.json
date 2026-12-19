@@ -1,5 +1,6 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.4.16/schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "assist": {
     "enabled": true,
     "actions": {
@@ -24,11 +25,11 @@
     }
   },
   "css": {
-    "linter": {
-      "enabled": true
+    "parser": {
+      "tailwindDirectives": true
     }
   },
   "files": {
-    "includes": ["**", "!node_modules", "!.next", "!public", "!**/*.css"]
+    "includes": ["**", "!node_modules", "!.next", "!public"]
   }
 }
