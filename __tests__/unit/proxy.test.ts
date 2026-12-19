@@ -30,7 +30,7 @@ describe("proxy without Clerk keys", () => {
 
   it("leaves public pages and signed-in visitors alone", async () => {
     expect(await run("/")).toBeUndefined();
-    expect(await run("/profile/demo_ayu")).toBeUndefined();
+    expect(await run("/profile/ayu_demo")).toBeUndefined();
     expect(await run("/administrator")).toBeUndefined();
     expect(
       await run("/admin", "5eed0001-0000-4000-8000-000000000001"),

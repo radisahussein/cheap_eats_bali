@@ -63,14 +63,14 @@ function buildUsers() {
   const regular = DEMO_USERNAMES.map((name, i) => ({
     id: seedId(1, i + 1),
     clerkId: `demo:${name}`,
-    username: `demo_${name}`,
+    username: `${name}_demo`,
     role: "user" as const,
     createdAt: day("2026-08-01T02:00:00Z", i * 3),
   }));
   const admin = {
     id: seedId(1, 99),
     clerkId: "demo:admin",
-    username: "demo_admin",
+    username: "admin_demo",
     role: "admin" as const,
     createdAt: day("2026-07-20T02:00:00Z", 0),
   };
