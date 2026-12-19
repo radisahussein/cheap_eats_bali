@@ -1,9 +1,11 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   decimal,
   pgEnum,
   pgTable,
+  smallint,
   text,
   timestamp,
   unique,
@@ -38,7 +40,9 @@ export const users = pgTable("users", {
 
 export const places = pgTable("places", {
   id: uuid("id").primaryKey().defaultRandom(),
-  submittedBy: uuid("submitted_by").references(() => users.id),
+  submittedBy: uuid("submitted_by").references(() => users.id, {
+    onDelete: "set null",
+  }),
   name: text("name").notNull(),
   description: text("description").notNull(),
   lat: decimal("lat", { precision: 10, scale: 7 }).notNull(),
@@ -48,24 +52,32 @@ export const places = pgTable("places", {
   priceRange: priceRangeEnum("price_range").notNull(),
   priceNotes: text("price_notes"),
   cuisineTags: text("cuisine_tags").array().default([]),
-  score: decimal("score", { precision: 5, scale: 2 }).default("0"),
   status: placeStatusEnum("status").default("active").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const reviews = pgTable("reviews", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  placeId: uuid("place_id")
-    .references(() => places.id, { onDelete: "cascade" })
-    .notNull(),
-  userId: uuid("user_id").references(() => users.id),
-  rating: decimal("rating", { precision: 2, scale: 0 }).notNull(),
-  emojiTags: text("emoji_tags").array().default([]),
-  body: text("body"),
-  isAnonymous: boolean("is_anonymous").default(false).notNull(),
-  status: placeStatusEnum("status").default("active").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+export const reviews = pgTable(
+  "reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    placeId: uuid("place_id")
+      .references(() => places.id, { onDelete: "cascade" })
+      .notNull(),
+    userId: uuid("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    rating: smallint("rating").notNull(),
+    emojiTags: text("emoji_tags").array().default([]),
+    body: text("body"),
+    isAnonymous: boolean("is_anonymous").default(false).notNull(),
+    status: placeStatusEnum("status").default("active").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [
+    unique().on(t.placeId, t.userId),
+    check("reviews_rating_range", sql`${t.rating} between 1 and 5`),
+  ],
+);
 
 export const placeImages = pgTable("place_images", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -75,7 +87,7 @@ export const placeImages = pgTable("place_images", {
   reviewId: uuid("review_id").references(() => reviews.id, {
     onDelete: "cascade",
   }),
-  userId: uuid("user_id").references(() => users.id),
+  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
   cloudinaryId: text("cloudinary_id").notNull(),
   url: text("url").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -90,7 +102,9 @@ export const placeReactions = pgTable(
       .notNull(),
     emoji: emojiEnum("emoji").notNull(),
     ipHash: text("ip_hash").notNull(),
-    userId: uuid("user_id").references(() => users.id),
+    userId: uuid("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (t) => [unique().on(t.placeId, t.ipHash, t.emoji)],
@@ -104,7 +118,7 @@ export const placeTags = pgTable(
       .references(() => places.id, { onDelete: "cascade" })
       .notNull(),
     userId: uuid("user_id")
-      .references(() => users.id)
+      .references(() => users.id, { onDelete: "cascade" })
       .notNull(),
     tag: placeTagEnum("tag").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -120,22 +134,28 @@ export const reviewVotes = pgTable(
       .references(() => reviews.id, { onDelete: "cascade" })
       .notNull(),
     userId: uuid("user_id")
-      .references(() => users.id)
+      .references(() => users.id, { onDelete: "cascade" })
       .notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (t) => [unique().on(t.reviewId, t.userId)],
 );
 
-export const flags = pgTable("flags", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  targetType: flagTargetEnum("target_type").notNull(),
-  targetId: uuid("target_id").notNull(),
-  reportedBy: uuid("reported_by").references(() => users.id),
-  reason: text("reason").notNull(),
-  resolved: boolean("resolved").default(false).notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+export const flags = pgTable(
+  "flags",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    targetType: flagTargetEnum("target_type").notNull(),
+    targetId: uuid("target_id").notNull(),
+    reportedBy: uuid("reported_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    reason: text("reason").notNull(),
+    resolved: boolean("resolved").default(false).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (t) => [unique().on(t.targetType, t.targetId, t.reportedBy)],
+);
 
 export const usersRelations = relations(users, ({ many }) => ({
   places: many(places),

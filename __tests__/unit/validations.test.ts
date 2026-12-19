@@ -1,43 +1,97 @@
 import { describe, expect, it } from "vitest";
-import { placeSchema } from "@/lib/validations/place";
-import { reviewSchema } from "@/lib/validations/review";
+import { flagSchema } from "@/lib/validations/flag";
+import { placeSchema, placeTagSchema } from "@/lib/validations/place";
+import { reactionSchema, reviewSchema } from "@/lib/validations/review";
+
+const place = {
+  name: "Warung Enak",
+  description: "Good local warung with sambal matah",
+  lat: -8.65,
+  lng: 115.14,
+  area: "Canggu",
+  category: "warung",
+  priceRange: "<20k",
+};
+const uuid = "5eed0001-0000-4000-8000-000000000001";
 
 describe("placeSchema", () => {
-  it("rejects coordinates outside Bali", () => {
-    const result = placeSchema.safeParse({
-      name: "Test",
-      description: "Test description here",
-      lat: 40,
-      lng: 74,
-      area: "Canggu",
-      category: "warung",
-      priceRange: "<20k",
-    });
-    expect(result.success).toBe(false);
+  it("accepts a warung in Canggu", () => {
+    expect(placeSchema.safeParse(place).success).toBe(true);
   });
 
-  it("accepts valid Bali coordinates", () => {
-    const result = placeSchema.safeParse({
-      name: "Warung Enak",
-      description: "Good local warung",
-      lat: -8.5,
-      lng: 115.2,
-      area: "Canggu",
-      category: "warung",
-      priceRange: "<20k",
-    });
-    expect(result.success).toBe(true);
+  it("rejects coordinates far from Bali", () => {
+    expect(placeSchema.safeParse({ ...place, lat: 40, lng: 74 }).success).toBe(
+      false,
+    );
+  });
+
+  it("rejects Banyuwangi in East Java, just across the strait", () => {
+    const banyuwangi = { ...place, lat: -8.21, lng: 114.37 };
+    expect(placeSchema.safeParse(banyuwangi).success).toBe(false);
+  });
+
+  it("rejects a name that is only spaces and trims the rest", () => {
+    expect(placeSchema.safeParse({ ...place, name: "  " }).success).toBe(false);
+    const parsed = placeSchema.parse({ ...place, name: "  Warung Enak " });
+    expect(parsed.name).toBe("Warung Enak");
+  });
+
+  it("rejects an oversized or blank cuisine tag", () => {
+    const huge = { ...place, cuisineTags: ["x".repeat(100_000)] };
+    expect(placeSchema.safeParse(huge).success).toBe(false);
+    const blankTag = { ...place, cuisineTags: [" "] };
+    expect(placeSchema.safeParse(blankTag).success).toBe(false);
+  });
+});
+
+describe("placeTagSchema", () => {
+  it("accepts a known tag and rejects an invented one", () => {
+    expect(
+      placeTagSchema.safeParse({ placeId: uuid, tag: "cash_only" }).success,
+    ).toBe(true);
+    expect(
+      placeTagSchema.safeParse({ placeId: uuid, tag: "cheap" }).success,
+    ).toBe(false);
   });
 });
 
 describe("reviewSchema", () => {
-  it("rejects rating outside 1-5", () => {
-    const result = reviewSchema.safeParse({
-      placeId: "00000000-0000-0000-0000-000000000000",
-      rating: 6,
-      emojiTags: [],
-      isAnonymous: false,
-    });
-    expect(result.success).toBe(false);
+  const review = { placeId: uuid, rating: 4 };
+
+  it("accepts a 4-star review", () => {
+    expect(reviewSchema.safeParse(review).success).toBe(true);
+  });
+
+  it("rejects ratings outside 1 to 5 and fractional ratings", () => {
+    for (const rating of [0, 6, 3.6]) {
+      expect(reviewSchema.safeParse({ ...review, rating }).success).toBe(false);
+    }
+  });
+
+  it("rejects a place id that is not a uuid", () => {
+    expect(reviewSchema.safeParse({ ...review, placeId: "abc" }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe("reactionSchema", () => {
+  it("accepts only the six reactions", () => {
+    expect(
+      reactionSchema.safeParse({ placeId: uuid, emoji: "🔥" }).success,
+    ).toBe(true);
+    expect(
+      reactionSchema.safeParse({ placeId: uuid, emoji: "🍕" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("flagSchema", () => {
+  it("rejects a reason that is only spaces", () => {
+    const flag = { targetType: "place", targetId: uuid, reason: "     " };
+    expect(flagSchema.safeParse(flag).success).toBe(false);
+    expect(
+      flagSchema.safeParse({ ...flag, reason: "Closed for good" }).success,
+    ).toBe(true);
   });
 });

@@ -1,33 +1,40 @@
 import { describe, expect, it } from "vitest";
-import { computeScore } from "@/lib/ranking";
+import { RANKING_PRIOR_MEAN } from "@/lib/constants";
+import { computeScore as scoreFromTotals } from "@/lib/ranking";
+
+const many = (rating: number, count: number) =>
+  Array.from({ length: count }, () => rating);
+const computeScore = (ratings: number[]) =>
+  scoreFromTotals(
+    ratings.reduce((sum, rating) => sum + rating, 0),
+    ratings.length,
+  );
 
 describe("computeScore", () => {
-  it("returns 0 for no reviews or reactions", () => {
-    expect(computeScore([], 0)).toBe(0);
+  it("gives a place with no reviews the prior mean", () => {
+    expect(computeScore([])).toBe(RANKING_PRIOR_MEAN);
   });
 
-  it("weights registered reviews at 2x", () => {
-    const reviews = [{ rating: 4, isRegistered: true }];
-    expect(computeScore(reviews, 0)).toBe(4);
+  it("ranks forty reviews averaging 4.8 above a single 5-star review", () => {
+    const fortyGood = [...many(5, 32), ...many(4, 8)];
+    expect(fortyGood.reduce((a, b) => a + b) / 40).toBe(4.8);
+    expect(computeScore(fortyGood)).toBeGreaterThan(computeScore([5]));
   });
 
-  it("weights anonymous reviews at 1x", () => {
-    const reviews = [{ rating: 4, isRegistered: false }];
-    expect(computeScore(reviews, 0)).toBe(4);
+  it("moves toward the true average as reviews accumulate", () => {
+    expect(computeScore(many(5, 3))).toBeLessThan(computeScore(many(5, 30)));
+    expect(computeScore(many(5, 300))).toBeCloseTo(5, 1);
   });
 
-  it("blends registered and anonymous correctly", () => {
-    const reviews = [
-      { rating: 4, isRegistered: true },
-      { rating: 2, isRegistered: false },
-    ];
-    // (4*2 + 2*1) / (2+1) = 10/3 ≈ 3.33
-    expect(computeScore(reviews, 0)).toBeCloseTo(3.33, 1);
+  it("lets a low rating pull a place below an unreviewed one", () => {
+    expect(computeScore([2])).toBeLessThan(computeScore([]));
   });
 
-  it("adds reaction bonus", () => {
-    const score = computeScore([], 10);
-    // 10 * 0.5 / 1 = 5 (no reviews, divisor clamped to 1)
-    expect(score).toBeCloseTo(5, 1);
+  it("stays on the 1 to 5 star scale", () => {
+    for (const ratings of [many(1, 500), many(5, 500), [1, 5, 3]]) {
+      const score = computeScore(ratings);
+      expect(score).toBeGreaterThanOrEqual(1);
+      expect(score).toBeLessThanOrEqual(5);
+    }
   });
 });
