@@ -1,0 +1,82 @@
+import { z } from "zod";
+
+// An empty value (KEY= in a .env file or a blank Vercel field) means "not set".
+const blank = (value: unknown) => (value === "" ? undefined : value);
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(blank, schema.optional());
+
+const envSchema = z
+  .object({
+    NODE_ENV: z
+      .enum(["development", "production", "test"])
+      .default("development"),
+    DATABASE_URL: optional(z.url({ protocol: /^postgres(ql)?$/ })),
+    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: optional(z.string().startsWith("pk_")),
+    CLERK_SECRET_KEY: optional(z.string().startsWith("sk_")),
+    CLERK_WEBHOOK_SECRET: optional(z.string().startsWith("whsec_")),
+    DEMO_MODE: optional(z.enum(["true", "false"])),
+    ARCJET_KEY: optional(z.string().startsWith("ajkey_")),
+    NEXT_PUBLIC_POSTHOG_KEY: optional(z.string()),
+    NEXT_PUBLIC_POSTHOG_HOST: z.preprocess(
+      blank,
+      z.url().default("https://us.i.posthog.com"),
+    ),
+    NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: optional(z.string()),
+    CLOUDINARY_API_KEY: optional(z.string()),
+    CLOUDINARY_API_SECRET: optional(z.string()),
+    NEXT_PUBLIC_APP_URL: optional(z.url()),
+  })
+  .superRefine((env, ctx) => {
+    const groups = [
+      ["NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "CLERK_SECRET_KEY"],
+      [
+        "NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME",
+        "CLOUDINARY_API_KEY",
+        "CLOUDINARY_API_SECRET",
+      ],
+    ] as const;
+    for (const keys of groups) {
+      const set = keys.filter((key) => env[key] !== undefined);
+      if (set.length > 0 && set.length < keys.length) {
+        ctx.addIssue({
+          code: "custom",
+          path: [keys.find((key) => env[key] === undefined) ?? keys[0]],
+          message: `Set all of ${keys.join(", ")}, or none of them.`,
+        });
+      }
+    }
+    if (env.DEMO_MODE === "true" && env.CLERK_SECRET_KEY) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["DEMO_MODE"],
+        message:
+          "DEMO_MODE=true cannot be combined with Clerk keys. Remove one of them.",
+      });
+    }
+  });
+
+export type Env = z.infer<typeof envSchema>;
+
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  const result = envSchema.safeParse(source);
+  if (!result.success) {
+    throw new Error(
+      `Invalid environment variables. Fix them in .env.local or your host's settings (see .env.example):\n${z.prettifyError(result.error)}`,
+    );
+  }
+  return result.data;
+}
+
+export type AuthMode = "clerk" | "demo" | "off";
+
+/** Clerk when its keys exist; otherwise the cookie-based demo sign-in, which a production build allows only with DEMO_MODE=true. */
+export function getAuthMode(env: Env): AuthMode {
+  if (env.CLERK_SECRET_KEY) return "clerk";
+  if (env.NODE_ENV !== "production" || env.DEMO_MODE === "true") return "demo";
+  return "off";
+}
+
+export const env = parseEnv(process.env);
+export const authMode = getAuthMode(env);
+/** Without DATABASE_URL the app runs on a built-in database filled with made-up sample places. */
+export const usesSampleData = !env.DATABASE_URL;

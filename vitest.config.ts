@@ -6,6 +6,18 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: "node",
+    include: ["__tests__/**/*.test.{ts,tsx}"],
+    // Tests always run on the built-in sample database with no outside
+    // services, even when a developer's shell or .env.local sets real keys.
+    env: {
+      DATABASE_URL: "",
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "",
+      CLERK_SECRET_KEY: "",
+      CLERK_WEBHOOK_SECRET: "",
+      ARCJET_KEY: "",
+      NEXT_PUBLIC_POSTHOG_KEY: "",
+      DEMO_MODE: "",
+    },
   },
   resolve: {
     alias: {

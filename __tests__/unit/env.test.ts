@@ -1,0 +1,76 @@
+import { describe, expect, it } from "vitest";
+import { getAuthMode, parseEnv } from "@/lib/env";
+
+const clerkKeys = {
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_abc",
+  CLERK_SECRET_KEY: "sk_test_abc",
+};
+
+describe("parseEnv", () => {
+  it("accepts an empty environment", () => {
+    const env = parseEnv({});
+    expect(env.DATABASE_URL).toBeUndefined();
+    expect(env.NEXT_PUBLIC_POSTHOG_HOST).toBe("https://us.i.posthog.com");
+  });
+
+  it("treats blank values as unset", () => {
+    expect(parseEnv({ DATABASE_URL: "", CLERK_SECRET_KEY: "" })).toMatchObject({
+      DATABASE_URL: undefined,
+      CLERK_SECRET_KEY: undefined,
+    });
+  });
+
+  it("accepts a Neon connection string", () => {
+    const url = "postgresql://user:pw@ep-x.neon.tech/neondb?sslmode=require";
+    expect(parseEnv({ DATABASE_URL: url }).DATABASE_URL).toBe(url);
+  });
+
+  it("names the missing Clerk key when only one is set", () => {
+    expect(() =>
+      parseEnv({ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_abc" }),
+    ).toThrow(/Set all of NEXT_PUBLIC_CLERK[\s\S]*at CLERK_SECRET_KEY/);
+  });
+
+  it("rejects a database URL that is not Postgres", () => {
+    expect(() => parseEnv({ DATABASE_URL: "mysql://x@y/z" })).toThrow(
+      /DATABASE_URL/,
+    );
+  });
+
+  it("rejects DEMO_MODE=true next to Clerk keys", () => {
+    expect(() => parseEnv({ ...clerkKeys, DEMO_MODE: "true" })).toThrow(
+      /DEMO_MODE=true cannot be combined with Clerk keys/,
+    );
+  });
+
+  it("requires all three Cloudinary values together", () => {
+    expect(() => parseEnv({ CLOUDINARY_API_KEY: "123" })).toThrow(
+      /NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME/,
+    );
+  });
+});
+
+describe("getAuthMode", () => {
+  it("uses Clerk whenever its keys exist", () => {
+    expect(
+      getAuthMode(parseEnv({ ...clerkKeys, NODE_ENV: "development" })),
+    ).toBe("clerk");
+    expect(
+      getAuthMode(parseEnv({ ...clerkKeys, NODE_ENV: "production" })),
+    ).toBe("clerk");
+  });
+
+  it("offers the demo sign-in in development without Clerk keys", () => {
+    expect(getAuthMode(parseEnv({ NODE_ENV: "development" }))).toBe("demo");
+  });
+
+  it("turns sign-in off in a production build unless DEMO_MODE=true", () => {
+    expect(getAuthMode(parseEnv({ NODE_ENV: "production" }))).toBe("off");
+    expect(
+      getAuthMode(parseEnv({ NODE_ENV: "production", DEMO_MODE: "false" })),
+    ).toBe("off");
+    expect(
+      getAuthMode(parseEnv({ NODE_ENV: "production", DEMO_MODE: "true" })),
+    ).toBe("demo");
+  });
+});
