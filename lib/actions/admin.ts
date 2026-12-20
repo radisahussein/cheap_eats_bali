@@ -106,13 +106,22 @@ export async function updatePlace(
     };
   }
   const { id, lat, lng, priceNotes, ...fields } = parsed.data;
+  const [current] = await db
+    .select({ priceRange: places.priceRange, priceNotes: places.priceNotes })
+    .from(places)
+    .where(eq(places.id, id));
+  if (!current) return failure("That place was not found.");
+  const notes = priceNotes || null;
+  const repriced =
+    current.priceRange !== fields.priceRange || current.priceNotes !== notes;
   const [place] = await db
     .update(places)
     .set({
       ...fields,
       lat: String(lat),
       lng: String(lng),
-      priceNotes: priceNotes || null,
+      priceNotes: notes,
+      ...(repriced && { pricesUpdatedAt: new Date() }),
     })
     .where(eq(places.id, id))
     .returning({ id: places.id });

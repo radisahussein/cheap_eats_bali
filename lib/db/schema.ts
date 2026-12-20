@@ -55,6 +55,8 @@ export const places = pgTable("places", {
   cuisineTags: text("cuisine_tags").array().default([]),
   status: placeStatusEnum("status").default("active").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  // Set by an admin's price edit; null while prices are as the place was added, and on places from before this column.
+  pricesUpdatedAt: timestamp("prices_updated_at"),
 });
 
 export const reviews = pgTable(

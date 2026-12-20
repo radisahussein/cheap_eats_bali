@@ -86,6 +86,22 @@ describe("ReactionsBar", () => {
     ).toBe("false");
   });
 
+  // The critique: a new place showed a wall of zeros; a count shows only once someone has used the reaction.
+  it("shows no count on a reaction nobody has used until it is pressed", async () => {
+    toggleReaction.mockResolvedValue({ success: true, data: { active: true } });
+    const user = userEvent.setup();
+    renderWithIntl(bar());
+    expect(screen.getByRole("button", { name: "Fire, 12" }).textContent).toBe(
+      "🔥12",
+    );
+    const meh = screen.getByRole("button", { name: "Meh, 0" });
+    expect(meh.textContent).toBe("😐");
+    await user.click(meh);
+    expect(screen.getByRole("button", { name: "Meh, 1" }).textContent).toBe(
+      "😐1",
+    );
+  });
+
   it("labels the buttons in Indonesian", () => {
     renderWithIntl(bar(), "id");
     expect(screen.getByRole("button", { name: "Mantap, 12" })).toBeTruthy();

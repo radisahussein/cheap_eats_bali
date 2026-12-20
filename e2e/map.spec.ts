@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
-import { byProject, quietMap } from "./helpers";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { byProject, quietMap, seededPlace } from "./helpers";
 
 // Returning visitors: the first-visit opening has its own test.
 test.beforeEach(async ({ context, baseURL }) => {
@@ -294,6 +294,31 @@ test("a search that finds nothing offers cuisines to try instead", async ({
   await expect(
     page.getByRole("searchbox", { name: "Search places" }),
   ).toHaveValue("");
+});
+
+// Design critique, place page on a phone: prices first, reactions after the actions, and a link back to the map.
+test("on a phone the place page leads with its prices and links back to the map", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    !testInfo.project.name.endsWith("phone"),
+    "Desktops show the actions in a column beside the prices",
+  );
+  const place = seededPlace("Warung Nasi Sambal Kebun");
+  await page.goto(`/places/${place.id}`);
+  const top = async (locator: Locator) =>
+    (await locator.boundingBox())?.y ?? Number.NaN;
+  const prices = await top(
+    page.getByRole("heading", { name: "What it costs" }),
+  );
+  const review = await top(page.getByRole("link", { name: "Write a review" }));
+  const reactions = await top(page.getByRole("group", { name: "Reactions" }));
+  expect(prices).toBeLessThan(review);
+  expect(review).toBeLessThan(reactions);
+
+  await page.getByRole("link", { name: "Map", exact: true }).click();
+  await expect(page).toHaveURL(`/?place=${place.id}`);
+  await expect(page.getByRole("article", { name: place.name })).toBeVisible();
 });
 
 /** Opens the phone's results list; on desktop the list is always open. */

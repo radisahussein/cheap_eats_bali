@@ -248,6 +248,7 @@
     "notFoundBody": "It may have been removed, or the link is wrong.",
     "reviewTitle": "This place is being reviewed.",
     "reviewBody": "An admin is checking reports about this place.",
+    "mapLink": "Map",
     "addedBy": "added by <user>@{username}</user>",
     "price": "What it costs",
     "pricesAsOf": "Prices as of {date}",

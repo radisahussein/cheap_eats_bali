@@ -1,0 +1,1 @@
+ALTER TABLE "places" ADD COLUMN "prices_updated_at" timestamp;

@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DEMO_USER_COOKIE } from "@/lib/constants";
 import { buildSeed } from "@/lib/db/seed";
@@ -63,6 +64,40 @@ describe("updatePlace", () => {
       values: { name: fixed.name, priceNotes: fixed.priceNotes },
       point: { lat: fixed.lat, lng: fixed.lng },
     });
+  });
+
+  // The critique: "Prices as of" showed the day a place was added, even after an admin changed its prices.
+  it("dates the price list to an admin's price edit, and keeps the date through other edits", async () => {
+    jar.set(DEMO_USER_COOKIE, admin.id);
+    const ctx = await load();
+    const place = await freshPlace(ctx, "Warung Harga Lama");
+    const added = new Date("2026-09-01T02:00:00Z");
+    await ctx.db
+      .update(ctx.schema.places)
+      .set({ createdAt: added, priceNotes: "Nasi campur 15rb" })
+      .where(eq(ctx.schema.places.id, place.id));
+    const unchanged = {
+      ...fixed,
+      priceRange: "<20k",
+      priceNotes: "Nasi campur 15rb",
+    };
+
+    await ctx.actions.updatePlace({ ...unchanged, id: place.id });
+    expect(
+      (await ctx.detail.getPlaceDetail(place.id))?.pricesUpdatedAt,
+    ).toEqual(added);
+
+    const edited = new Date();
+    await ctx.actions.updatePlace({
+      ...unchanged,
+      id: place.id,
+      priceNotes: "Nasi campur 18rb",
+    });
+    const repriced = await ctx.detail.getPlaceDetail(place.id);
+    expect(repriced?.pricesUpdatedAt.getTime()).toBeGreaterThanOrEqual(
+      edited.getTime(),
+    );
+    expect(repriced?.createdAt).toEqual(added);
   });
 
   it("refuses a member and a signed-out visitor, and changes nothing", async () => {

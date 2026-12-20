@@ -30,7 +30,7 @@ export interface ReviewItem {
   photos: string[];
 }
 
-interface PlaceDetail {
+export interface PlaceDetail {
   id: string;
   name: string;
   description: string;
@@ -44,6 +44,8 @@ interface PlaceDetail {
   /** Removed places are never returned. */
   status: Exclude<PlaceStatus, "removed">;
   createdAt: Date;
+  /** When the price range or list last changed: an admin's price edit, or else the day the place was added. */
+  pricesUpdatedAt: Date;
   submitter: { username: string; avatarUrl: string | null } | null;
   rating: number | null;
   reviewCount: number;
@@ -141,6 +143,7 @@ export async function getPlaceDetail(id: string): Promise<PlaceDetail | null> {
     cuisineTags: (place.cuisineTags ?? []) as Cuisine[],
     status,
     createdAt: place.createdAt,
+    pricesUpdatedAt: place.pricesUpdatedAt ?? place.createdAt,
     submitter: row.submitter
       ? { username: row.submitter, avatarUrl: row.submitterAvatar }
       : null,

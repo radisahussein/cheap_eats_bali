@@ -22,6 +22,13 @@
       "when": 1797768795273,
       "tag": "0002_user_suspended",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797799802481,
+      "tag": "0003_prices_updated_at",
+      "breakpoints": true
     }
   ]
 }

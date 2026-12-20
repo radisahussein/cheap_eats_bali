@@ -7,26 +7,22 @@ import { toggleReaction } from "@/lib/actions/reactions";
 import { EMOJI_REACTIONS, type EmojiReaction } from "@/lib/constants";
 import { useSaveToast } from "./use-save-toast";
 
-// The press pop takes 260 ms on the app's --ease-out curve.
-const POP = { duration: 0.26, ease: [0.23, 1, 0.32, 1] } as const;
+// A spring, not keyframes: a second tap mid-pop carries on from the current scale instead of restarting.
+const POP = { type: "spring", duration: 0.2, bounce: 0.3 } as const;
+const POP_SCALE = 1.12;
 
 interface State {
   counts: Record<string, number>;
   mine: EmojiReaction[];
 }
 
-/** Six emoji buttons that count instantly and roll back if the save fails; signed-out visitors can press them. */
-export function ReactionsBar({
-  placeId,
-  counts,
-  mine,
-}: {
-  placeId: string;
-  counts: { emoji: EmojiReaction; count: number }[];
-  mine: EmojiReaction[];
-}) {
-  const t = useTranslations("community");
-  const { say: _, fail, toast } = useSaveToast();
+/** Reaction counts that change on press and roll back with a toast if the save fails. */
+function useReactions(
+  placeId: string,
+  counts: { emoji: EmojiReaction; count: number }[],
+  mine: EmojiReaction[],
+) {
+  const { fail, toast } = useSaveToast();
   const [state, setState] = useState<State>({
     counts: Object.fromEntries(counts.map((c) => [c.emoji, c.count])),
     mine,
@@ -55,44 +51,82 @@ export function ReactionsBar({
     }
   }
 
+  return { state, popped, settle: () => setPopped(null), press, toast };
+}
+
+/** Six emoji buttons in one row; a count shows once someone has used it. Signed-out visitors can press them. */
+export function ReactionsBar({
+  placeId,
+  counts,
+  mine,
+}: {
+  placeId: string;
+  counts: { emoji: EmojiReaction; count: number }[];
+  mine: EmojiReaction[];
+}) {
+  const t = useTranslations("community");
+  const reactions = useReactions(placeId, counts, mine);
   return (
-    <fieldset className="grid min-w-0 grid-cols-3 gap-2">
+    <fieldset className="grid min-w-0 grid-cols-6 gap-1.5">
       <legend className="sr-only">{t("reactions")}</legend>
-      {EMOJI_REACTIONS.map((emoji) => {
-        const count = state.counts[emoji] ?? 0;
-        const pressed = state.mine.includes(emoji);
-        return (
-          <button
-            key={emoji}
-            type="button"
-            aria-pressed={pressed}
-            aria-label={t("reactionLabel", {
-              label: t(`reaction.${emoji}`),
-              count,
-            })}
-            onClick={() => press(emoji)}
-            className="pressable flex h-11 min-w-[52px] items-center justify-center gap-1.5 rounded-full border-[1.5px] border-line-strong px-3 text-base text-text not-aria-pressed:hover:bg-bg aria-pressed:border-brand aria-pressed:bg-brand-tint aria-pressed:text-brand-tint-text"
-          >
-            {/* A pressed reaction pops once; MotionConfig skips the scale for reduced motion. */}
-            <motion.span
-              aria-hidden="true"
-              className="inline-block"
-              animate={{ scale: popped === emoji ? [1, 1.25, 1] : 1 }}
-              transition={POP}
-              onAnimationComplete={() => setPopped(null)}
-            >
-              {emoji}
-            </motion.span>
-            <span
-              aria-hidden="true"
-              className={`text-sm tabular ${pressed ? "font-semibold" : ""}`}
-            >
-              {count}
-            </span>
-          </button>
-        );
-      })}
-      {toast}
+      {EMOJI_REACTIONS.map((emoji) => (
+        <ReactionButton
+          key={emoji}
+          emoji={emoji}
+          count={reactions.state.counts[emoji] ?? 0}
+          pressed={reactions.state.mine.includes(emoji)}
+          popped={reactions.popped === emoji}
+          onPress={() => reactions.press(emoji)}
+          onPopped={reactions.settle}
+        />
+      ))}
+      {reactions.toast}
     </fieldset>
+  );
+}
+
+function ReactionButton({
+  emoji,
+  count,
+  pressed,
+  popped,
+  onPress,
+  onPopped,
+}: {
+  emoji: EmojiReaction;
+  count: number;
+  pressed: boolean;
+  popped: boolean;
+  onPress: () => void;
+  onPopped: () => void;
+}) {
+  const t = useTranslations("community");
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      aria-label={t("reactionLabel", { label: t(`reaction.${emoji}`), count })}
+      onClick={onPress}
+      className="pressable flex h-11 min-w-0 items-center justify-center gap-1 rounded-full border-[1.5px] border-line-strong text-base text-text not-aria-pressed:hover:bg-bg aria-pressed:border-brand aria-pressed:bg-brand-tint aria-pressed:text-brand-tint-text"
+    >
+      {/* MotionConfig skips the scale for reduced motion. */}
+      <motion.span
+        aria-hidden="true"
+        className="inline-block"
+        animate={{ scale: popped ? POP_SCALE : 1 }}
+        transition={POP}
+        onAnimationComplete={() => popped && onPopped()}
+      >
+        {emoji}
+      </motion.span>
+      {count > 0 && (
+        <span
+          aria-hidden="true"
+          className={`text-sm tabular ${pressed ? "font-semibold" : ""}`}
+        >
+          {count}
+        </span>
+      )}
+    </button>
   );
 }

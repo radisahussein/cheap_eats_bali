@@ -4,7 +4,7 @@ import { db } from "../db";
 import { placeReactions, placeTags, reviews, reviewVotes } from "../db/schema";
 
 /** What the current visitor has already done on a place, so its buttons show as pressed. */
-interface ViewerState {
+export interface ViewerState {
   reactions: EmojiReaction[];
   tags: PlaceTag[];
   /** Reviews on this place the visitor wrote, anonymous ones included. */

@@ -248,6 +248,7 @@
     "notFoundBody": "Mungkin sudah dihapus atau link-nya salah.",
     "reviewTitle": "Tempat ini sedang ditinjau.",
     "reviewBody": "Admin sedang memeriksa laporan tentang tempat ini.",
+    "mapLink": "Peta",
     "addedBy": "ditambahkan oleh <user>@{username}</user>",
     "price": "Harga",
     "pricesAsOf": "Harga per {date}",
