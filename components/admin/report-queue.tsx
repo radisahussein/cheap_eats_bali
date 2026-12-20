@@ -49,8 +49,14 @@ export function ReportQueue({ items }: { items: ReportItem[] }) {
   const format = useFormatter();
   const { run, pending, toastView } = useModeration();
 
+  // Handling the last report empties the queue, and its toast (with Undo) must outlive the list.
   if (items.length === 0)
-    return <p className="py-6 text-base text-muted">{t("noReports")}</p>;
+    return (
+      <>
+        <p className="py-6 text-base text-muted">{t("noReports")}</p>
+        {toastView}
+      </>
+    );
   return (
     <>
       <ul>

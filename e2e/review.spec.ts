@@ -78,8 +78,9 @@ test("reviewing a place: sign in, rate, post, then react and tag", async ({
   await form.getByRole("checkbox", { name: "Post without my name" }).check();
   await form.getByRole("button", { name: "Post review" }).click();
 
-  await expect(page.getByText("Review posted.")).toBeVisible();
+  // The count changes once the page has refreshed, and the confirmation must still be showing after that.
   await expect(heading).toContainText(String(before + 1));
+  await expect(page.getByText("Review posted.")).toBeVisible();
   // Anonymous: the review shows "Anonymous", never the name, and its writer cannot mark it helpful.
   const mine = reviews
     .getByRole("listitem")

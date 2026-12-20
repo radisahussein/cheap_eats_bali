@@ -180,9 +180,9 @@ export default async function PlacePage({
               {place.reviewCount}
             </span>
           </h2>
-          {signedIn && viewer.ownReviewIds.length === 0 && (
-            <ReviewForm placeId={place.id} />
-          )}
+          {/* Mounted for every signed-in viewer, even after they reviewed: the refresh that follows posting
+              must not unmount the form, or its "Review posted." toast goes with it. Only the button opens it. */}
+          {signedIn && <ReviewForm placeId={place.id} />}
           {place.reviews.length > 0 ? (
             <ul>
               {place.reviews.map((review) => (
