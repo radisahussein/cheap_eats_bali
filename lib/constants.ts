@@ -136,6 +136,16 @@ export type FlagTarget = (typeof FLAG_TARGETS)[number];
 
 export const AUTO_FLAG_THRESHOLD = 3;
 
+/** The reasons the report form offers; the English wording is what an admin reads in the flag. */
+export const REPORT_REASONS = {
+  closed: "Closed for good",
+  notCheap: "Not cheap anymore",
+  wrongLocation: "Wrong location",
+  spam: "Spam or offensive",
+  other: "Something else",
+} as const;
+export type ReportReason = keyof typeof REPORT_REASONS;
+
 export const LOCALES = ["en", "id"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "en";

@@ -11,14 +11,21 @@ import { PlaceActions } from "@/components/place/place-actions";
 import { PriceBoardRows } from "@/components/place/price-board-rows";
 import { PriceTag } from "@/components/place/price-tag";
 import { Rating } from "@/components/place/rating";
+import { ReactionsBar } from "@/components/place/reactions-bar";
+import { ReportButton } from "@/components/place/report";
+import { ReviewActions } from "@/components/place/review-actions";
 import { ReviewCard } from "@/components/place/review-card";
+import { ReviewButton, ReviewForm } from "@/components/place/review-form";
+import { TagSection } from "@/components/place/tag-section";
 import { StatusPage } from "@/components/status-page";
 import { buttonStyles } from "@/components/ui/styles";
+import { getCurrentUser } from "@/lib/auth";
 import { DIRECTIONS_URL } from "@/lib/constants";
 import { env } from "@/lib/env";
-import { groupTags } from "@/lib/place-tags";
 import { priceBoard } from "@/lib/price-board";
 import { getPlaceDetail } from "@/lib/queries/place-detail";
+import { getViewerState } from "@/lib/queries/viewer-state";
+import { reactorHash } from "@/lib/reactor";
 
 const loadPlace = cache(async (rawId: string) => {
   const id = z.uuid().safeParse(rawId);
@@ -65,13 +72,16 @@ export default async function PlacePage({
 }) {
   const place = await loadPlace((await params).id);
   if (!place) notFound();
-  const [t, tPlace, tStatus, format, { added }] = await Promise.all([
-    getTranslations("placePage"),
-    getTranslations("place"),
-    getTranslations("status"),
-    getFormatter(),
-    searchParams,
-  ]);
+  const [t, tPlace, tCommunity, tStatus, format, { added }] = await Promise.all(
+    [
+      getTranslations("placePage"),
+      getTranslations("place"),
+      getTranslations("community"),
+      getTranslations("status"),
+      getFormatter(),
+      searchParams,
+    ],
+  );
 
   if (place.status === "flagged") {
     return (
@@ -83,8 +93,15 @@ export default async function PlacePage({
     );
   }
 
+  const user = await getCurrentUser();
+  const viewer = await getViewerState(
+    place.id,
+    user?.id ?? null,
+    await reactorHash(user?.id ?? null),
+    place.reviews.map((review) => review.id),
+  );
+  const signedIn = Boolean(user);
   const board = priceBoard(place.priceNotes);
-  const tagGroups = groupTags(place.tags);
   const priceLabel = tPlace(`priceFull.${place.priceRange}`);
   const meta = [
     tPlace(`category.${place.category}`),
@@ -157,25 +174,51 @@ export default async function PlacePage({
               {place.reviewCount}
             </span>
           </h2>
-          <div data-slot="review-form" />
+          {signedIn && viewer.ownReviewIds.length === 0 && (
+            <ReviewForm placeId={place.id} />
+          )}
           {place.reviews.length > 0 ? (
             <ul>
               {place.reviews.map((review) => (
-                <ReviewCard key={review.id} review={review} />
+                <ReviewCard key={review.id} review={review}>
+                  <ReviewActions
+                    reviewId={review.id}
+                    placeId={place.id}
+                    helpful={review.helpful}
+                    voted={viewer.votedReviewIds.includes(review.id)}
+                    isOwn={viewer.ownReviewIds.includes(review.id)}
+                    signedIn={signedIn}
+                  />
+                </ReviewCard>
               ))}
             </ul>
           ) : (
             <p className="text-base text-muted">{t("noReviews")}</p>
           )}
         </section>
-        <div data-slot="report" className="order-9 px-4 pt-8 lg:px-0" />
+        <div className="order-9 px-4 pt-8 lg:px-0">
+          <ReportButton
+            target={{ targetType: "place", targetId: place.id }}
+            label={tCommunity("reportPlace")}
+          />
+        </div>
       </div>
 
       <aside className="contents lg:sticky lg:top-8 lg:mt-4 lg:block lg:self-start">
         <div className="order-3 flex flex-col gap-2 px-4 pt-5 lg:px-0 lg:pt-0">
-          <div data-slot="review-button" />
+          {viewer.ownReviewIds.length === 0 && (
+            <ReviewButton
+              placeId={place.id}
+              signedIn={signedIn}
+              className={buttonStyles.primary}
+            />
+          )}
           <PlaceActions place={place} />
-          <div data-slot="reactions" />
+          <ReactionsBar
+            placeId={place.id}
+            counts={place.reactions}
+            mine={viewer.reactions}
+          />
         </div>
         <section aria-labelledby="location" className="order-6 px-4 lg:px-0">
           <h2 id="location" className={`${heading} lg:mt-8`}>
@@ -207,29 +250,12 @@ export default async function PlacePage({
           <h2 id="tags" className={heading}>
             {t("tags")}
           </h2>
-          {tagGroups.length > 0 ? (
-            tagGroups.map(({ group, tags }) => (
-              <div key={group} className="mb-3">
-                <h3 className="mb-2 text-sm font-medium text-muted">
-                  {tPlace(`tagGroup.${group}`)}
-                </h3>
-                <ul className="flex flex-wrap gap-2">
-                  {tags.map(({ tag, count }) => (
-                    <li
-                      key={tag}
-                      className="flex h-7 items-center gap-1.5 rounded-full border border-line bg-bg px-3 text-sm"
-                    >
-                      {tPlace(`tag.${tag}`)}
-                      <span className="text-muted tabular">{count}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))
-          ) : (
-            <p className="text-base text-muted">{t("noTags")}</p>
-          )}
-          <div data-slot="tag-editor" />
+          <TagSection
+            placeId={place.id}
+            counts={place.tags}
+            mine={viewer.tags}
+            signedIn={signedIn}
+          />
         </section>
       </aside>
     </main>

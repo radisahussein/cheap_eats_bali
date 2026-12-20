@@ -2,6 +2,7 @@ import { and, count, desc, eq, inArray, isNull } from "drizzle-orm";
 import type {
   Category,
   Cuisine,
+  EmojiReaction,
   PlaceStatus,
   PlaceTag,
   PriceRange,
@@ -9,6 +10,7 @@ import type {
 import { db } from "../db";
 import {
   placeImages,
+  placeReactions,
   places,
   placeTags,
   reviews,
@@ -47,6 +49,7 @@ export interface PlaceDetail {
   reviewCount: number;
   photos: { id: string; url: string }[];
   tags: { tag: PlaceTag; count: number }[];
+  reactions: { emoji: EmojiReaction; count: number }[];
   /** Most helpful first, then newest. */
   reviews: ReviewItem[];
 }
@@ -106,7 +109,7 @@ export async function getPlaceDetail(id: string): Promise<PlaceDetail | null> {
   const { place } = row;
   const { status } = place;
   if (status === "removed") return null;
-  const [reviewList, photos, tags] = await Promise.all([
+  const [reviewList, photos, tags, reactions] = await Promise.all([
     reviewItems(id),
     db
       .select({ id: placeImages.id, url: placeImages.url })
@@ -118,6 +121,11 @@ export async function getPlaceDetail(id: string): Promise<PlaceDetail | null> {
       .from(placeTags)
       .where(eq(placeTags.placeId, id))
       .groupBy(placeTags.tag),
+    db
+      .select({ emoji: placeReactions.emoji, count: count() })
+      .from(placeReactions)
+      .where(eq(placeReactions.placeId, id))
+      .groupBy(placeReactions.emoji),
   ]);
   const ratingSum = reviewList.reduce((sum, r) => sum + r.rating, 0);
   return {
@@ -140,6 +148,7 @@ export async function getPlaceDetail(id: string): Promise<PlaceDetail | null> {
     reviewCount: reviewList.length,
     photos,
     tags,
+    reactions,
     reviews: reviewList,
   };
 }

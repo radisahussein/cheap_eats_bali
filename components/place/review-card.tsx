@@ -1,10 +1,17 @@
 import { Star } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 import { Avatar } from "@/components/shell/avatar";
 import type { ReviewItem } from "@/lib/queries/place-detail";
 
-/** One review: who wrote it, the rating, the text and its photos. Helpful and report buttons come in the next part. */
-export async function ReviewCard({ review }: { review: ReviewItem }) {
+/** One review: who wrote it, the rating, the text and its photos; `children` is its footer of buttons. */
+export async function ReviewCard({
+  review,
+  children,
+}: {
+  review: ReviewItem;
+  children?: ReactNode;
+}) {
   const [t, format] = await Promise.all([
     getTranslations("placePage"),
     getFormatter(),
@@ -63,12 +70,7 @@ export async function ReviewCard({ review }: { review: ReviewItem }) {
           ))}
         </ul>
       )}
-      {review.helpful > 0 && (
-        <p className="mt-3 text-sm text-muted tabular">
-          {t("helpful", { count: review.helpful })}
-        </p>
-      )}
-      <div data-slot="review-actions" />
+      {children}
     </li>
   );
 }

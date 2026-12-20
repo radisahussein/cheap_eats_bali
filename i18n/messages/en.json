@@ -276,5 +276,52 @@
       "photos": "Wait for photos to finish uploading, or remove the ones that failed.",
       "photoInvalid": "Photos must be JPG, PNG or WebP, up to 5 MB."
     }
+  },
+  "community": {
+    "writeReview": "Write a review",
+    "formTitle": "Your review",
+    "cancel": "Cancel",
+    "ratingLegend": "Rating",
+    "stars": "{count, plural, one {# star} other {# stars}}",
+    "emojiLegend": "How was it? Pick up to 3.",
+    "bodyLabel": "Your review (optional)",
+    "bodyCount": "{count} of {max}",
+    "anonymous": "Post without my name",
+    "submit": "Post review",
+    "sending": "Sending...",
+    "ratingRequired": "Choose a rating.",
+    "reviewPosted": "Review posted.",
+    "sendFailed": "Couldn't send. Your input is still here, try again.",
+    "notSaved": "Not saved. Try again.",
+    "alreadyReviewed": "You already reviewed this place.",
+    "reactions": "Reactions",
+    "reactionLabel": "{label}, {count}",
+    "reaction": {
+      "🔥": "Fire",
+      "💯": "Worth it",
+      "👍": "Good",
+      "👎": "Not good",
+      "😐": "Meh",
+      "🍽️": "Big portions"
+    },
+    "addTag": "Add tag",
+    "doneTags": "Done",
+    "tagsToggleLabel": "Tags you give this place",
+    "helpfulLabel": "Helpful",
+    "report": "Report",
+    "reportPlace": "Report this place",
+    "reportTitle": "Report",
+    "reportReason": "What's wrong?",
+    "reportNote": "Note (optional)",
+    "reportSend": "Send report",
+    "reportSent": "Report sent. An admin will check it.",
+    "reportClose": "Close",
+    "reportReasons": {
+      "closed": "Closed for good",
+      "notCheap": "Not cheap anymore",
+      "wrongLocation": "Wrong location",
+      "spam": "Spam or offensive",
+      "other": "Something else"
+    }
   }
 }

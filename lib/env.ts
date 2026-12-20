@@ -25,6 +25,8 @@ const envSchema = z
     CLOUDINARY_API_KEY: optional(z.string()),
     CLOUDINARY_API_SECRET: optional(z.string()),
     NEXT_PUBLIC_APP_URL: optional(z.url()),
+    // Salts the hash that stands in for a visitor's IP address when they react without signing in.
+    IP_HASH_SALT: optional(z.string().min(16)),
     // Leaflet fills in {s}, {z}, {x} and {y}; the attribution is HTML that Leaflet renders as given.
     NEXT_PUBLIC_MAP_TILE_URL: z.preprocess(
       blank,
@@ -93,6 +95,8 @@ export function getAuthMode(env: Env): AuthMode {
 }
 
 export const env = parseEnv(process.env);
+/** Production should set IP_HASH_SALT; the fallback only keeps local runs working. */
+export const ipHashSalt = env.IP_HASH_SALT ?? "cheap-eats-dev-salt-not-secret";
 export const authMode = getAuthMode(env);
 /** Without DATABASE_URL the app runs on a built-in database filled with made-up sample places. */
 export const usesSampleData = !env.DATABASE_URL;

@@ -113,12 +113,34 @@
 
 ---
 
+## Phase 4: Reviews, Reactions, Tags & Votes ✅ DONE
+
+### What was done
+
+- Server actions: `submitReview` (sign-in, one per person per place, 1-5 stars, up to 3 emoji, optional text, anonymous toggle), `toggleReaction` (signed-out allowed; deduped by account or by a salted hash of the IP address, salt from `IP_HASH_SALT` with a development default), `toggleTag` (sign-in, one per person per tag), `toggleReviewVote` (sign-in, never your own review) and `submitFlag` (anyone; three unresolved reports hide the place or review until an admin decides).
+- The place page: review form and button, reactions bar, tag editor in three groups, helpful and report buttons on each review, a report dialog and a "Report this place" link. Reactions, tags and helpful marks update at once and roll back with a toast if saving fails.
+
+### Decisions
+
+- The ranking score is derived from active reviews each time places are listed (`lib/queries/places.ts` with `lib/ranking.ts`); migration 0001 dropped the stored `places.score`. So every caller sees the new order after a review is saved or hidden, and there is nothing to recompute. Reactions do not feed the score, as `computeScore` takes ratings only.
+- Reports from signed-out visitors cannot be told apart (no account, no hash is stored), so one visitor can file the three reports that hide a target. Arcjet's rate limit is the only guard.
+
+### What was verified
+
+- Integration tests for every action (dedup, own-review vote, auto-hide, resolved reports), component tests for the rating radiogroup and reactions bar, and a Playwright test of the review flow on desktop and phone.
+
+### Left for later parts
+
+- Photos on reviews, and the admin screen that resolves reports (Phase 6).
+
+---
+
 ## Phases Remaining
 
 | Phase | Focus | Status |
 |-------|-------|--------|
 | 3 | Place Submission & Detail | Done |
-| 4 | Reviews, Reactions, Tags & Votes | Pending |
+| 4 | Reviews, Reactions, Tags & Votes | Done |
 | 5 | User Profiles | Pending |
 | 6 | Admin Dashboard | Pending |
 | 7 | CI/CD + E2E Tests + Deploy | Pending |

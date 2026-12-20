@@ -276,5 +276,52 @@
       "photos": "Tunggu foto selesai diunggah, atau hapus yang gagal.",
       "photoInvalid": "Foto harus JPG, PNG atau WebP, maksimal 5 MB."
     }
+  },
+  "community": {
+    "writeReview": "Tulis ulasan",
+    "formTitle": "Ulasanmu",
+    "cancel": "Batal",
+    "ratingLegend": "Rating",
+    "stars": "{count} bintang",
+    "emojiLegend": "Gimana rasanya? Pilih maksimal 3.",
+    "bodyLabel": "Ulasanmu (opsional)",
+    "bodyCount": "{count} dari {max}",
+    "anonymous": "Kirim tanpa nama",
+    "submit": "Kirim ulasan",
+    "sending": "Mengirim...",
+    "ratingRequired": "Pilih rating.",
+    "reviewPosted": "Ulasan terkirim.",
+    "sendFailed": "Gagal mengirim. Isianmu masih ada, coba lagi.",
+    "notSaved": "Belum tersimpan. Coba lagi.",
+    "alreadyReviewed": "Kamu sudah mengulas tempat ini.",
+    "reactions": "Reaksi",
+    "reactionLabel": "{label}, {count}",
+    "reaction": {
+      "🔥": "Mantap",
+      "💯": "Harga pas",
+      "👍": "Enak",
+      "👎": "Kurang",
+      "😐": "Biasa aja",
+      "🍽️": "Porsi kenyang"
+    },
+    "addTag": "Tambah tag",
+    "doneTags": "Selesai",
+    "tagsToggleLabel": "Tag yang kamu berikan untuk tempat ini",
+    "helpfulLabel": "Membantu",
+    "report": "Laporkan",
+    "reportPlace": "Laporkan tempat ini",
+    "reportTitle": "Laporkan",
+    "reportReason": "Apa masalahnya?",
+    "reportNote": "Catatan (opsional)",
+    "reportSend": "Kirim laporan",
+    "reportSent": "Laporan terkirim. Admin akan memeriksanya.",
+    "reportClose": "Tutup",
+    "reportReasons": {
+      "closed": "Sudah tutup permanen",
+      "notCheap": "Sudah tidak murah",
+      "wrongLocation": "Lokasi salah",
+      "spam": "Spam atau tidak pantas",
+      "other": "Lainnya"
+    }
   }
 }
