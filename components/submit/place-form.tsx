@@ -8,6 +8,7 @@ import { MiniMap } from "@/components/place/mini-map";
 import { usePlaceText } from "@/components/place/use-place-text";
 import { buttonStyles } from "@/components/ui/styles";
 import { ToggleChip } from "@/components/ui/toggle-chip";
+import { updatePlace } from "@/lib/actions/admin";
 import { submitPlace } from "@/lib/actions/places";
 import {
   AREAS,
@@ -27,7 +28,7 @@ import { PhotoField, type PhotoItem } from "./photo-field";
 
 const MAX_CUISINES = 5;
 
-interface Values {
+export interface PlaceValues {
   name: string;
   category: Category | null;
   area: string;
@@ -37,7 +38,7 @@ interface Values {
   description: string;
 }
 
-const EMPTY: Values = {
+const EMPTY: PlaceValues = {
   name: "",
   category: null,
   area: "",
@@ -47,24 +48,30 @@ const EMPTY: Values = {
   description: "",
 };
 
-/** Step 2: the details. Validated on submit with the same schema the server uses; the person's input is kept on every failure. */
+/**
+ * Step 2: the details. Validated on submit with the same schema the server uses; the person's input is kept on every failure.
+ * With `edit`, an admin corrects an existing place: it starts filled in, saves over it and leaves the photos alone.
+ */
 export function PlaceForm({
   point,
   tileUrl,
   attribution,
   photosEnabled,
   onChangePoint,
+  edit,
 }: {
   point: LatLng;
   tileUrl: string;
   attribution: string;
   photosEnabled: boolean;
   onChangePoint: () => void;
+  edit?: { id: string; values: PlaceValues };
 }) {
   const t = useTranslations("submit");
   const text = usePlaceText();
   const router = useRouter();
-  const [values, setValues] = useState<Values>(EMPTY);
+  const start = edit?.values ?? EMPTY;
+  const [values, setValues] = useState<PlaceValues>(start);
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [network, setNetwork] = useState(false);
@@ -73,7 +80,7 @@ export function PlaceForm({
   const summary = useRef<HTMLDivElement>(null);
   const dirty =
     !sent &&
-    (JSON.stringify(values) !== JSON.stringify(EMPTY) || photos.length > 0);
+    (JSON.stringify(values) !== JSON.stringify(start) || photos.length > 0);
 
   useEffect(() => {
     if (!dirty) return;
@@ -82,7 +89,7 @@ export function PlaceForm({
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  const set = <K extends keyof Values>(key: K, value: Values[K]) =>
+  const set = <K extends keyof PlaceValues>(key: K, value: PlaceValues[K]) =>
     setValues((all) => ({ ...all, [key]: value }));
 
   function fail(fields: string[], networkFailed = false) {
@@ -110,10 +117,16 @@ export function PlaceForm({
 
     setSending(true);
     try {
-      const result = await submitPlace(parsed.data);
+      const result = edit
+        ? await updatePlace({ ...parsed.data, id: edit.id })
+        : await submitPlace(parsed.data);
       if (result.success) {
         setSent(true);
-        router.push(`/places/${result.data.id}?added=1`);
+        router.push(
+          edit
+            ? `/admin?q=${encodeURIComponent(parsed.data.name)}&saved=1`
+            : `/places/${result.data.id}?added=1`,
+        );
         return;
       }
       fail(result.fields ?? [], !result.fields);
@@ -328,6 +341,7 @@ export function PlaceForm({
 
       <fieldset
         id="field-photos"
+        hidden={Boolean(edit)}
         className="mt-5"
         aria-describedby="field-photos-note"
       >
@@ -358,7 +372,7 @@ export function PlaceForm({
           {sending && (
             <LoaderCircle aria-hidden="true" className="animate-spin" />
           )}
-          {sending ? t("submitting") : t("submit")}
+          {sending ? t("submitting") : edit ? t("save") : t("submit")}
         </button>
       </div>
     </form>

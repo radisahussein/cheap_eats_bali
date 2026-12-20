@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { PlaceManager } from "@/components/admin/place-manager";
 import { ReportQueue } from "@/components/admin/report-queue";
 import { UserManager } from "@/components/admin/user-manager";
+import { FlashToast } from "@/components/place/flash-toast";
 import { Tabs } from "@/components/ui/tabs";
 import { requireAdmin } from "@/lib/auth";
 import {
@@ -14,10 +15,11 @@ import {
 export default async function AdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; saved?: string }>;
 }) {
   const admin = await requireAdmin();
-  const q = (await searchParams).q?.slice(0, 100) ?? "";
+  const { q: query, saved } = await searchParams;
+  const q = query?.slice(0, 100) ?? "";
   const [stats, reports, places, users, t] = await Promise.all([
     getAdminStats(),
     getReportQueue(),
@@ -30,6 +32,7 @@ export default async function AdminPage({
       id="main"
       className="relative mx-auto w-full max-w-[1120px] px-4 pt-8 pb-16 lg:px-8"
     >
+      {saved !== undefined && <FlashToast text={t("saved")} param="saved" />}
       <h1 className="text-xl font-semibold tracking-[-0.005em]">
         {t("title")}
       </h1>

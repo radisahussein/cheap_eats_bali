@@ -98,7 +98,10 @@
     "reinstatedDone": "@{username} diaktifkan lagi.",
     "userCounts": "{places} tempat · {reviews} ulasan",
     "joined": "Bergabung {date}",
-    "undoFailed": "Belum dipulihkan. Coba lagi."
+    "undoFailed": "Belum dipulihkan. Coba lagi.",
+    "edit": "Ubah",
+    "editPlace": "Ubah {name}",
+    "saved": "Perubahan disimpan."
   },
   "status": {
     "backToMap": "Kembali ke peta",
@@ -313,7 +316,10 @@
       "description": "Tulis 10 sampai 1000 karakter tentang tempat ini.",
       "photos": "Tunggu foto selesai diunggah, atau hapus yang gagal.",
       "photoInvalid": "Foto harus JPG, PNG atau WebP, maksimal 5 MB."
-    }
+    },
+    "editTitle": "Ubah tempat",
+    "save": "Simpan perubahan",
+    "backToAdmin": "Kembali ke admin"
   },
   "community": {
     "writeReview": "Tulis ulasan",

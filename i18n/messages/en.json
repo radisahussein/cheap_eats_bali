@@ -98,7 +98,10 @@
     "reinstatedDone": "@{username} is reinstated.",
     "userCounts": "{places} places · {reviews} reviews",
     "joined": "Joined {date}",
-    "undoFailed": "Not restored. Try again."
+    "undoFailed": "Not restored. Try again.",
+    "edit": "Edit",
+    "editPlace": "Edit {name}",
+    "saved": "Changes saved."
   },
   "status": {
     "backToMap": "Back to the map",
@@ -313,7 +316,10 @@
       "description": "Write 10 to 1000 characters about the place.",
       "photos": "Wait for photos to finish uploading, or remove the ones that failed.",
       "photoInvalid": "Photos must be JPG, PNG or WebP, up to 5 MB."
-    }
+    },
+    "editTitle": "Edit place",
+    "save": "Save changes",
+    "backToAdmin": "Back to admin"
   },
   "community": {
     "writeReview": "Write a review",

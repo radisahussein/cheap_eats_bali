@@ -9,6 +9,7 @@ import {
   ilike,
   ne,
 } from "drizzle-orm";
+import type { Cuisine } from "../constants";
 import { db } from "../db";
 import { flags, places, reviews, users } from "../db/schema";
 
@@ -163,4 +164,23 @@ export async function getAdminUsers(): Promise<AdminUser[]> {
     .groupBy(users.id)
     .orderBy(asc(users.role), desc(users.createdAt));
   return rows.map(({ clerkId: _clerkId, ...user }) => user);
+}
+
+/** A place as the edit form starts from it, whatever its status; null when there is none. */
+export async function getEditablePlace(id: string) {
+  const [place] = await db.select().from(places).where(eq(places.id, id));
+  if (!place) return null;
+  return {
+    id: place.id,
+    point: { lat: Number(place.lat), lng: Number(place.lng) },
+    values: {
+      name: place.name,
+      category: place.category,
+      area: place.area,
+      priceRange: place.priceRange,
+      priceNotes: place.priceNotes ?? "",
+      cuisineTags: (place.cuisineTags ?? []) as Cuisine[],
+      description: place.description,
+    },
+  };
 }

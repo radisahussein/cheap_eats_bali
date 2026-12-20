@@ -51,9 +51,9 @@ export function PlaceManager({
             return (
               <li
                 key={place.id}
-                className="flex items-center gap-3 border-b border-line py-3"
+                className="flex flex-wrap items-center gap-3 border-b border-line py-3"
               >
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-48">
                   <p className="truncate text-md font-semibold">
                     <Link
                       href={`/places/${place.id}`}
@@ -81,16 +81,25 @@ export function PlaceManager({
                     {format.dateTime(place.createdAt, { dateStyle: "medium" })}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => run(target, removed ? "restore" : "remove")}
-                  className={
-                    removed ? buttonStyles.secondary : buttonStyles.danger
-                  }
-                >
-                  {removed ? t("restore") : t("remove")}
-                </button>
+                <div className="flex gap-2">
+                  <Link
+                    href={`/admin/places/${place.id}`}
+                    aria-label={t("editPlace", { name: place.name })}
+                    className={buttonStyles.secondary}
+                  >
+                    {t("edit")}
+                  </Link>
+                  <button
+                    type="button"
+                    disabled={pending}
+                    onClick={() => run(target, removed ? "restore" : "remove")}
+                    className={
+                      removed ? buttonStyles.secondary : buttonStyles.danger
+                    }
+                  >
+                    {removed ? t("restore") : t("remove")}
+                  </button>
+                </div>
               </li>
             );
           })}

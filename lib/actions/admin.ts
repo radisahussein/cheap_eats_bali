@@ -6,6 +6,7 @@ import { requireAdmin } from "../auth";
 import { db } from "../db";
 import { flags, places, reviews, users } from "../db/schema";
 import { moderationSchema, userAccessSchema } from "../validations/admin";
+import { editPlaceSchema, failedFields } from "../validations/place";
 import { failure } from "./guards";
 import type { ActionResult } from "./result";
 
@@ -89,4 +90,35 @@ export async function changeUserAccess(
     .returning({ role: users.role, suspended: users.suspended });
   revalidatePath("/admin");
   return { success: true, data: updated };
+}
+
+/** Corrects any place's details or spot, whatever its status; who added it stays the same. Admins only. */
+export async function updatePlace(
+  input: unknown,
+): Promise<ActionResult<{ id: string }>> {
+  await requireAdmin();
+  const parsed = editPlaceSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: "Some fields are not valid.",
+      fields: failedFields(parsed.error),
+    };
+  }
+  const { id, lat, lng, priceNotes, ...fields } = parsed.data;
+  const [place] = await db
+    .update(places)
+    .set({
+      ...fields,
+      lat: String(lat),
+      lng: String(lng),
+      priceNotes: priceNotes || null,
+    })
+    .where(eq(places.id, id))
+    .returning({ id: places.id });
+  if (!place) return failure("That place was not found.");
+  revalidatePath("/admin");
+  revalidatePath("/");
+  revalidatePath(`/places/${id}`);
+  return { success: true, data: place };
 }
