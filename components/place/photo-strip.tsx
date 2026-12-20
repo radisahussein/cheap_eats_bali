@@ -49,8 +49,8 @@ export function PhotoStrip({
         ))}
       </ul>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[1300] bg-black/80" />
-        <Dialog.Content className="fixed inset-4 z-[1300] flex items-center justify-center focus:outline-none">
+        <Dialog.Overlay className="fixed inset-0 z-[1300] bg-black/80 data-[state=open]:animate-[fade-in_var(--dur-base)_var(--ease-out)] data-[state=closed]:animate-[fade-out_var(--dur-fast)_var(--ease-out)_forwards]" />
+        <Dialog.Content className="fixed inset-4 z-[1300] flex items-center justify-center focus:outline-none data-[state=open]:animate-[pop-in_var(--dur-base)_var(--ease-out)] data-[state=closed]:animate-[pop-out_var(--dur-fast)_var(--ease-out)_forwards]">
           <Dialog.Title className="sr-only">
             {t("photoViewer", { name })}
           </Dialog.Title>

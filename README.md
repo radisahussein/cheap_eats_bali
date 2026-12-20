@@ -106,4 +106,4 @@ Install the browser once with `bunx playwright install chromium`. The end-to-end
 
 ## Status
 
-All seven phases are done: foundation, map and discovery, place submission and detail, reviews and community, profiles, admin, and CI with end-to-end tests. See [PROGRESS.md](PROGRESS.md) for the detail. Known limits: OpenStreetMap's public tile server is for light use, so pick a tile provider before a public launch; photos on reviews are not built; place photos need Cloudinary.
+All seven phases are done: foundation, map and discovery, place submission and detail, reviews and community, profiles, admin, and CI with end-to-end tests. See [PROGRESS.md](PROGRESS.md) for the detail. Deliberate cuts from the original spec: review photos, an admin "edit any place" screen, address search on the submit pin step, emoji reactions counting at half weight in the ranking, and pins sized or coloured by score (pins show the price tier). Known limits: OpenStreetMap's public tile server is for light use, so pick a tile provider before a public launch; photos on reviews are not built; place photos need Cloudinary.

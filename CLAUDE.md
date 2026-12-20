@@ -74,7 +74,7 @@
 
 ## Coding Style
 - No mutations — return new objects (`{ ...obj, key: val }`).
-- Files max 400 lines. Functions max 50 lines. Max 4 levels of nesting.
+- Files max 400 lines. Functions max 50 lines (React components that only lay out JSX and wire hooks are exempt; split one when it holds logic worth testing alone). Max 4 levels of nesting.
 - No `console.log` in production code.
 - Error handling: `try/catch` with meaningful user-facing messages.
 - API response format: `{ success: boolean, data?: T, error?: string }`.

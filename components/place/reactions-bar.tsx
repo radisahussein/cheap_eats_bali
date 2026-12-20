@@ -71,7 +71,7 @@ export function ReactionsBar({
               count,
             })}
             onClick={() => press(emoji)}
-            className="pressable flex h-10 min-w-[52px] items-center justify-center gap-1.5 rounded-full border-[1.5px] border-line-strong px-3 text-base text-text not-aria-pressed:hover:bg-bg aria-pressed:border-brand aria-pressed:bg-brand-tint aria-pressed:text-brand-tint-text"
+            className="pressable flex h-11 min-w-[52px] items-center justify-center gap-1.5 rounded-full border-[1.5px] border-line-strong px-3 text-base text-text not-aria-pressed:hover:bg-bg aria-pressed:border-brand aria-pressed:bg-brand-tint aria-pressed:text-brand-tint-text"
           >
             {/* A pressed reaction pops once; MotionConfig skips the scale for reduced motion. */}
             <motion.span

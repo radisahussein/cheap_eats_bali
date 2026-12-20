@@ -57,6 +57,7 @@ export default function MapCanvas(props: MapCanvasProps) {
       maxBounds={LIMIT}
       maxBoundsViscosity={1}
       maxZoom={MAP_MAX_ZOOM}
+      zoomSnap={0.25}
       zoomControl={false}
       zoomAnimation={!reduced}
       fadeAnimation={!reduced}

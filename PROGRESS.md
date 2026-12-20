@@ -172,6 +172,17 @@
 
 - `bun run lint`, `type-check`, `dead-code`, `test` (209 tests), `build` with no environment variables and `test:e2e` (52 tests, desktop and phone) pass.
 
+### Review fixes
+
+- Signed-out reports no longer count toward auto-hide (only distinct signed-in reporters do), admin Keep works on items with fewer than three reports, admins can be demoted (Undo after Make admin), the Clerk webhook validates its payload, and reaction dedupe trusts `x-real-ip` or the last `X-Forwarded-For` entry.
+- Photos: the browser sends only a public id; the server checks its shape and builds the resized delivery URL. Each upload signature carries its own server-made public id. Not done: a server-side 5 MB limit, which needs a signed upload preset configured in the Cloudinary account (the browser still checks it).
+- A production build with `DATABASE_URL` set fails without `IP_HASH_SALT`; set a random 32+ character value on Vercel before deploying `main`.
+- `NEXT_PUBLIC_APP_URL` was removed (nothing read it). `/places/[id]` has no loading skeleton so missing places answer 404.
+- Dialogs have an exit animation, reaction buttons are 44px, and the map opening zoom snaps to quarter levels.
+- Not split: `PlaceForm` and `MapScreen` functions stay over 50 lines; CLAUDE.md now exempts layout-only components.
+- Spec features cut on purpose: review photos, admin "edit any place", address search on the submit pin step, half-weight reactions in the ranking, pins sized or coloured by score.
+- Before merging `stage` into `main`: run `bun run db:migrate` (0001, 0002) against the production Neon database; do not add migrate to the Vercel build while previews may share that database.
+
 ### Left for later
 
 - Neon needs `bun run db:migrate` (0001 and 0002) before deploying.

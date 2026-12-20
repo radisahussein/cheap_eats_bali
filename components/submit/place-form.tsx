@@ -3,13 +3,7 @@
 import { LoaderCircle, MapPin } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import {
-  type FormEvent,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { MiniMap } from "@/components/place/mini-map";
 import { usePlaceText } from "@/components/place/use-place-text";
 import { buttonStyles } from "@/components/ui/styles";
@@ -27,6 +21,7 @@ import {
 } from "@/lib/constants";
 import type { LatLng } from "@/lib/geo";
 import { failedFields, submitPlaceSchema } from "@/lib/validations/place";
+import { ChipGroup } from "./chip-group";
 import { Field, FieldNotes, inputStyles } from "./field";
 import { PhotoField, type PhotoItem } from "./photo-field";
 
@@ -369,39 +364,5 @@ export function PlaceForm({
         </button>
       </div>
     </form>
-  );
-}
-
-function ChipGroup({
-  id,
-  legend,
-  required,
-  requiredText,
-  hint,
-  error,
-  children,
-}: {
-  id: string;
-  legend: string;
-  required?: boolean;
-  requiredText?: string;
-  hint?: string;
-  error?: string;
-  children: ReactNode;
-}) {
-  return (
-    <fieldset id={id} className="mt-5" aria-describedby={`${id}-note`}>
-      <legend className="mb-2 text-sm font-medium">
-        {legend}
-        {required && (
-          <>
-            <span aria-hidden="true"> *</span>
-            <span className="sr-only"> ({requiredText})</span>
-          </>
-        )}
-      </legend>
-      <div className="flex flex-wrap gap-2">{children}</div>
-      <FieldNotes id={id} hint={hint} error={error} />
-    </fieldset>
   );
 }
