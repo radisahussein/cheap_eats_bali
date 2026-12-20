@@ -104,10 +104,12 @@ export function ResultsPanel({
                 />
               )}
             </h1>
-            <p className="text-sm text-muted">
-              <span className="lg:hidden">{t("sortShort")}</span>
-              <span className="max-lg:hidden">{t("sort")}</span>
-            </p>
+            {places.length > 0 && (
+              <p className="text-sm text-muted">
+                <span className="lg:hidden">{t("sortShort")}</span>
+                <span className="max-lg:hidden">{t("sort")}</span>
+              </p>
+            )}
           </div>
           {expanded ? (
             <button
