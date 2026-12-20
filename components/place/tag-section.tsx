@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -88,7 +88,11 @@ export function TagSection({
           onClick={() => setEditing(!editing)}
           className={addButton}
         >
-          <Plus aria-hidden="true" className="size-4" />
+          {editing ? (
+            <Check aria-hidden="true" className="size-4" />
+          ) : (
+            <Plus aria-hidden="true" className="size-4" />
+          )}
           {editing ? tc("doneTags") : tc("addTag")}
         </button>
       ) : (

@@ -36,6 +36,7 @@ export function PlaceManager({
           name="q"
           defaultValue={query}
           aria-label={t("searchPlaces")}
+          placeholder={t("searchPlaces")}
           enterKeyHint="search"
           className="h-12 w-full rounded-md border-[1.5px] border-line-strong bg-surface pr-3 pl-10 text-base"
         />
