@@ -193,7 +193,7 @@ test("the admin edits a place's details and spot, then removes and restores it",
   // Leaflet draws the small map only once the page has hydrated, so presses after it are not lost.
   await expect(
     page
-      .getByRole("img", { name: "Map showing where this place is" })
+      .getByRole("figure", { name: "Map showing where this place is" })
       .getByRole("link", { name: "Leaflet" }),
   ).toBeVisible();
   await expect(page.getByLabel(/Place name/)).toHaveValue(place.name);

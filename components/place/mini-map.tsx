@@ -16,12 +16,12 @@ export function MiniMap({
 }: ComponentProps<typeof MiniMapCanvas> & { className: string }) {
   const t = useTranslations("map");
   return (
-    <div
-      role="img"
+    // A figure, not an img: the map keeps its attribution link, which an img would hide from screen readers.
+    <figure
       aria-label={t("miniMap")}
       className={`overflow-hidden rounded-lg border border-line ${className}`}
     >
       <MiniMapCanvas {...props} />
-    </div>
+    </figure>
   );
 }
