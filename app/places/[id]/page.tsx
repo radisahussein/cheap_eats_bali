@@ -69,20 +69,19 @@ export default async function PlacePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ added?: string }>;
+  searchParams: Promise<{ added?: string; deleted?: string }>;
 }) {
   const place = await loadPlace((await params).id);
   if (!place) notFound();
-  const [t, tPlace, tCommunity, tStatus, format, { added }] = await Promise.all(
-    [
+  const [t, tPlace, tCommunity, tStatus, format, { added, deleted }] =
+    await Promise.all([
       getTranslations("placePage"),
       getTranslations("place"),
       getTranslations("community"),
       getTranslations("status"),
       getFormatter(),
       searchParams,
-    ],
-  );
+    ]);
 
   if (place.status === "flagged") {
     return (
@@ -127,6 +126,9 @@ export default async function PlacePage({
       className="relative mx-auto flex w-full max-w-[640px] flex-col pt-4 pb-16 lg:grid lg:max-w-[1120px] lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-x-12 lg:px-8 lg:pt-8"
     >
       {added !== undefined && <FlashToast text={t("added")} param="added" />}
+      {deleted !== undefined && (
+        <FlashToast text={tCommunity("reviewDeleted")} param="deleted" />
+      )}
       <div className="contents lg:block">
         {place.photos.length > 0 && (
           <div className="order-1">

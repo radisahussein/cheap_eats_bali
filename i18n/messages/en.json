@@ -371,7 +371,14 @@
       "wrongLocation": "Wrong location",
       "spam": "Spam or offensive",
       "other": "Something else"
-    }
+    },
+    "deleteReview": "Delete",
+    "deleteReviewTitle": "Delete your review?",
+    "deleteReviewText": "Your stars, words and photos come off this place. You can write a new review afterward.",
+    "keepReview": "Keep it",
+    "deleteReviewConfirm": "Delete review",
+    "deleting": "Deleting...",
+    "reviewDeleted": "Review deleted."
   },
   "profile": {
     "title": "@{username}",

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { DeleteReviewButton } from "@/components/place/delete-review";
 import { ReviewCard } from "@/components/place/review-card";
 import { Avatar } from "@/components/shell/avatar";
 import { buttonStyles } from "@/components/ui/styles";
@@ -22,7 +23,7 @@ function Empty({ text, action }: { text: string; action?: string }) {
   );
 }
 
-/** A profile page body: header, stats line, then the Places and Reviews tabs. `own` adds the account buttons. */
+/** A profile page body: header, stats line, then the Places and Reviews tabs. `own` adds the account buttons and Delete on each review. */
 export async function UserProfile({
   profile,
   own = false,
@@ -104,12 +105,15 @@ export async function UserProfile({
                 <ul>
                   {profile.reviews.map((review) => (
                     <ReviewCard key={review.id} review={review}>
-                      <Link
-                        href={`/places/${review.place.id}`}
-                        className="mt-3 inline-block text-sm font-semibold text-brand-text underline underline-offset-[3px]"
-                      >
-                        {t("reviewOf", { name: review.place.name })}
-                      </Link>
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
+                        <Link
+                          href={`/places/${review.place.id}`}
+                          className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-text underline underline-offset-[3px]"
+                        >
+                          {t("reviewOf", { name: review.place.name })}
+                        </Link>
+                        {own && <DeleteReviewButton reviewId={review.id} />}
+                      </div>
                     </ReviewCard>
                   ))}
                 </ul>

@@ -4,7 +4,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Flag, LoaderCircle, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { buttonStyles } from "@/components/ui/styles";
+import { buttonStyles, dialogStyles } from "@/components/ui/styles";
 import { submitFlag } from "@/lib/actions/flags";
 import { REPORT_REASONS, type ReportReason } from "@/lib/constants";
 import type { FlagInput } from "@/lib/validations/flag";
@@ -60,8 +60,8 @@ export function ReportButton({
           </button>
         </Dialog.Trigger>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-[1300] bg-black/40 data-[state=open]:animate-[fade-in_var(--dur-base)_var(--ease-out)] data-[state=closed]:animate-[fade-out_var(--dur-fast)_var(--ease-out)_forwards]" />
-          <Dialog.Content className="fixed top-1/2 left-1/2 z-[1300] max-h-[90dvh] w-[calc(100%-32px)] max-w-[440px] -translate-1/2 overflow-y-auto rounded-lg border border-raised-border bg-surface-raised p-5 shadow-2 data-[state=open]:animate-[pop-in_var(--dur-base)_var(--ease-out)] data-[state=closed]:animate-[pop-out_var(--dur-fast)_var(--ease-out)_forwards]">
+          <Dialog.Overlay className={dialogStyles.overlay} />
+          <Dialog.Content className={dialogStyles.panel}>
             <Dialog.Title className="text-lg font-semibold">
               {t("reportTitle")}
             </Dialog.Title>

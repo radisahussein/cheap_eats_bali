@@ -371,7 +371,14 @@
       "wrongLocation": "Lokasi salah",
       "spam": "Spam atau tidak pantas",
       "other": "Lainnya"
-    }
+    },
+    "deleteReview": "Hapus",
+    "deleteReviewTitle": "Hapus ulasanmu?",
+    "deleteReviewText": "Bintang, tulisan, dan foto ulasanmu akan hilang dari tempat ini. Kamu bisa menulis ulasan baru setelahnya.",
+    "keepReview": "Jangan hapus",
+    "deleteReviewConfirm": "Hapus ulasan",
+    "deleting": "Menghapus...",
+    "reviewDeleted": "Ulasan dihapus."
   },
   "profile": {
     "title": "@{username}",

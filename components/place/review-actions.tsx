@@ -5,13 +5,14 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toggleReviewVote } from "@/lib/actions/votes";
+import { DeleteReviewButton } from "./delete-review";
 import { ReportButton } from "./report";
 import { signInUrl, useSaveToast } from "./use-save-toast";
 
 const helpfulStyles =
   "pressable inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm text-muted tabular not-aria-pressed:hover:bg-bg aria-pressed:bg-brand-tint aria-pressed:font-semibold aria-pressed:text-brand-tint-text";
 
-/** The footer of one review: the helpful mark (not on your own review) and the report link. */
+/** The footer of one review: the helpful mark (not on your own review), and Report, or Delete on your own. */
 export function ReviewActions({
   reviewId,
   placeId,
@@ -68,10 +69,14 @@ export function ReviewActions({
           {label}
         </Link>
       )}
-      <ReportButton
-        target={{ targetType: "review", targetId: reviewId }}
-        label={tc("report")}
-      />
+      {isOwn ? (
+        <DeleteReviewButton reviewId={reviewId} />
+      ) : (
+        <ReportButton
+          target={{ targetType: "review", targetId: reviewId }}
+          label={tc("report")}
+        />
+      )}
       {toast}
     </div>
   );

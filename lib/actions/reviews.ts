@@ -1,14 +1,15 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { requireUser } from "../auth";
 import { photoRows } from "../cloudinary";
 import { db } from "../db";
-import { placeImages, reviews } from "../db/schema";
+import { flags, placeImages, reviews } from "../db/schema";
 import { usesCloudinary } from "../env";
 import { reviewSchema } from "../validations/review";
-import { failure, isActivePlace } from "./guards";
+import { activeReview, failure, isActivePlace } from "./guards";
 import type { ActionResult } from "./result";
 
 // The ranking score is derived from active reviews when places are listed (lib/queries/places.ts),
@@ -50,6 +51,29 @@ export async function submitReview(
     }
   }
   revalidatePath(`/places/${fields.placeId}`);
+  revalidatePath("/");
+  return { success: true, data: { id: review.id } };
+}
+
+/**
+ * The writer takes back their own live review; its photos and helpful marks go with it and they may write a
+ * new one. A review an admin hid or removed stays, so the writer cannot wipe a moderation decision.
+ */
+export async function deleteReview(
+  id: unknown,
+): Promise<ActionResult<{ id: string }>> {
+  const user = await requireUser();
+  const parsed = z.uuid().safeParse(id);
+  const review = parsed.success ? await activeReview(parsed.data) : null;
+  if (!review || review.userId !== user.id) {
+    return failure("That review cannot be deleted.");
+  }
+  // Reports point at a review by id alone, without a foreign key, so nothing removes them for us.
+  await db
+    .delete(flags)
+    .where(and(eq(flags.targetType, "review"), eq(flags.targetId, review.id)));
+  await db.delete(reviews).where(eq(reviews.id, review.id));
+  revalidatePath(`/places/${review.placeId}`);
   revalidatePath("/");
   return { success: true, data: { id: review.id } };
 }
