@@ -56,4 +56,26 @@ describe("getProfile", () => {
       10,
     );
   });
+
+  // A member manages their own history, so their own view lists what they posted without their name.
+  it("lists your own anonymous reviews to you, without your name on them", async () => {
+    const anonymous = seed.reviews.filter((r) => r.userId === ayu.id)[2];
+    await db
+      .update(reviews)
+      .set({ isAnonymous: true })
+      .where(eq(reviews.id, anonymous.id));
+    try {
+      const own = await getProfile("ayu_demo", { own: true });
+      expect(own?.reviews.find((r) => r.id === anonymous.id)).toMatchObject({
+        author: null,
+      });
+      const shown = await getProfile("ayu_demo");
+      expect(shown?.reviews.map((r) => r.id)).not.toContain(anonymous.id);
+    } finally {
+      await db
+        .update(reviews)
+        .set({ isAnonymous: false })
+        .where(eq(reviews.id, anonymous.id));
+    }
+  });
 });

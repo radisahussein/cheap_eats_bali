@@ -12,7 +12,7 @@ export default async function MyProfilePage({
 }) {
   const user = await requireUser();
   const [profile, t, { deleted }] = await Promise.all([
-    getProfile(user.username),
+    getProfile(user.username, { own: true }),
     getTranslations("community"),
     searchParams,
   ]);

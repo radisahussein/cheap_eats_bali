@@ -30,10 +30,14 @@ export interface Profile {
 }
 
 /**
- * A person's public profile, or null when the username is unknown. Only what the map shows is listed:
- * active places, and their active reviews of active places. Anonymous reviews never appear.
+ * A person's profile, or null when the username is unknown. Only what the map shows is listed:
+ * active places, and their active reviews of active places. Anonymous reviews appear only in
+ * the person's own view (`own`), without their name, as on the place page.
  */
-export async function getProfile(username: string): Promise<Profile | null> {
+export async function getProfile(
+  username: string,
+  { own = false } = {},
+): Promise<Profile | null> {
   const [user] = await db
     .select()
     .from(users)
@@ -67,6 +71,7 @@ export async function getProfile(username: string): Promise<Profile | null> {
         rating: reviews.rating,
         body: reviews.body,
         emojiTags: reviews.emojiTags,
+        isAnonymous: reviews.isAnonymous,
         createdAt: reviews.createdAt,
         place: { id: places.id, name: places.name },
       })
@@ -76,7 +81,7 @@ export async function getProfile(username: string): Promise<Profile | null> {
         and(
           eq(reviews.userId, user.id),
           eq(reviews.status, "active"),
-          eq(reviews.isAnonymous, false),
+          own ? undefined : eq(reviews.isAnonymous, false),
           eq(places.status, "active"),
         ),
       )
@@ -94,10 +99,10 @@ export async function getProfile(username: string): Promise<Profile | null> {
         )
     : [];
   const author = { username: user.username, avatarUrl: user.avatarUrl };
-  const reviewList = reviewRows.map((row) => ({
+  const reviewList = reviewRows.map(({ isAnonymous, ...row }) => ({
     ...row,
     emojiTags: row.emojiTags ?? [],
-    author,
+    author: isAnonymous ? null : author,
     helpful: 0,
     photos: images.filter((i) => i.reviewId === row.id).map((i) => i.url),
   }));
