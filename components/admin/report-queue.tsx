@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 import { buttonStyles } from "@/components/ui/styles";
 import { Toast, type ToastMessage } from "@/components/ui/toast";
 import { moderate } from "@/lib/actions/admin";
+import { REPORT_REASONS, type ReportReason } from "@/lib/constants";
 import type { ReportItem } from "@/lib/queries/admin";
 import type { ModerationInput } from "@/lib/validations/admin";
 
@@ -44,9 +45,23 @@ export function useModeration() {
   };
 }
 
+/** Reports keep their reason in English words (see ReportButton); this shows it in the admin's language, the note as written. */
+function useReasonText() {
+  const t = useTranslations("community.reportReasons");
+  return (stored: string) => {
+    const key = (Object.keys(REPORT_REASONS) as ReportReason[]).find(
+      (k) =>
+        stored === REPORT_REASONS[k] ||
+        stored.startsWith(`${REPORT_REASONS[k]}: `),
+    );
+    return key ? t(key) + stored.slice(REPORT_REASONS[key].length) : stored;
+  };
+}
+
 export function ReportQueue({ items }: { items: ReportItem[] }) {
   const t = useTranslations("admin");
   const format = useFormatter();
+  const reasonText = useReasonText();
   const { run, pending, toastView } = useModeration();
 
   // Handling the last report empties the queue, and its toast (with Undo) must outlive the list.
@@ -102,7 +117,7 @@ export function ReportQueue({ items }: { items: ReportItem[] }) {
               <ul className="mt-1 text-sm text-muted">
                 {item.reports.map((r) => (
                   <li key={`${r.createdAt.toISOString()}-${r.reason}`}>
-                    {r.reason}
+                    {reasonText(r.reason)}
                   </li>
                 ))}
               </ul>
