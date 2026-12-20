@@ -12,7 +12,10 @@ import { MapControls, OfflinePill } from "./map-controls";
 import { prefersReducedMotion } from "./motion";
 import type { Highlight } from "./place-row";
 
-const MapCanvas = dynamic(() => import("./map-canvas"), {
+const loadMapCanvas = () => import("./map-canvas");
+// The map's tiles are the page's largest paint, so its code starts loading as soon as this module runs in the browser, not once the page has hydrated.
+if (typeof window !== "undefined") loadMapCanvas();
+const MapCanvas = dynamic(loadMapCanvas, {
   ssr: false,
   loading: MapLoading,
 });

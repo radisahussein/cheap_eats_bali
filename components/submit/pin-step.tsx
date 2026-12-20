@@ -14,7 +14,10 @@ import { locationSchema } from "@/lib/validations/place";
 import { AddressSearch } from "./address-search";
 import type { PinView } from "./pin-picker-canvas";
 
-const PinPickerCanvas = dynamic(() => import("./pin-picker-canvas"), {
+const loadPinPickerCanvas = () => import("./pin-picker-canvas");
+// The map's tiles are the page's largest paint, so its code starts loading as soon as this module runs in the browser, not once the page has hydrated.
+if (typeof window !== "undefined") loadPinPickerCanvas();
+const PinPickerCanvas = dynamic(loadPinPickerCanvas, {
   ssr: false,
   loading: () => <div className="size-full bg-bg" />,
 });
