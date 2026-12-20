@@ -2,8 +2,8 @@ import { defineConfig } from "@playwright/test";
 
 const port = Number(process.env.E2E_PORT ?? 3419);
 
-// Every service key is blanked so the run uses the zero-config local database and
-// demo sign-in, even when a developer's .env.local holds real keys.
+// Every service key is blanked so the run uses the zero-config local database, demo
+// sign-in and default map tiles, even when a developer's .env.local holds real keys.
 const zeroConfig = {
   DATABASE_URL: "",
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "",
@@ -14,6 +14,8 @@ const zeroConfig = {
   NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: "",
   CLOUDINARY_API_KEY: "",
   CLOUDINARY_API_SECRET: "",
+  NEXT_PUBLIC_MAP_TILE_URL: "",
+  NEXT_PUBLIC_MAP_ATTRIBUTION: "",
   DEMO_MODE: "true",
 };
 
