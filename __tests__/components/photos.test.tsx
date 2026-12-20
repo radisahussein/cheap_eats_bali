@@ -55,4 +55,22 @@ describe("photos", () => {
     await user.click(screen.getByRole("button", { name: "Tutup foto" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
+
+  // The speed round: a review's 72 px tiles must not each download the 1200 px photo.
+  it("shows a review's photos as small squares, and the full photo only in the viewer", async () => {
+    const user = userEvent.setup();
+    renderWithIntl(<ReviewPhotos urls={urls.slice(0, 1)} />);
+    const tile = screen.getByRole("img", {
+      name: "Photo 1 of 1 in this review",
+    });
+    expect(tile.getAttribute("src")).toBe(
+      "https://res.cloudinary.com/cheap-eats-demo/image/upload/f_auto,q_auto,c_limit,w_1200/c_fill,w_216,h_216/cheap-eats-bali/6c1f7a52-3b9e-4d2a-8f10-5e7c9b2d4a61",
+    );
+
+    await user.click(tile);
+    const viewer = screen.getByRole("dialog", {
+      name: "Photos in this review",
+    });
+    expect(viewer.querySelector("img")?.getAttribute("src")).toBe(urls[0]);
+  });
 });
