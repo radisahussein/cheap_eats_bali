@@ -121,3 +121,7 @@ export const authMode = getAuthMode(env);
 export const usesSampleData = !env.DATABASE_URL;
 /** Photo uploads need all three Cloudinary values; without them the submit form hides its photo field. */
 export const usesCloudinary = Boolean(env.CLOUDINARY_API_SECRET);
+
+/** The tile server's address without the tile path, for an early connection; {s} gets "a", the first of Leaflet's default subdomains. */
+export const tileOrigin = (tileUrl: string) =>
+  new URL(tileUrl.replace("{s}", "a")).origin;

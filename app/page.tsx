@@ -1,7 +1,8 @@
 import { cookies } from "next/headers";
+import { preconnect } from "react-dom";
 import { MapScreen } from "@/components/map/map-screen";
 import { INTRO_COOKIE } from "@/lib/constants";
-import { env } from "@/lib/env";
+import { env, tileOrigin } from "@/lib/env";
 import { listAreas, listPlaces } from "@/lib/queries/places";
 import { parsePlaceFilters } from "@/lib/validations/place-filters";
 
@@ -11,6 +12,8 @@ export default async function Home({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  // The tiles are the largest paint on the map, so their connection opens while the scripts load.
+  preconnect(tileOrigin(env.NEXT_PUBLIC_MAP_TILE_URL));
   const filters = parsePlaceFilters(await searchParams);
   const [places, areas, cookieStore] = await Promise.all([
     listPlaces(filters),

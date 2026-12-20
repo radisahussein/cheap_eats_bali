@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getAuthMode, parseEnv } from "@/lib/env";
+import { getAuthMode, parseEnv, tileOrigin } from "@/lib/env";
 
 const clerkKeys = {
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_abc",
@@ -87,5 +87,20 @@ describe("getAuthMode", () => {
     expect(
       getAuthMode(parseEnv({ NODE_ENV: "production", DEMO_MODE: "true" })),
     ).toBe("demo");
+  });
+});
+
+// The map pages open the tile server's connection early, so the first tiles are not held up by it.
+describe("tileOrigin", () => {
+  it("is the host of the default OpenStreetMap tiles", () => {
+    expect(tileOrigin(parseEnv({}).NEXT_PUBLIC_MAP_TILE_URL)).toBe(
+      "https://tile.openstreetmap.org",
+    );
+  });
+
+  it("fills a {s} subdomain with Leaflet's first one instead of failing the page", () => {
+    expect(
+      tileOrigin("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png"),
+    ).toBe("https://a.basemaps.cartocdn.com");
   });
 });
