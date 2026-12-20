@@ -12,7 +12,7 @@ const PRICE_AT_END =
 export function splitPriceLine(line: string): PriceRow {
   const match = PRICE_AT_END.exec(line.trim());
   if (!match) return { item: line.trim() };
-  return { item: match[1].replace(/[\s:=–-]+$/, ""), price: match[2] };
+  return { item: match[1], price: match[2] };
 }
 
 /** The place's price list, one row per line. */
