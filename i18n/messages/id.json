@@ -259,8 +259,9 @@
     "photoViewer": "Foto {name}",
     "photoClose": "Tutup foto",
     "added": "Tempat ditambahkan. Makasih sudah berbagi.",
-    "reviewPhoto": "Foto di ulasan ini",
-    "title": "{name}, {area}"
+    "title": "{name}, {area}",
+    "reviewPhotoAlt": "Foto {n} dari {total} di ulasan ini",
+    "reviewPhotos": "Foto di ulasan ini"
   },
   "submit": {
     "title": "Tambah tempat",

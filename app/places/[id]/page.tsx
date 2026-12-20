@@ -22,7 +22,7 @@ import { StatusPage } from "@/components/status-page";
 import { buttonStyles } from "@/components/ui/styles";
 import { getCurrentUser } from "@/lib/auth";
 import { DIRECTIONS_URL } from "@/lib/constants";
-import { env } from "@/lib/env";
+import { env, usesCloudinary } from "@/lib/env";
 import { priceBoard } from "@/lib/price-board";
 import { getPlaceDetail } from "@/lib/queries/place-detail";
 import { getViewerState } from "@/lib/queries/viewer-state";
@@ -182,7 +182,9 @@ export default async function PlacePage({
           </h2>
           {/* Mounted for every signed-in viewer, even after they reviewed: the refresh that follows posting
               must not unmount the form, or its "Review posted." toast goes with it. Only the button opens it. */}
-          {signedIn && <ReviewForm placeId={place.id} />}
+          {signedIn && (
+            <ReviewForm placeId={place.id} photosEnabled={usesCloudinary} />
+          )}
           {place.reviews.length > 0 ? (
             <ul>
               {place.reviews.map((review) => (

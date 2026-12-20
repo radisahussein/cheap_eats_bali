@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/shell/avatar";
 import type { ReviewItem } from "@/lib/queries/place-detail";
+import { ReviewPhotos } from "./review-photos";
 
 /** One review: who wrote it, the rating, the text and its photos; `children` is its footer of buttons. */
 export async function ReviewCard({
@@ -66,20 +67,7 @@ export async function ReviewCard({
       {review.body && (
         <p className="mt-2 max-w-[65ch] text-base">{review.body}</p>
       )}
-      {review.photos.length > 0 && (
-        <ul className="mt-3 flex gap-2">
-          {review.photos.map((url) => (
-            <li key={url}>
-              {/* biome-ignore lint/performance/noImgElement: the address already carries Cloudinary's resize and format transformation. */}
-              <img
-                src={url}
-                alt={t("reviewPhoto")}
-                className="size-[72px] rounded-sm object-cover"
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+      {review.photos.length > 0 && <ReviewPhotos urls={review.photos} />}
       {children}
     </li>
   );

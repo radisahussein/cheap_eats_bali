@@ -171,8 +171,9 @@ export const MAP_MAX_ZOOM = 19;
 /** Opens the phone's maps app (or Google Maps on a computer) at a coordinate. */
 export const DIRECTIONS_URL = "https://www.google.com/maps/search/?api=1";
 
-export const MAX_PLACE_PHOTOS = 5;
+/** Photos per place, and per review. */
+export const MAX_PHOTOS = 5;
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 export const PHOTO_FORMATS = ["jpg", "png", "webp"] as const;
-/** Where signed uploads for places land in Cloudinary. */
+/** Where signed uploads for places and reviews land in Cloudinary. */
 export const CLOUDINARY_FOLDER = "cheap-eats/places";

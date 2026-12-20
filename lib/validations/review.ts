@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { EMOJI_REACTIONS } from "../constants";
+import { photosSchema } from "./place";
 
 export const reviewSchema = z.object({
   placeId: z.uuid(),
@@ -7,6 +8,7 @@ export const reviewSchema = z.object({
   emojiTags: z.array(z.enum(EMOJI_REACTIONS)).max(3).default([]),
   body: z.string().trim().max(2000).optional(),
   isAnonymous: z.boolean().default(false),
+  photos: photosSchema,
 });
 
 export const reactionSchema = z.object({

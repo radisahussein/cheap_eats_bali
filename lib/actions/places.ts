@@ -3,7 +3,7 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "../auth";
-import { photoUrl, signUpload } from "../cloudinary";
+import { photoRows, signUpload } from "../cloudinary";
 import { db } from "../db";
 import { placeImages, places } from "../db/schema";
 import { usesCloudinary } from "../env";
@@ -53,14 +53,9 @@ export async function submitPlace(
     .returning({ id: places.id });
   if (photos.length > 0) {
     try {
-      await db.insert(placeImages).values(
-        photos.map((photo) => ({
-          placeId: place.id,
-          userId: user.id,
-          cloudinaryId: photo.publicId,
-          url: photoUrl(photo.publicId),
-        })),
-      );
+      await db
+        .insert(placeImages)
+        .values(photoRows(photos, { placeId: place.id, userId: user.id }));
     } catch {
       // The database has no transaction here, so undo the half-added place.
       await db.delete(places).where(eq(places.id, place.id));

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CLOUDINARY_FOLDER } from "@/lib/constants";
 import { flagSchema } from "@/lib/validations/flag";
 import {
   failedFields,
@@ -124,6 +125,27 @@ describe("reviewSchema", () => {
     expect(reviewSchema.safeParse({ ...review, placeId: "abc" }).success).toBe(
       false,
     );
+  });
+
+  // The spec: reviews take optional photos, uploaded the same signed way as a place's.
+  it("takes up to five photos this app signed, and no others", () => {
+    const photo = (n: number) => ({
+      publicId: `${CLOUDINARY_FOLDER}/5eed0001-0000-4000-8000-00000000000${n}`,
+    });
+    const five = [1, 2, 3, 4, 5].map(photo);
+    expect(reviewSchema.safeParse({ ...review, photos: five }).success).toBe(
+      true,
+    );
+    expect(
+      reviewSchema.safeParse({ ...review, photos: [...five, photo(6)] })
+        .success,
+    ).toBe(false);
+    expect(
+      reviewSchema.safeParse({
+        ...review,
+        photos: [{ publicId: "someone-else/x.jpg" }],
+      }).success,
+    ).toBe(false);
   });
 });
 

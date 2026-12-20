@@ -5,7 +5,7 @@ import {
   CATEGORIES,
   CLOUDINARY_FOLDER,
   CUISINES,
-  MAX_PLACE_PHOTOS,
+  MAX_PHOTOS,
   PLACE_TAGS,
   PRICE_RANGES,
 } from "../constants";
@@ -33,11 +33,10 @@ const photoSchema = z.object({
     ),
 });
 export type PlacePhoto = z.infer<typeof photoSchema>;
+export const photosSchema = z.array(photoSchema).max(MAX_PHOTOS).default([]);
 
 /** What the submit form sends: the place plus its uploaded photos. */
-export const submitPlaceSchema = placeSchema.extend({
-  photos: z.array(photoSchema).max(MAX_PLACE_PHOTOS).default([]),
-});
+export const submitPlaceSchema = placeSchema.extend({ photos: photosSchema });
 
 type SubmitField =
   | "name"

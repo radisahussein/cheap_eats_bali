@@ -259,8 +259,9 @@
     "photoViewer": "Photos of {name}",
     "photoClose": "Close photo",
     "added": "Place added. Thanks for sharing.",
-    "reviewPhoto": "Photo in this review",
-    "title": "{name}, {area}"
+    "title": "{name}, {area}",
+    "reviewPhotoAlt": "Photo {n} of {total} in this review",
+    "reviewPhotos": "Photos in this review"
   },
   "submit": {
     "title": "Add a place",

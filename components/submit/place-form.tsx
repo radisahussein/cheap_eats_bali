@@ -15,7 +15,7 @@ import {
   type Category,
   CUISINES,
   type Cuisine,
-  MAX_PLACE_PHOTOS,
+  MAX_PHOTOS,
   PRICE_RANGES,
   type PriceRange,
 } from "@/lib/constants";
@@ -343,9 +343,7 @@ export function PlaceForm({
         <FieldNotes
           id="field-photos"
           hint={
-            photosEnabled
-              ? t("photosHint", { max: MAX_PLACE_PHOTOS })
-              : undefined
+            photosEnabled ? t("photosHint", { max: MAX_PHOTOS }) : undefined
           }
           error={errors.photos}
         />

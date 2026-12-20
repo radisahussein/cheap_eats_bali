@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { v2 as cloudinary } from "cloudinary";
 import { CLOUDINARY_FOLDER, PHOTO_FORMATS } from "./constants";
 import { env } from "./env";
+import type { PlacePhoto } from "./validations/place";
 
 /**
  * Parameters the browser needs to upload one photo straight to Cloudinary. The secret
@@ -40,3 +41,14 @@ const PHOTO_TRANSFORM = "f_auto,q_auto,c_limit,w_1200";
 export function photoUrl(publicId: string) {
   return `https://res.cloudinary.com/${env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/${PHOTO_TRANSFORM}/${publicId}`;
 }
+
+/** The place_images rows for photos the browser uploaded; it sends only the signed id, never the address. */
+export const photoRows = (
+  photos: PlacePhoto[],
+  owner: { placeId: string; reviewId?: string; userId: string },
+) =>
+  photos.map(({ publicId }) => ({
+    ...owner,
+    cloudinaryId: publicId,
+    url: photoUrl(publicId),
+  }));

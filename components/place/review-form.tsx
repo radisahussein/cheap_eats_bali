@@ -5,10 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { PhotoField, type PhotoItem } from "@/components/submit/photo-field";
 import { buttonStyles } from "@/components/ui/styles";
 import { ToggleChip } from "@/components/ui/toggle-chip";
 import { submitReview } from "@/lib/actions/reviews";
-import { EMOJI_REACTIONS, type EmojiReaction } from "@/lib/constants";
+import {
+  EMOJI_REACTIONS,
+  type EmojiReaction,
+  MAX_PHOTOS,
+} from "@/lib/constants";
 import { RatingInput } from "./rating-input";
 import { signInUrl, useSaveToast } from "./use-save-toast";
 
@@ -49,9 +54,16 @@ export function ReviewButton({
   );
 }
 
-/** The inline review form of the reviews section; it opens from the button and keeps what was typed if sending fails. */
-export function ReviewForm({ placeId }: { placeId: string }) {
+/** The inline review form of the reviews section; it opens from the button and keeps what was typed if sending fails or it is closed. */
+export function ReviewForm({
+  placeId,
+  photosEnabled,
+}: {
+  placeId: string;
+  photosEnabled: boolean;
+}) {
   const t = useTranslations("community");
+  const tSubmit = useTranslations("submit");
   const router = useRouter();
   const { say, toast } = useSaveToast();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -60,6 +72,7 @@ export function ReviewForm({ placeId }: { placeId: string }) {
   const [emoji, setEmoji] = useState<EmojiReaction[]>([]);
   const [body, setBody] = useState("");
   const [anonymous, setAnonymous] = useState(false);
+  const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -76,6 +89,8 @@ export function ReviewForm({ placeId }: { placeId: string }) {
     event.preventDefault();
     if (busy) return;
     if (rating === 0) return setError(t("ratingRequired"));
+    if (photos.some((item) => item.status !== "done"))
+      return setError(tSubmit("errors.photos"));
     setError(null);
     setBusy(true);
     try {
@@ -85,10 +100,12 @@ export function ReviewForm({ placeId }: { placeId: string }) {
         emojiTags: emoji,
         body,
         isAnonymous: anonymous,
+        photos: photos.flatMap((item) => (item.photo ? [item.photo] : [])),
       });
       if (!result.success) throw new Error(result.error);
       say(t("reviewPosted"));
       setOpen(false);
+      reset();
       router.refresh();
     } catch {
       setError(t("sendFailed"));
@@ -97,10 +114,20 @@ export function ReviewForm({ placeId }: { placeId: string }) {
     }
   }
 
-  if (!open) return toast;
+  function reset() {
+    for (const item of photos) URL.revokeObjectURL(item.preview);
+    setRating(0);
+    setEmoji([]);
+    setBody("");
+    setAnonymous(false);
+    setPhotos([]);
+  }
+
+  // Hidden rather than unmounted when closed, so chosen photos keep their previews and uploads.
   return (
     <>
       <form
+        hidden={!open}
         onSubmit={send}
         noValidate
         className="mb-6 flex flex-col gap-5 rounded-lg border border-line bg-surface p-4"
@@ -164,6 +191,24 @@ export function ReviewForm({ placeId }: { placeId: string }) {
             {t("bodyCount", { count: body.length, max: MAX_BODY })}
           </p>
         </div>
+        <fieldset
+          aria-describedby={photosEnabled ? "review-photos-note" : undefined}
+        >
+          <legend className="mb-2 text-sm font-medium">
+            {tSubmit("photos")}
+          </legend>
+          <PhotoField
+            enabled={photosEnabled}
+            items={photos}
+            onChange={setPhotos}
+            onInvalid={() => setError(tSubmit("errors.photoInvalid"))}
+          />
+          {photosEnabled && (
+            <p id="review-photos-note" className="mt-1 text-sm text-muted">
+              {tSubmit("photosHint", { max: MAX_PHOTOS })}
+            </p>
+          )}
+        </fieldset>
         <label className="flex min-h-11 items-center gap-3 text-base">
           <input
             type="checkbox"

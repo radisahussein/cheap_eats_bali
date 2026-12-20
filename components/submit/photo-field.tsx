@@ -3,7 +3,7 @@
 import { ImagePlus, RefreshCw, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
-import { MAX_PLACE_PHOTOS } from "@/lib/constants";
+import { MAX_PHOTOS } from "@/lib/constants";
 import { isUploadable, uploadPhoto } from "@/lib/upload-photo";
 import type { PlacePhoto } from "@/lib/validations/place";
 
@@ -58,7 +58,7 @@ export function PhotoField({
   }
 
   function add(files: FileList | null) {
-    const room = MAX_PLACE_PHOTOS - items.length;
+    const room = MAX_PHOTOS - items.length;
     const chosen = Array.from(files ?? []);
     if (chosen.some((file) => !isUploadable(file))) onInvalid();
     const added = chosen
@@ -130,7 +130,7 @@ export function PhotoField({
           </button>
         </li>
       ))}
-      {items.length < MAX_PLACE_PHOTOS && (
+      {items.length < MAX_PHOTOS && (
         <li>
           <button
             type="button"
