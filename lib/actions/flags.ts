@@ -5,13 +5,13 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "../auth";
 import { AUTO_FLAG_THRESHOLD } from "../constants";
 import { db } from "../db";
-import { flags, places, reviews } from "../db/schema";
+import { flags, places, reviews, users } from "../db/schema";
 import { flagSchema } from "../validations/flag";
 import { activeReview, failure, isActivePlace } from "./guards";
 import type { ActionResult } from "./result";
 
 /**
- * Reports a place or review; anyone may. Once AUTO_FLAG_THRESHOLD signed-in people have an
+ * Reports a place or review; anyone may. Once AUTO_FLAG_THRESHOLD signed-in members in good standing have an
  * unresolved report on a target it is hidden (status "flagged") until an admin decides.
  */
 export async function submitFlag(
@@ -31,14 +31,16 @@ export async function submitFlag(
     .values({ targetType, targetId, reason, reportedBy: user?.id ?? null })
     .onConflictDoNothing();
   const [{ open }] = await db
-    // Signed-out reports (null reporter) reach the queue but never count toward hiding.
+    // Reports from signed-out visitors (no reporter) and suspended members reach the queue but never count toward hiding.
     .select({ open: countDistinct(flags.reportedBy) })
     .from(flags)
+    .innerJoin(users, eq(users.id, flags.reportedBy))
     .where(
       and(
         eq(flags.targetType, targetType),
         eq(flags.targetId, targetId),
         eq(flags.resolved, false),
+        eq(users.suspended, false),
       ),
     );
   const hidden = open >= AUTO_FLAG_THRESHOLD;

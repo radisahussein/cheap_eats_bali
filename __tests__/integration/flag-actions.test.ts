@@ -120,6 +120,31 @@ describe("submitFlag", () => {
     expect(await statusOf(ctx, place.id)).toBe("active");
   });
 
+  // Suspending a member shuts them out of the community, so their reports must not help hide anything.
+  it("does not count a suspended member's report toward hiding", async () => {
+    const ctx = await load();
+    const place = await freshPlace(ctx, "Warung Lapor Ditangguhkan");
+    const suspend = (suspended: boolean) =>
+      ctx.db
+        .update(ctx.schema.users)
+        .set({ suspended })
+        .where(eq(ctx.schema.users.id, putu.id));
+    // The database outlives this test, so Putu is reinstated for the tests after it.
+    await suspend(true);
+    try {
+      for (const reporter of [komang, wayan, putu]) {
+        signIn(reporter);
+        expect(await report(ctx, "place", place.id)).toMatchObject({
+          success: true,
+          data: { hidden: false },
+        });
+      }
+      expect(await statusOf(ctx, place.id)).toBe("active");
+    } finally {
+      await suspend(false);
+    }
+  });
+
   it("hides a review at three reports and it leaves the place's rating", async () => {
     const ctx = await load();
     const place = await freshPlace(ctx, "Warung Lapor Ulasan");
