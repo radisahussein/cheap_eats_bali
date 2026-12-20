@@ -90,6 +90,7 @@
     "roleUser": "Member",
     "suspendedBadge": "Suspended",
     "makeAdmin": "Make admin",
+    "makeMember": "Make member",
     "suspend": "Suspend",
     "reinstate": "Reinstate",
     "madeAdmin": "@{username} is now an admin.",

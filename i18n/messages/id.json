@@ -90,6 +90,7 @@
     "roleUser": "Anggota",
     "suspendedBadge": "Ditangguhkan",
     "makeAdmin": "Jadikan admin",
+    "makeMember": "Jadikan anggota",
     "suspend": "Tangguhkan",
     "reinstate": "Aktifkan lagi",
     "madeAdmin": "@{username} sekarang admin.",

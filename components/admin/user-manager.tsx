@@ -97,6 +97,16 @@ export function UserManager({
                   {t("makeAdmin")}
                 </button>
               )}
+              {user.role === "admin" && user.id !== currentUserId && (
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => apply(user, "demote")}
+                  className={buttonStyles.secondary}
+                >
+                  {t("makeMember")}
+                </button>
+              )}
               {user.role === "user" && user.id !== currentUserId && (
                 <button
                   type="button"

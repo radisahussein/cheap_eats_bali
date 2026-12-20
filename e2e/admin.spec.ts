@@ -32,7 +32,8 @@ test("the admin page opens on reports, and a place search with no match says so"
   await expect(page.getByText("No places match.")).toBeVisible();
 });
 
-test("a suspended member is turned away from account pages until reinstated", async ({
+// The goal: admins make members admins and back, and suspend and reinstate them; never themselves.
+test("the admin makes a member an admin and back, then suspends and reinstates them", async ({
   page,
   browser,
   baseURL,
@@ -45,13 +46,25 @@ test("a suspended member is turned away from account pages until reinstated", as
   await page.goto("/admin");
   await page.getByRole("tab", { name: /^Users/ }).click();
   const row = page.getByRole("listitem").filter({ hasText: `@${member}` });
-
-  await row.getByRole("button", { name: "Suspend" }).click();
-  await expect(page.getByText(`@${member} is suspended.`)).toBeVisible();
+  const own = page.getByRole("listitem").filter({ hasText: "@admin_demo" });
+  await expect(own.getByRole("button")).toHaveCount(0);
 
   const other = await browser.newContext({ baseURL });
   const memberPage = await other.newPage();
   await signInAs(memberPage, member, "Member");
+
+  await row.getByRole("button", { name: "Make admin" }).click();
+  await expect(page.getByText(`@${member} is now an admin.`)).toBeVisible();
+  expect((await memberPage.goto("/admin"))?.status()).toBe(200);
+
+  await row.getByRole("button", { name: "Make member" }).click();
+  await expect(
+    page.getByText(`@${member} is no longer an admin.`),
+  ).toBeVisible();
+  expect((await memberPage.goto("/admin"))?.status()).toBe(403);
+
+  await row.getByRole("button", { name: "Suspend" }).click();
+  await expect(page.getByText(`@${member} is suspended.`)).toBeVisible();
   expect((await memberPage.goto("/submit"))?.status()).toBe(403);
 
   await row.getByRole("button", { name: "Reinstate" }).click();
