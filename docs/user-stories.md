@@ -122,12 +122,15 @@ Acceptance criteria:
 3. Back, the phone's X or the desktop's back link closes the preview.
 4. Keyboard users open a place from its pin with Enter, and Escape puts focus back on that pin. A skip link
    leads to the list, whose rows open the same places.
+5. On a phone the list and the open place are sheets that follow a finger: dragging the list's top opens it
+   or lowers it back to a peek, and dragging an open place down closes it.
 
 Proved by:
 
 - `e2e/map.spec.ts` › "a pin opens the place's preview, Back closes it, and View place opens its page"
 - `e2e/map.spec.ts` › "keyboard users open a place from its pin, and Escape takes them back to it"
 - `e2e/map.spec.ts` › "the skip link leads to the list, whose rows open the same places"
+- `e2e/map.spec.ts` › "on a phone the results sheet follows a finger up to open and down to peek", "on a phone the open place's sheet closes when dragged down"
 - `__tests__/components/place-preview.test.tsx` › "names the place with its category, area, distance and price tier", "shows three rows of the price board and links to the rest on the full page", "lists the place's top tags", "links to the place page and hands directions to a maps app at the place's coordinates", "closes from the phone's X and the desktop's back link, and shares from its button"
 - `__tests__/unit/geo.test.ts` › "measures Lapangan Renon in Denpasar to Sanur beach as about 4.5 km"
 
@@ -145,7 +148,8 @@ Acceptance criteria:
 2. Tags sit in their groups (Vibe, Amenities, Practical), most-used first, each with its count.
 3. Reviews are sorted by helpful marks, then newest; an anonymous review shows "Anonymous", never the name.
 4. The rating counts only reviews that are live.
-5. Photos show in upload order; pressing one opens it full size, and Escape or Close ends it.
+5. Photos show in upload order, a review's photos as small squares; pressing one opens it full size, and
+   Escape or Close ends it.
 6. A place that does not exist, or was removed, shows a not-found page; a place hidden by reports says it is
    being reviewed.
 7. On a phone the price list comes right under the title, and a Map link opens the place on the map again.
@@ -161,7 +165,8 @@ Proved by:
 - `__tests__/integration/place-detail.test.ts` › "returns the place with its submitter, rating, review count and tags most-used first", "sorts reviews by upvotes, then newest, and hides the name of an anonymous review", "returns place photos in upload order", "returns a flagged place, but nothing for a removed or unknown one"
 - `__tests__/integration/place-queries.test.ts` › "counts only active reviews in the rating"
 - `__tests__/unit/place-tags.test.ts` › "puts each tag in its group, most-used first, and leaves out empty groups"
-- `__tests__/components/photos.test.tsx` › "opens a place photo full size from the strip, and Escape closes it"
+- `__tests__/components/photos.test.tsx` › "opens a place photo full size from the strip, and Escape closes it", "shows a review's photos as small squares, and the full photo only in the viewer"
+- `__tests__/components/mini-map.test.tsx` › "draws no map while it is far from the screen", "draws the map with its attribution once it nears the screen"
 
 Status: resolved. The sample data has no photos and uploads need Cloudinary, so photos are checked by the
 tests above rather than in the zero-config app.

@@ -267,6 +267,97 @@ Fixes from a design critique of the phone and desktop screens, most harmful firs
 
 ---
 
+## Speed round ✅ DONE
+
+**Date:** 2026-12-21
+
+### How it was measured
+
+- A production build (`bun run build`, then `bun run start` with every service key blank and the demo
+  sign-in), measured with Lighthouse 13.9 in its default mobile mode (a mid-range phone on slow 4G: 150 ms
+  round trips, 1.6 Mbps, 4x CPU slowdown) in Playwright's Chromium. Three runs per page; the tables show the
+  median. Pages: the map at `/` on a first visit, the place page of Warung Nasi Sambal Kebun, and `/submit`
+  signed in as a demo member.
+- Interaction to Next Paint needs a real interaction, so Total Blocking Time (TBT), Lighthouse's lab stand-in
+  for it, is reported instead.
+- Next.js 16 builds with Turbopack no longer print first-load sizes, so first-load JavaScript is the gzip size
+  of each route's entry chunks, read from the build manifests.
+
+| Page | Score | Largest paint (LCP) | TBT | Layout shift (CLS) | JavaScript sent | All bytes |
+|------|-------|---------------------|-----|--------------------|-----------------|-----------|
+| Map | 79 → 84 | 4.94 s → 4.37 s | 192 → 127 ms | 0.008 → 0.008 | 416 → 316 KB | 631 → 529 KB |
+| Place page | 97 → 100 | 0.91 s → 0.91 s | 207 → 86 ms | 0 → 0 | 404 → 307 KB | 567 → 468 KB |
+| Add a place | 87 → 87 | 4.12 s → 4.03 s | 54 → 44 ms | 0.008 → 0.008 | 346 → 295 KB | 499 → 447 KB |
+
+First paint stays at 0.91 s on all three pages. The map pages' largest paint is a map tile.
+
+| Route | First-load JavaScript, gzip |
+|-------|-----------------------------|
+| `/` | 358 → 260 KB |
+| `/places/[id]` | 351 → 256 KB |
+| `/profile/[username]`, `/profile/me` | 299 → 248 KB |
+| `/submit`, `/admin/places/[id]` | 294 → 244 KB |
+| `/admin` | 290 → 239 KB |
+| `/sign-in`, `/sign-up`, not found | 283 → 232 KB |
+
+### What was done
+
+- The schemas the browser runs (the search band's filters, the place form, the address search) use Zod Mini,
+  which takes about 50 KB off every route. Server-only schemas stay on full Zod.
+- The Motion library is gone, about 45 KB on the map and place pages. The phone sheets follow a drag with a
+  transform and slide back with the Web Animations API; the reaction pop is a CSS scale transition on a
+  sampled spring curve. Reduced motion skips both, as before.
+- The map and the pin step start downloading Leaflet's chunk as soon as their module runs, not after the page
+  hydrates, and the map pages open the tile server's connection early. With the smaller scripts above, the
+  map's largest paint comes 0.57 s sooner.
+- The place page's small map renders only within 200 px of the screen. On a 390 to 412 px wide phone it sits
+  just under the fold of a typical place, so it still loads at once there; on a smaller phone, or under a
+  longer price list, it waits for a scroll.
+- Review photo tiles, 72 px wide, ask Cloudinary for a 216 px square instead of the 1200 px photo. On
+  Cloudinary's public sample image that is 13.5 KB instead of 49 KB.
+- Migration 0004 adds indexes for the map's area, cuisine (GIN) and tag filters, a person's places and reviews,
+  and a place's and a review's photos. The unique keys already cover reviews, tags and reactions by place,
+  and helpful marks by review. On a 30,000-place sample in the local database, Postgres uses each one: photo lookups go
+  from 11 to 14 ms to under 0.4 ms, profile lookups from 7 to 13 ms to under 1 ms, and the filtered map
+  list from 83 to 177 ms to 69 to 149 ms (it still reads every review of the places it keeps).
+
+### Decisions
+
+- Fonts stay preloaded: all four files (Barlow 400, 500 and 600, Barlow Condensed 700) style text above the
+  fold on every page, and with `display: swap` they never hold back the first paint.
+- No cross-request cache for read queries. Pages answer in 10 to 60 ms here, each request already reads a
+  place or profile once through React's `cache`, and every write revalidates the pages it changes. A shared
+  cache would outlive a deploy on Vercel's data cache, and a restart in sample-data mode, serving data of an
+  older shape or from a database that no longer exists; its gain, skipping database round trips for signed-out
+  map visits, cannot be measured without a real database.
+- No component moved to the server: the read-only parts of each page are server components already, and every
+  client component handles input.
+- Clerk stays in every page's JavaScript (about 55 KB). The layout wraps the app in `ClerkProvider` and its keys
+  are read at run time, so the build cannot leave it out when they are blank.
+- No first-load budget check in CI: Next.js 16 with Turbopack prints no sizes, so a check would need a script
+  reading Next.js's internal build manifests, more than a few lines and tied to an internal format.
+
+### What was verified
+
+- `bun run lint`, `type-check`, `dead-code`, `test` (258 tests) and `build` with no environment variables pass,
+  and each commit of the round passes lint, type-check and tests on its own.
+- `bun run test:e2e` passes (154 tests, 4 skipped by design for one screen size), with new phone journeys that
+  drag the results sheet open and back to a peek, and drag an open place's sheet closed.
+- Each new test failed against code it should reject: the small map test on the old always-drawn map, the
+  photo tile test on the old full-size tiles, and the drag tests on builds whose sheet did not follow the
+  finger, did not slide back, or did not close. The new tests passed ten runs in a row.
+
+### Known and left
+
+- The map's largest paint is still about 4.4 s on slow 4G: the first tiles wait for the page's scripts, then
+  Leaflet's chunk, then the tiles.
+- Dragging the results sheet up from its peek moves it at 30% of the finger's speed: the drag reads the
+  sheet's resting place from a computed `translate` of `calc(100% - 88px)`, which it cannot parse, so it treats
+  the sheet as already at the top. The sheet still opens on release. This predates the round.
+- Clerk's own script, loaded from Clerk in production, is not measured here.
+
+---
+
 ## Phases
 
 | Phase | Focus | Status |
@@ -280,3 +371,4 @@ Fixes from a design critique of the phone and desktop screens, most harmful firs
 | 7 | CI + E2E Tests + presentation | Done |
 | — | User stories round | Done |
 | — | Design fixes round | Done |
+| — | Speed round | Done |
