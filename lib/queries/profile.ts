@@ -15,7 +15,7 @@ export interface ProfilePlace {
   reviewCount: number;
 }
 
-export interface ProfileReview extends ReviewItem {
+interface ProfileReview extends ReviewItem {
   place: { id: string; name: string };
 }
 

@@ -14,7 +14,6 @@ export const PLACE_STATUSES = ["active", "flagged", "removed"] as const;
 export type PlaceStatus = (typeof PLACE_STATUSES)[number];
 
 export const ROLES = ["user", "admin"] as const;
-export type Role = (typeof ROLES)[number];
 
 export const EMOJI_REACTIONS = ["🔥", "💯", "👍", "👎", "😐", "🍽️"] as const;
 export type EmojiReaction = (typeof EMOJI_REACTIONS)[number];
@@ -125,14 +124,12 @@ export const AREAS = [
   "Ubud",
   "Uluwatu",
 ] as const;
-export type Area = (typeof AREAS)[number];
 
 /** The minimum average ratings the map filter offers. */
 export const MIN_RATINGS = [3, 4, 4.5] as const;
 export type MinRating = (typeof MIN_RATINGS)[number];
 
 export const FLAG_TARGETS = ["place", "review"] as const;
-export type FlagTarget = (typeof FLAG_TARGETS)[number];
 
 export const AUTO_FLAG_THRESHOLD = 3;
 

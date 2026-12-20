@@ -1,6 +1,6 @@
 import type { PriceRange } from "../constants";
 
-export type PinState = "idle" | "highlighted" | "selected";
+type PinState = "idle" | "highlighted" | "selected";
 
 /** The two cheaper tiers are filled so they stand out; the pricier ones are outlined. */
 export const isCheap = (range: PriceRange) =>

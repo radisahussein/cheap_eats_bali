@@ -24,7 +24,7 @@ const aj = env.ARCJET_KEY
   : null;
 
 /** Server actions and API writes: every request that is not a read. */
-export function isMutation(req: NextRequest) {
+function isMutation(req: NextRequest) {
   return (
     !READ_METHODS.has(req.method) && !SIGNED_WEBHOOKS.test(req.nextUrl.pathname)
   );

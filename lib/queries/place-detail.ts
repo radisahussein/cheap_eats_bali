@@ -30,7 +30,7 @@ export interface ReviewItem {
   photos: string[];
 }
 
-export interface PlaceDetail {
+interface PlaceDetail {
   id: string;
   name: string;
   description: string;

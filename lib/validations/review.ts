@@ -9,8 +9,6 @@ export const reviewSchema = z.object({
   isAnonymous: z.boolean().default(false),
 });
 
-export type ReviewInput = z.infer<typeof reviewSchema>;
-
 export const reactionSchema = z.object({
   placeId: z.uuid(),
   emoji: z.enum(EMOJI_REACTIONS),

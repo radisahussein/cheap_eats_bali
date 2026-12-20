@@ -17,7 +17,7 @@ export const PHONE_LAYOUT = "(width < 64rem)";
 // The snap back runs beside the sheet's CSS translate change, so it keeps --dur-sheet-in and --ease-drawer.
 const SNAP = { duration: 0.32, ease: [0.32, 0.72, 0, 1] } as const;
 
-export interface DragRelease {
+interface DragRelease {
   /** Where the sheet's top was dragged to, in pixels below its resting top. */
   offset: number;
   /** Positive when moving down. */

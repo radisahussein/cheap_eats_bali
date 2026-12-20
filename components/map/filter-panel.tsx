@@ -24,7 +24,7 @@ export function toggled<T>(list: readonly T[], value: T): T[] {
 }
 
 /** Everything but the price chips and the search, which live outside the panel. */
-export function clearPanel(filters: PlaceFilters): PlaceFilters {
+function clearPanel(filters: PlaceFilters): PlaceFilters {
   return {
     ...filters,
     category: [],

@@ -13,7 +13,7 @@ import { RatingInput } from "./rating-input";
 import { signInUrl, useSaveToast } from "./use-save-toast";
 
 /** Fired by the "Write a review" button in the actions row to open the form further down. */
-export const OPEN_REVIEW_FORM = "open-review-form";
+const OPEN_REVIEW_FORM = "open-review-form";
 const MAX_EMOJI = 3;
 const MAX_BODY = 2000;
 

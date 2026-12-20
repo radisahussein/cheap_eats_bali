@@ -73,7 +73,7 @@ const envSchema = z
     }
   });
 
-export type Env = z.infer<typeof envSchema>;
+type Env = z.infer<typeof envSchema>;
 
 export function parseEnv(source: Record<string, string | undefined>): Env {
   const result = envSchema.safeParse(source);
@@ -85,7 +85,7 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
   return result.data;
 }
 
-export type AuthMode = "clerk" | "demo" | "off";
+type AuthMode = "clerk" | "demo" | "off";
 
 /** Clerk when its keys exist; otherwise the cookie-based demo sign-in, which a production build allows only with DEMO_MODE=true. */
 export function getAuthMode(env: Env): AuthMode {

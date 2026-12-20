@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 
-export interface TabSpec {
+interface TabSpec {
   id: string;
   label: string;
   count: number;

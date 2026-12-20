@@ -1,5 +1,5 @@
 /** Distances in screen pixels from each edge of the map. */
-export interface Edges {
+interface Edges {
   top: number;
   right: number;
   bottom: number;

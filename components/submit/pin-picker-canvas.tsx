@@ -11,7 +11,7 @@ import type { LatLng } from "@/lib/geo";
 const START_ZOOM = 16;
 const ISLAND_PADDING = 16;
 
-export interface PinPickerCanvasProps {
+interface PinPickerCanvasProps {
   /** Where the map opens; the whole island when null. */
   start: LatLng | null;
   tileUrl: string;

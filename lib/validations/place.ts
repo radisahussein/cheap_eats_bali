@@ -21,10 +21,8 @@ export const placeSchema = z.object({
   cuisineTags: z.array(z.enum(CUISINES)).max(5).default([]),
 });
 
-export type PlaceInput = z.infer<typeof placeSchema>;
-
 /** A photo already uploaded to Cloudinary. */
-export const photoSchema = z.object({
+const photoSchema = z.object({
   publicId: z.string().min(1).max(200),
   url: z.url({ protocol: /^https$/ }).max(500),
 });
@@ -34,9 +32,8 @@ export type PlacePhoto = z.infer<typeof photoSchema>;
 export const submitPlaceSchema = placeSchema.extend({
   photos: z.array(photoSchema).max(MAX_PLACE_PHOTOS).default([]),
 });
-export type SubmitPlaceInput = z.input<typeof submitPlaceSchema>;
 
-export type SubmitField =
+type SubmitField =
   | "name"
   | "description"
   | "location"

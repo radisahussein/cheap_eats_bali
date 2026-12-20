@@ -14,7 +14,7 @@ const chip =
   "pressable relative flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-transparent bg-surface px-3.5 text-[15px] font-medium text-text shadow-1 before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] not-aria-pressed:hover:bg-bg";
 
 /** How many filters inside the panel are on; the price chips show their own state. */
-export function panelFilterCount(filters: PlaceFilters): number {
+function panelFilterCount(filters: PlaceFilters): number {
   return (
     filters.category.length +
     (filters.area ? 1 : 0) +
