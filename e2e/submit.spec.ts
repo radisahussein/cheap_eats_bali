@@ -1,30 +1,19 @@
-import { expect, type Page, test } from "@playwright/test";
-import { INTRO_COOKIE } from "../lib/constants";
+import { expect, test } from "@playwright/test";
 import { buildSeed } from "../lib/db/seed";
-
-// A transparent 1x1 PNG served for every tile, so no test depends on the tile server.
-const BLANK_TILE = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
-  "base64",
-);
+import {
+  expectDirectionsTo,
+  geocoderAnswers,
+  quietMap,
+  signInAs,
+} from "./helpers";
 
 test.beforeEach(async ({ context, baseURL }) => {
-  await context.route("https://tile.openstreetmap.org/**", (route) =>
-    route.fulfill({ contentType: "image/png", body: BLANK_TILE }),
-  );
-  await context.addCookies([{ name: INTRO_COOKIE, value: "1", url: baseURL }]);
+  await quietMap(context, baseURL);
 });
 
-async function signInAs(page: Page, username: string, role: string) {
-  await page.goto("/sign-in");
-  await page
-    .getByRole("button", { name: `Sign in as @${username}, ${role}` })
-    .click();
-  await expect(page).toHaveURL("/");
-}
-
 // The goal: a signed-in person drops a pin, fills in the details and lands on the new place's page.
-test("submitting a place: sign-in, pin, details, then the new place page", async ({
+// The spec: the pin step can search an address instead of dragging the map there.
+test("submitting a place: sign-in, address search, pin, details, then the new place page", async ({
   page,
 }, testInfo) => {
   // Both projects add a place into the same database, so each needs its own name.
@@ -41,6 +30,12 @@ test("submitting a place: sign-in, pin, details, then the new place page", async
   await expect(
     page.getByRole("region", { name: "Map to choose the place's spot" }),
   ).toBeVisible();
+  await geocoderAnswers(page, "nominatim-pasar-badung.json");
+  await page
+    .getByRole("searchbox", { name: "Search an address or place" })
+    .fill("Pasar Badung");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: /^Pasar Badung/ }).click();
   await page.getByRole("button", { name: "Use this point" }).click();
 
   // Validation runs on submit and moves focus to the summary of what to fix.
@@ -53,7 +48,7 @@ test("submitting a place: sign-in, pin, details, then the new place page", async
 
   await page.getByLabel(/Place name/).fill(name);
   await page.getByRole("button", { name: "Warung", exact: true }).click();
-  await page.getByLabel(/Area/).selectOption("Canggu");
+  await page.getByLabel(/Area/).selectOption("Denpasar");
   await page.getByRole("button", { name: "Under Rp20K" }).click();
   await page.getByLabel("Price list").fill("Nasi campur ayam 15rb\nEs teh 4rb");
   await page.getByRole("button", { name: "Balinese" }).click();
@@ -75,6 +70,8 @@ test("submitting a place: sign-in, pin, details, then the new place page", async
   await expect(page.getByText("added by @komang_demo")).toBeVisible();
   await expect(page.getByText("Nasi campur ayam")).toBeVisible();
   await expect(page.getByText("15rb")).toBeVisible();
+  // It sits where the search found Pasar Badung.
+  await expectDirectionsTo(page, { lat: -8.6565446, lng: 115.2124325 });
   // The one-time mark leaves the address so a reload or a shared link stays quiet.
   await expect(page).toHaveURL(/\/places\/[0-9a-f-]{36}$/);
 

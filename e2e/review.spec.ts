@@ -1,17 +1,15 @@
 import { expect, type Page, test } from "@playwright/test";
-import { DEMO_USER_COOKIE, INTRO_COOKIE } from "../lib/constants";
 import { buildSeed } from "../lib/db/seed";
-
-const BLANK_TILE = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
-  "base64",
-);
+import {
+  actAs,
+  byProject,
+  pressAndSave,
+  quietMap,
+  seededPlace,
+} from "./helpers";
 
 test.beforeEach(async ({ context, baseURL }) => {
-  await context.route("https://tile.openstreetmap.org/**", (route) =>
-    route.fulfill({ contentType: "image/png", body: BLANK_TILE }),
-  );
-  await context.addCookies([{ name: INTRO_COOKIE, value: "1", url: baseURL }]);
+  await quietMap(context, baseURL);
 });
 
 const REVIEWERS = ["komang_demo", "wayan_demo"];
@@ -131,17 +129,12 @@ test("a toast raised at the bottom of the place page shows in view", async ({
   context,
   baseURL,
 }) => {
-  const seed = buildSeed();
-  const komang = seed.users.find((u) => u.username === "komang_demo");
-  if (!komang) throw new Error("The seed needs komang_demo");
-  await context.addCookies([
-    { name: DEMO_USER_COOKIE, value: komang.id, url: baseURL },
-  ]);
+  await actAs(context, baseURL, "komang_demo");
   // The vote never reaches the server, so the page raises its error toast.
   await page.route("**/places/**", (route) =>
     route.request().method() === "POST" ? route.abort() : route.continue(),
   );
-  await page.goto(`/places/${seed.places[0].id}`);
+  await page.goto(`/places/${seededPlace("Warung Nasi Sambal Kebun").id}`);
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page
     .getByRole("button", { name: /^Helpful/ })
@@ -152,4 +145,110 @@ test("a toast raised at the bottom of the place page shows in view", async ({
     page.getByRole("alert").getByText("Not saved. Try again."),
   ).toBeInViewport();
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+});
+
+const reviewsOn = (page: Page) =>
+  page.getByRole("region", { name: /^Reviews/ });
+const reviewBy = (page: Page, username: string) =>
+  reviewsOn(page)
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("link", { name: `@${username}` }) });
+const countIn = async (text: Promise<string | null>) =>
+  Number((await text)?.match(/\d+/)?.[0]);
+
+// Story 15: a member manages their own history, which includes taking back a review.
+test("a member deletes their own review, from the place page or their profile, and may review again", async ({
+  page,
+  context,
+  baseURL,
+}, testInfo) => {
+  const [onPage, onProfile] = byProject(
+    testInfo,
+    ["Lapak Senja Gianyar", "Warung Pepes Mbok Rai"],
+    ["Warung Tipat Cantok Bu Komang", "Sate Lilit Pinggir Jalan"],
+  );
+  await actAs(context, baseURL, "ayu_demo");
+  await page.goto(`/places/${seededPlace(onPage).id}`);
+  const heading = reviewsOn(page).getByRole("heading", { level: 2 });
+  const before = await countIn(heading.textContent());
+  const mine = reviewBy(page, "ayu_demo");
+  // Your own review offers Delete instead of Report.
+  await expect(mine.getByRole("button", { name: "Report" })).toHaveCount(0);
+
+  // Keep it closes the question and leaves the review.
+  await mine.getByRole("button", { name: "Delete" }).click();
+  const dialog = page.getByRole("dialog", { name: "Delete your review?" });
+  await dialog.getByRole("button", { name: "Keep it" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(mine).toHaveCount(1);
+
+  await mine.getByRole("button", { name: "Delete" }).click();
+  await dialog.getByRole("button", { name: "Delete review" }).click();
+  await expect(page.getByText("Review deleted.")).toBeVisible();
+  await expect(heading).toContainText(String(before - 1));
+  await expect(mine).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Write a review" }).first(),
+  ).toBeVisible();
+
+  // On the profile the list refreshes in place; both runs delete Ayu's reviews, so the tab's count is not checked.
+  await page.goto("/profile/me");
+  const tab = page.getByRole("tab", { name: /^Reviews/ });
+  await tab.click();
+  const row = page
+    .getByRole("listitem")
+    .filter({ hasText: `Review of ${onProfile}` });
+  await row.getByRole("button", { name: "Delete" }).click();
+  await dialog.getByRole("button", { name: "Delete review" }).click();
+  await expect(page.getByText("Review deleted.")).toBeVisible();
+  await expect(row).toHaveCount(0);
+  await expect(tab).toHaveAttribute("aria-selected", "true");
+});
+
+// The goal: signed-in members mark other members' reviews helpful; signed-out visitors are sent to sign in.
+test("a member marks another member's review helpful, and it stays marked until they take it back", async ({
+  page,
+  context,
+  baseURL,
+}, testInfo) => {
+  const place = seededPlace(
+    byProject(testInfo, "Kedai Mujair Danau", "Siobak Pojok Pelabuhan"),
+  );
+  await page.goto(`/places/${place.id}`);
+  await expect(
+    reviewBy(page, "komang_demo").getByRole("link", { name: /^Helpful/ }),
+  ).toHaveAttribute("href", /^\/sign-in\?redirect_url=/);
+
+  await actAs(context, baseURL, "wayan_demo");
+  await page.reload();
+  const helpful = reviewBy(page, "komang_demo").getByRole("button", {
+    name: /^Helpful/,
+  });
+  const count = await countIn(helpful.textContent());
+  await pressAndSave(page, helpful);
+  await expect(helpful).toHaveAttribute("aria-pressed", "true");
+  await expect(helpful).toContainText(String(count + 1));
+  await page.reload();
+  await expect(helpful).toHaveAttribute("aria-pressed", "true");
+  await expect(helpful).toContainText(String(count + 1));
+  await helpful.click();
+  await expect(helpful).toHaveAttribute("aria-pressed", "false");
+  await expect(helpful).toContainText(String(count));
+});
+
+// The goal: anyone can react to a place with an emoji, no account needed, once per emoji.
+test("a visitor without an account reacts with an emoji, and it is still theirs after a reload", async ({
+  page,
+}, testInfo) => {
+  const place = seededPlace(
+    byProject(testInfo, "Kafe Buku Pantai Utara", "Grill Lumba-Lumba"),
+  );
+  await page.goto(`/places/${place.id}`);
+  const worth = page.getByRole("button", { name: /^Worth it, \d+$/ });
+  const count = await countIn(worth.getAttribute("aria-label"));
+  await pressAndSave(page, worth);
+  const mine = page.getByRole("button", { name: `Worth it, ${count + 1}` });
+  await expect(mine).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(mine).toHaveAttribute("aria-pressed", "true");
 });
