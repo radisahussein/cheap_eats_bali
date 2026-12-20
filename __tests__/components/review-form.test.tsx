@@ -77,3 +77,26 @@ describe("ReviewForm photos", () => {
     expect(container.querySelector('input[type="file"]')).toBeNull();
   });
 });
+
+// The spec: a review takes up to three emoji tags.
+describe("ReviewForm emoji", () => {
+  it("keeps three emoji at most, and a fourth press changes nothing", async () => {
+    submitReview.mockResolvedValue({ success: true, data: { id: "r" } });
+    const { user } = openForm(false);
+    await user.click(screen.getByRole("button", { name: "Write a review" }));
+    for (const name of ["Fire", "Worth it", "Big portions", "Meh"]) {
+      await user.click(screen.getByRole("button", { name }));
+    }
+    expect(
+      screen.getByRole("button", { name: "Meh" }).getAttribute("aria-pressed"),
+    ).toBe("false");
+    await user.click(screen.getByRole("radio", { name: "5 stars" }));
+    await user.click(screen.getByRole("button", { name: "Post review" }));
+
+    await waitFor(() =>
+      expect(submitReview).toHaveBeenCalledWith(
+        expect.objectContaining({ emojiTags: ["🔥", "💯", "🍽️"] }),
+      ),
+    );
+  });
+});

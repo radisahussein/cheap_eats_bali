@@ -13,7 +13,7 @@ test.beforeEach(async ({ context, baseURL }) => {
   await quietMap(context, baseURL);
 });
 
-// The goal: /admin is for admins only; the admin can see reports, places and users, and suspend or reinstate a member.
+// The goal: /admin is for admins only, who see reports, places and users there.
 // Other tests report places and reviews at the same time, so the empty queue's wording is checked in __tests__/components/report-queue.test.tsx.
 test("the admin page opens on reports, and a place search with no match says so", async ({
   page,
