@@ -183,6 +183,12 @@
 - Spec features cut on purpose: review photos, admin "edit any place", address search on the submit pin step, half-weight reactions in the ranking, pins sized or coloured by score.
 - Before merging `stage` into `main`: run `bun run db:migrate` (0001, 0002) against the production Neon database; do not add migrate to the Vercel build while previews may share that database.
 
+### Final check
+
+- Every journey was walked with no environment variables on desktop, in Indonesian and at 390x844: map, filters, search, place page, demo sign-in, submit, review, react, tag, helpful vote, reports, profile, admin keep, remove and undo.
+- Fixed: the admin's "Removed." toast and its Undo vanished when the last report left the queue; the "Review posted." toast vanished when the page refreshed after posting; Leaflet's plus-lighter tile blend drew light lines between tiles at quarter-step zooms; the tag editor's Done button showed a plus icon; the admin place search had no visible hint.
+- Known and left: report reasons are stored in English, so an Indonesian admin reads them in English; the admin header counts places without removed ones while the Places tab counts all; a review shows its own writer a Report button; "Use this point" on the submit pin step can be pressed before the map has loaded, and that press does nothing.
+
 ### Left for later
 
 - Neon needs `bun run db:migrate` (0001 and 0002) before deploying.
