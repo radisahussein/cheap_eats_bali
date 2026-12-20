@@ -319,7 +319,12 @@
     },
     "editTitle": "Edit place",
     "save": "Save changes",
-    "backToAdmin": "Back to admin"
+    "backToAdmin": "Back to admin",
+    "addressSearch": "Search an address or place",
+    "addressSearchButton": "Search",
+    "addressResults": "{count, plural, one {# result} other {# results}}",
+    "addressNone": "Nothing in Bali matches “{query}”. Try another name, or move the map.",
+    "addressFailed": "Search isn't working right now. Move the map yourself."
   },
   "community": {
     "writeReview": "Write a review",

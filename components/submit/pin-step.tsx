@@ -9,26 +9,28 @@ import { prefersReducedMotion } from "@/components/map/motion";
 import { buttonStyles } from "@/components/ui/styles";
 import { Toast, type ToastMessage } from "@/components/ui/toast";
 import type { LatLng } from "@/lib/geo";
-import { placeSchema } from "@/lib/validations/place";
+import { locationSchema } from "@/lib/validations/place";
+import { AddressSearch } from "./address-search";
 
 const PinPickerCanvas = dynamic(() => import("./pin-picker-canvas"), {
   ssr: false,
   loading: () => <div className="size-full bg-bg" />,
 });
 
-const locationSchema = placeSchema.pick({ lat: true, lng: true });
 const LOCATE_ZOOM = 17;
 
-/** Step 1: the person moves the map under a fixed pin, or jumps to where they are. */
+/** Step 1: the person moves the map under a fixed pin, or jumps to where they are or to an address they search. */
 export function PinStep({
   start,
   tileUrl,
   attribution,
+  geocoderUrl,
   onChosen,
 }: {
   start: LatLng | null;
   tileUrl: string;
   attribution: string;
+  geocoderUrl: string;
   onChosen: (point: LatLng) => void;
 }) {
   const t = useTranslations("submit");
@@ -44,13 +46,15 @@ export function PinStep({
     setOutside(false);
   }, []);
 
+  const goTo = ({ lat, lng }: LatLng) =>
+    map?.flyTo([lat, lng], LOCATE_ZOOM, {
+      animate: !prefersReducedMotion(),
+      duration: 0.6,
+    });
+
   function locate() {
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) =>
-        map?.flyTo([coords.latitude, coords.longitude], LOCATE_ZOOM, {
-          animate: !prefersReducedMotion(),
-          duration: 0.6,
-        }),
+      ({ coords }) => goTo({ lat: coords.latitude, lng: coords.longitude }),
       (error) =>
         setToast({
           tone: "alert",
@@ -81,6 +85,7 @@ export function PinStep({
         onMoving={setMoving}
         onCenter={onCenter}
       />
+      <AddressSearch geocoderUrl={geocoderUrl} onPick={goTo} />
       {/* The pin stays put while the map moves under it; its tail tip, the crosshair, is the map's centre. */}
       <div className="pointer-events-none absolute top-1/2 left-1/2 z-[1000]">
         <div
@@ -115,9 +120,11 @@ export function PinStep({
             <LocateFixed aria-hidden="true" />
             {t("useMyLocation")}
           </button>
+          {/* The spot is the map's centre, which exists only once the map has loaded. */}
           <button
             type="button"
             onClick={choose}
+            disabled={!center}
             className={`${buttonStyles.primary} flex-1`}
           >
             {t("usePoint")}

@@ -42,6 +42,14 @@ const envSchema = z
           '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         ),
     ),
+    // A Nominatim-compatible search the submit step uses to find an address; the visitor's browser calls it.
+    NEXT_PUBLIC_GEOCODER_URL: z.preprocess(
+      blank,
+      z
+        .string()
+        .regex(/^https:\/\/\S+$/)
+        .default("https://nominatim.openstreetmap.org/search"),
+    ),
   })
   .superRefine((env, ctx) => {
     const groups = [

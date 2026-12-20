@@ -319,7 +319,12 @@
     },
     "editTitle": "Ubah tempat",
     "save": "Simpan perubahan",
-    "backToAdmin": "Kembali ke admin"
+    "backToAdmin": "Kembali ke admin",
+    "addressSearch": "Cari alamat atau tempat",
+    "addressSearchButton": "Cari",
+    "addressResults": "{count, plural, other {# hasil}}",
+    "addressNone": "Tidak ada yang cocok dengan “{query}” di Bali. Coba nama lain, atau geser peta.",
+    "addressFailed": "Pencarian sedang tidak bisa dipakai. Geser peta sendiri."
   },
   "community": {
     "writeReview": "Tulis ulasan",

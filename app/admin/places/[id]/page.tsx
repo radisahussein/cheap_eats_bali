@@ -19,6 +19,7 @@ export default async function EditPlacePage({
     <SubmitFlow
       tileUrl={env.NEXT_PUBLIC_MAP_TILE_URL}
       attribution={env.NEXT_PUBLIC_MAP_ATTRIBUTION}
+      geocoderUrl={env.NEXT_PUBLIC_GEOCODER_URL}
       photosEnabled={false}
       place={place}
     />

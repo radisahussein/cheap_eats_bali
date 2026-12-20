@@ -16,6 +16,7 @@ const zeroConfig = {
   CLOUDINARY_API_SECRET: "",
   NEXT_PUBLIC_MAP_TILE_URL: "",
   NEXT_PUBLIC_MAP_ATTRIBUTION: "",
+  NEXT_PUBLIC_GEOCODER_URL: "",
   DEMO_MODE: "true",
 };
 

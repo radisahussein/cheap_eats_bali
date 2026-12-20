@@ -1,0 +1,50 @@
+[
+  {
+    "place_id": 30187866,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 128163153,
+    "lat": "-8.5088939",
+    "lon": "115.2681703",
+    "category": "highway",
+    "type": "trunk",
+    "place_rank": 26,
+    "importance": 0.053392861066605596,
+    "addresstype": "trunk",
+    "name": "Jalan Raya Ubud",
+    "display_name": "Jalan Raya Ubud, Ubud, Petulu, Ubud, Gianyar, Bali, 80571, Indonesia",
+    "boundingbox": ["-8.5090814", "-8.5081510", "115.2653576", "115.2710820"]
+  },
+  {
+    "place_id": 30142601,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 700438672,
+    "lat": "-8.5057908",
+    "lon": "115.2599366",
+    "category": "highway",
+    "type": "trunk",
+    "place_rank": 26,
+    "importance": 0.053392861066605596,
+    "addresstype": "trunk",
+    "name": "Jalan Raya Ubud",
+    "display_name": "Jalan Raya Ubud, Ubud, Gianyar, Bali, 80571, Indonesia",
+    "boundingbox": ["-8.5060622", "-8.5055412", "115.2592679", "115.2605965"]
+  },
+  {
+    "place_id": 30223488,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 1223363627,
+    "lat": "-8.5046941",
+    "lon": "115.2539781",
+    "category": "highway",
+    "type": "trunk",
+    "place_rank": 26,
+    "importance": 0.053392861066605596,
+    "addresstype": "trunk",
+    "name": "Jalan Raya Ubud",
+    "display_name": "Jalan Raya Ubud, Penestanan, Sayan, Ubud, Gianyar, Bali, 80571, Indonesia",
+    "boundingbox": ["-8.5048344", "-8.5044929", "115.2537441", "115.2542475"]
+  }
+]

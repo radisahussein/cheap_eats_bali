@@ -22,6 +22,9 @@ export const placeSchema = z.object({
   cuisineTags: z.array(z.enum(CUISINES)).max(5).default([]),
 });
 
+/** A spot on the map, which must be on Bali. */
+export const locationSchema = placeSchema.pick({ lat: true, lng: true });
+
 /** What an admin sends to correct a place; its photos stay as they are. */
 export const editPlaceSchema = placeSchema.extend({ id: z.uuid() });
 

@@ -18,6 +18,7 @@ const backStyles =
 export function SubmitFlow(props: {
   tileUrl: string;
   attribution: string;
+  geocoderUrl: string;
   photosEnabled: boolean;
   place?: { id: string; point: LatLng; values: PlaceValues };
 }) {
@@ -61,6 +62,7 @@ export function SubmitFlow(props: {
           start={point}
           tileUrl={props.tileUrl}
           attribution={props.attribution}
+          geocoderUrl={props.geocoderUrl}
           onChosen={(chosen) => {
             setPoint(chosen);
             setStep(2);

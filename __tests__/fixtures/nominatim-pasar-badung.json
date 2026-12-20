@@ -1,0 +1,18 @@
+[
+  {
+    "place_id": 30566758,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "way",
+    "osm_id": 847886880,
+    "lat": "-8.6565446",
+    "lon": "115.2124325",
+    "category": "amenity",
+    "type": "marketplace",
+    "place_rank": 30,
+    "importance": 5.952773327225174e-5,
+    "addresstype": "amenity",
+    "name": "Pasar Badung",
+    "display_name": "Pasar Badung, Jalan Gajah Mada, Dauh Puri Kangin, Denpasar Barat, Denpasar, Bali, 80112, Indonesia",
+    "boundingbox": ["-8.6571174", "-8.6560027", "115.2122092", "115.2127640"]
+  }
+]
