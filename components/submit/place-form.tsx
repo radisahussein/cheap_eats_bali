@@ -23,7 +23,7 @@ import {
 import type { LatLng } from "@/lib/geo";
 import { failedFields, submitPlaceSchema } from "@/lib/validations/place";
 import { ChipGroup } from "./chip-group";
-import { Field, FieldNotes, inputStyles } from "./field";
+import { CharCount, Field, FieldNotes, inputStyles } from "./field";
 import { PhotoField, type PhotoItem } from "./photo-field";
 
 const MAX_CUISINES = 5;
@@ -334,34 +334,30 @@ export function PlaceForm({
           aria-describedby="field-description-note"
           className={`${inputStyles} py-3`}
         />
-        <p className="mt-1 text-right text-sm text-muted tabular">
-          {values.description.length}/1000
-        </p>
+        <CharCount count={values.description.length} max={1000} />
       </Field>
 
-      <fieldset
-        id="field-photos"
-        hidden={Boolean(edit)}
-        className="mt-5"
-        aria-describedby="field-photos-note"
-      >
-        <legend className="mb-2 text-sm font-medium">{t("photos")}</legend>
-        <PhotoField
-          enabled={photosEnabled}
-          items={photos}
-          onChange={setPhotos}
-          onInvalid={() =>
-            setErrors((all) => ({ ...all, photos: t("errors.photoInvalid") }))
-          }
-        />
-        <FieldNotes
+      {photosEnabled && !edit && (
+        <fieldset
           id="field-photos"
-          hint={
-            photosEnabled ? t("photosHint", { max: MAX_PHOTOS }) : undefined
-          }
-          error={errors.photos}
-        />
-      </fieldset>
+          className="mt-5"
+          aria-describedby="field-photos-note"
+        >
+          <legend className="mb-2 text-sm font-medium">{t("photos")}</legend>
+          <PhotoField
+            items={photos}
+            onChange={setPhotos}
+            onInvalid={() =>
+              setErrors((all) => ({ ...all, photos: t("errors.photoInvalid") }))
+            }
+          />
+          <FieldNotes
+            id="field-photos"
+            hint={t("photosHint", { max: MAX_PHOTOS })}
+            error={errors.photos}
+          />
+        </fieldset>
+      )}
 
       <div className="fixed inset-x-0 bottom-0 z-[1100] border-t border-line bg-surface px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] lg:static lg:mt-8 lg:border-0 lg:bg-transparent lg:p-0">
         <button

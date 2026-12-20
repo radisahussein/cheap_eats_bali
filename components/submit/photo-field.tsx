@@ -17,14 +17,12 @@ export interface PhotoItem {
   photo?: PlacePhoto;
 }
 
-/** Photos for the place; each one uploads as soon as it is chosen. Hidden with a note when Cloudinary is not set up. */
+/** Photos for a place or review; each one uploads as soon as it is chosen. Forms leave it out when Cloudinary is not set up. */
 export function PhotoField({
-  enabled,
   items,
   onChange,
   onInvalid,
 }: {
-  enabled: boolean;
   items: PhotoItem[];
   onChange: (update: (items: PhotoItem[]) => PhotoItem[]) => void;
   onInvalid: () => void;
@@ -40,10 +38,6 @@ export function PhotoField({
     },
     [],
   );
-
-  if (!enabled) {
-    return <p className="text-sm text-muted">{t("photosUnavailable")}</p>;
-  }
 
   const patch = (key: string, change: Partial<PhotoItem>) =>
     onChange((all) =>

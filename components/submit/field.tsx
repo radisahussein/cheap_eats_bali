@@ -1,4 +1,5 @@
 import { CircleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 export const inputStyles =
@@ -59,5 +60,15 @@ export function FieldNotes({
         </p>
       )}
     </div>
+  );
+}
+
+/** How much of a text field's limit is used, in the one format every form shows. */
+export function CharCount({ count, max }: { count: number; max: number }) {
+  const t = useTranslations("submit");
+  return (
+    <p className="mt-1 text-right text-sm text-muted tabular">
+      {t("charCount", { count, max })}
+    </p>
   );
 }

@@ -146,9 +146,10 @@ describe("PlaceForm", () => {
     expect(pressed).toEqual(chips.slice(0, 5));
   });
 
-  it("hides the photo upload with a note when Cloudinary is not set up, and offers it when it is", () => {
+  // The critique: visitors were told "Photo upload isn't set up on this copy."; the field is simply left out.
+  it("leaves the photo field out when Cloudinary is not set up, and offers it when it is", () => {
     renderForm(false);
-    screen.getByText("Photo upload isn't set up on this copy.");
+    expect(screen.queryByRole("group", { name: "Photos" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Add photo" })).toBeNull();
     cleanup();
     renderForm(true);

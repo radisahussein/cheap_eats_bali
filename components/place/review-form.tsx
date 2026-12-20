@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { CharCount } from "@/components/submit/field";
 import { PhotoField, type PhotoItem } from "@/components/submit/photo-field";
 import { buttonStyles } from "@/components/ui/styles";
 import { ToggleChip } from "@/components/ui/toggle-chip";
@@ -54,6 +55,95 @@ export function ReviewButton({
   );
 }
 
+interface Draft {
+  rating: number;
+  emoji: EmojiReaction[];
+  body: string;
+  anonymous: boolean;
+}
+
+const EMPTY: Draft = { rating: 0, emoji: [], body: "", anonymous: false };
+
+/** Opens on the "Write a review" button's event and moves focus to the form's heading. */
+function useOpenOnEvent() {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_REVIEW_FORM, show);
+    return () => window.removeEventListener(OPEN_REVIEW_FORM, show);
+  }, []);
+  useEffect(() => {
+    if (open) heading.current?.focus();
+  }, [open]);
+  return { open, setOpen, heading };
+}
+
+/** What the person has written so far; reset() also frees the photo previews. */
+function useDraft() {
+  const [draft, setDraft] = useState<Draft>(EMPTY);
+  const [photos, setPhotos] = useState<PhotoItem[]>([]);
+  return {
+    draft,
+    photos,
+    setPhotos,
+    change: (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch })),
+    reset() {
+      for (const item of photos) URL.revokeObjectURL(item.preview);
+      setDraft(EMPTY);
+      setPhotos([]);
+    },
+  };
+}
+
+/** Checks and posts the draft. A missing rating moves focus to the stars, where its message shows. */
+function useSendReview(
+  placeId: string,
+  { draft, photos }: ReturnType<typeof useDraft>,
+  onPosted: () => void,
+) {
+  const t = useTranslations("community");
+  const tSubmit = useTranslations("submit");
+  const stars = useRef<HTMLDivElement>(null);
+  const [triedUnrated, setTriedUnrated] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function send(event: React.FormEvent) {
+    event.preventDefault();
+    if (busy) return;
+    setTriedUnrated(draft.rating === 0);
+    if (draft.rating === 0) {
+      stars.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+      return;
+    }
+    if (photos.some((item) => item.status !== "done"))
+      return setError(tSubmit("errors.photos"));
+    setError(null);
+    setBusy(true);
+    try {
+      const result = await submitReview({
+        placeId,
+        rating: draft.rating,
+        emojiTags: draft.emoji,
+        body: draft.body,
+        isAnonymous: draft.anonymous,
+        photos: photos.flatMap((item) => (item.photo ? [item.photo] : [])),
+      });
+      if (!result.success) throw new Error(result.error);
+      onPosted();
+    } catch {
+      setError(t("sendFailed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // The rating message goes once a star is chosen, without another send.
+  const ratingMissing = triedUnrated && draft.rating === 0;
+  return { stars, ratingMissing, error, setError, busy, send };
+}
+
 /** The inline review form of the reviews section; it opens from the button and keeps what was typed if sending fails or it is closed. */
 export function ReviewForm({
   placeId,
@@ -63,192 +153,234 @@ export function ReviewForm({
   photosEnabled: boolean;
 }) {
   const t = useTranslations("community");
-  const tSubmit = useTranslations("submit");
   const router = useRouter();
   const { say, toast } = useSaveToast();
-  const heading = useRef<HTMLHeadingElement>(null);
-  const [open, setOpen] = useState(false);
-  const [rating, setRating] = useState(0);
-  const [emoji, setEmoji] = useState<EmojiReaction[]>([]);
-  const [body, setBody] = useState("");
-  const [anonymous, setAnonymous] = useState(false);
-  const [photos, setPhotos] = useState<PhotoItem[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    const show = () => setOpen(true);
-    window.addEventListener(OPEN_REVIEW_FORM, show);
-    return () => window.removeEventListener(OPEN_REVIEW_FORM, show);
-  }, []);
-  useEffect(() => {
-    if (open) heading.current?.focus();
-  }, [open]);
-
-  async function send(event: React.FormEvent) {
-    event.preventDefault();
-    if (busy) return;
-    if (rating === 0) return setError(t("ratingRequired"));
-    if (photos.some((item) => item.status !== "done"))
-      return setError(tSubmit("errors.photos"));
-    setError(null);
-    setBusy(true);
-    try {
-      const result = await submitReview({
-        placeId,
-        rating,
-        emojiTags: emoji,
-        body,
-        isAnonymous: anonymous,
-        photos: photos.flatMap((item) => (item.photo ? [item.photo] : [])),
-      });
-      if (!result.success) throw new Error(result.error);
-      say(t("reviewPosted"));
-      setOpen(false);
-      reset();
-      router.refresh();
-    } catch {
-      setError(t("sendFailed"));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function reset() {
-    for (const item of photos) URL.revokeObjectURL(item.preview);
-    setRating(0);
-    setEmoji([]);
-    setBody("");
-    setAnonymous(false);
-    setPhotos([]);
-  }
+  const form = useOpenOnEvent();
+  const review = useDraft();
+  const sending = useSendReview(placeId, review, () => {
+    say(t("reviewPosted"));
+    form.setOpen(false);
+    review.reset();
+    router.refresh();
+  });
 
   // Hidden rather than unmounted when closed, so chosen photos keep their previews and uploads.
   return (
     <>
       <form
-        hidden={!open}
-        onSubmit={send}
+        hidden={!form.open}
+        onSubmit={sending.send}
         noValidate
         className="mb-6 flex flex-col gap-5 rounded-lg border border-line bg-surface p-4"
       >
         <h3
-          ref={heading}
+          ref={form.heading}
           tabIndex={-1}
           className="text-lg font-semibold focus:outline-none"
         >
           {t("formTitle")}
         </h3>
-        <div>
-          <p className="mb-1 text-sm font-medium">{t("ratingLegend")}</p>
-          <RatingInput
-            value={rating}
-            onChange={(n) => {
-              setRating(n);
-              setError(null);
-            }}
-            describedBy={error ? "review-error" : undefined}
-          />
-        </div>
-        <fieldset>
-          <legend className="mb-2 text-sm font-medium">
-            {t("emojiLegend")}
-          </legend>
-          <div className="flex flex-wrap gap-2">
-            {EMOJI_REACTIONS.map((e) => (
-              <ToggleChip
-                key={e}
-                pressed={emoji.includes(e)}
-                onToggle={() =>
-                  setEmoji(
-                    emoji.includes(e)
-                      ? emoji.filter((x) => x !== e)
-                      : emoji.length < MAX_EMOJI
-                        ? [...emoji, e]
-                        : emoji,
-                  )
-                }
-              >
-                <span aria-hidden="true">{e}</span>
-                {t(`reaction.${e}`)}
-              </ToggleChip>
-            ))}
-          </div>
-        </fieldset>
-        <div>
-          <label htmlFor="review-body" className="text-sm font-medium">
-            {t("bodyLabel")}
-          </label>
-          <textarea
-            id="review-body"
-            value={body}
-            maxLength={MAX_BODY}
-            rows={4}
-            onChange={(e) => setBody(e.target.value)}
-            className="mt-2 w-full max-w-[65ch] rounded-md border-[1.5px] border-line-strong bg-surface p-3 text-base"
-          />
-          <p className="mt-1 text-sm text-muted tabular">
-            {t("bodyCount", { count: body.length, max: MAX_BODY })}
-          </p>
-        </div>
-        <fieldset
-          aria-describedby={photosEnabled ? "review-photos-note" : undefined}
-        >
-          <legend className="mb-2 text-sm font-medium">
-            {tSubmit("photos")}
-          </legend>
-          <PhotoField
-            enabled={photosEnabled}
-            items={photos}
-            onChange={setPhotos}
-            onInvalid={() => setError(tSubmit("errors.photoInvalid"))}
-          />
-          {photosEnabled && (
-            <p id="review-photos-note" className="mt-1 text-sm text-muted">
-              {tSubmit("photosHint", { max: MAX_PHOTOS })}
-            </p>
-          )}
-        </fieldset>
-        <label className="flex min-h-11 items-center gap-3 text-base">
-          <input
-            type="checkbox"
-            checked={anonymous}
-            onChange={(e) => setAnonymous(e.target.checked)}
-            className="size-5 accent-brand"
-          />
-          {t("anonymous")}
-        </label>
-        {error && (
-          <p
-            id="review-error"
-            role="alert"
-            className="flex items-center gap-2 text-sm text-danger"
-          >
-            <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
-            {error}
-          </p>
-        )}
-        <div className="flex gap-2">
-          <button
-            type="submit"
-            aria-busy={busy}
-            className={`${buttonStyles.primary} flex-1 lg:flex-none`}
-          >
-            {busy && (
-              <LoaderCircle aria-hidden="true" className="animate-spin" />
-            )}
-            {busy ? t("sending") : t("submit")}
-          </button>
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            className={buttonStyles.secondary}
-          >
-            {t("cancel")}
-          </button>
-        </div>
+        <DraftFields
+          review={review}
+          sending={sending}
+          photosEnabled={photosEnabled}
+        />
+        {sending.error && <FormError id="review-error" text={sending.error} />}
+        <FormButtons busy={sending.busy} onCancel={() => form.setOpen(false)} />
       </form>
       {toast}
     </>
+  );
+}
+
+/** The fields that edit the draft, each with its own message. */
+function DraftFields({
+  review,
+  sending,
+  photosEnabled,
+}: {
+  review: ReturnType<typeof useDraft>;
+  sending: ReturnType<typeof useSendReview>;
+  photosEnabled: boolean;
+}) {
+  const t = useTranslations("community");
+  const tSubmit = useTranslations("submit");
+  return (
+    <>
+      <RatingField
+        starsRef={sending.stars}
+        value={review.draft.rating}
+        onChange={(rating) => review.change({ rating })}
+        missing={sending.ratingMissing}
+      />
+      <EmojiField
+        chosen={review.draft.emoji}
+        onChange={(emoji) => review.change({ emoji })}
+      />
+      <BodyField
+        value={review.draft.body}
+        onChange={(body) => review.change({ body })}
+      />
+      {photosEnabled && (
+        <ReviewPhotosField
+          items={review.photos}
+          onChange={review.setPhotos}
+          onInvalid={() => sending.setError(tSubmit("errors.photoInvalid"))}
+        />
+      )}
+      <label className="flex min-h-11 items-center gap-3 text-base">
+        <input
+          type="checkbox"
+          checked={review.draft.anonymous}
+          onChange={(e) => review.change({ anonymous: e.target.checked })}
+          className="size-5 accent-brand"
+        />
+        {t("anonymous")}
+      </label>
+    </>
+  );
+}
+
+function FormError({ id, text }: { id: string; text: string }) {
+  return (
+    <p
+      id={id}
+      role="alert"
+      className="flex items-center gap-2 text-sm text-danger"
+    >
+      <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
+      {text}
+    </p>
+  );
+}
+
+function RatingField({
+  starsRef,
+  value,
+  onChange,
+  missing,
+}: {
+  starsRef: React.Ref<HTMLDivElement>;
+  value: number;
+  onChange: (rating: number) => void;
+  missing: boolean;
+}) {
+  const t = useTranslations("community");
+  return (
+    <div ref={starsRef} className="flex flex-col gap-1">
+      <p className="text-sm font-medium">{t("ratingLegend")}</p>
+      <RatingInput
+        value={value}
+        onChange={onChange}
+        describedBy={missing ? "review-rating-error" : undefined}
+      />
+      {missing && (
+        <FormError id="review-rating-error" text={t("ratingRequired")} />
+      )}
+    </div>
+  );
+}
+
+/** Up to MAX_EMOJI emoji; a press past the limit changes nothing. */
+function EmojiField({
+  chosen,
+  onChange,
+}: {
+  chosen: EmojiReaction[];
+  onChange: (emoji: EmojiReaction[]) => void;
+}) {
+  const t = useTranslations("community");
+  const toggle = (e: EmojiReaction) =>
+    onChange(
+      chosen.includes(e)
+        ? chosen.filter((x) => x !== e)
+        : chosen.length < MAX_EMOJI
+          ? [...chosen, e]
+          : chosen,
+    );
+  return (
+    <fieldset>
+      <legend className="mb-2 text-sm font-medium">{t("emojiLegend")}</legend>
+      <div className="flex flex-wrap gap-2">
+        {EMOJI_REACTIONS.map((e) => (
+          <ToggleChip
+            key={e}
+            pressed={chosen.includes(e)}
+            onToggle={() => toggle(e)}
+          >
+            <span aria-hidden="true">{e}</span>
+            {t(`reaction.${e}`)}
+          </ToggleChip>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function BodyField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (body: string) => void;
+}) {
+  const t = useTranslations("community");
+  return (
+    <div>
+      <label htmlFor="review-body" className="text-sm font-medium">
+        {t("bodyLabel")}
+      </label>
+      <textarea
+        id="review-body"
+        value={value}
+        maxLength={MAX_BODY}
+        rows={4}
+        onChange={(e) => onChange(e.target.value)}
+        className="mt-2 w-full max-w-[65ch] rounded-md border-[1.5px] border-line-strong bg-surface p-3 text-base"
+      />
+      <CharCount count={value.length} max={MAX_BODY} />
+    </div>
+  );
+}
+
+function ReviewPhotosField(props: React.ComponentProps<typeof PhotoField>) {
+  const t = useTranslations("submit");
+  return (
+    <fieldset aria-describedby="review-photos-note">
+      <legend className="mb-2 text-sm font-medium">{t("photos")}</legend>
+      <p id="review-photos-note" className="mb-2 text-sm text-muted">
+        {t("photosHint", { max: MAX_PHOTOS })}
+      </p>
+      <PhotoField {...props} />
+    </fieldset>
+  );
+}
+
+function FormButtons({
+  busy,
+  onCancel,
+}: {
+  busy: boolean;
+  onCancel: () => void;
+}) {
+  const t = useTranslations("community");
+  return (
+    <div className="flex gap-2">
+      <button
+        type="submit"
+        aria-busy={busy}
+        className={`${buttonStyles.primary} flex-1 lg:flex-none`}
+      >
+        {busy && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+        {busy ? t("sending") : t("submit")}
+      </button>
+      <button
+        type="button"
+        onClick={onCancel}
+        className={buttonStyles.secondary}
+      >
+        {t("cancel")}
+      </button>
+    </div>
   );
 }

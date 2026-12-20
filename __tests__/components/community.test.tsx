@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RatingInput } from "@/components/place/rating-input";
 import { ReactionsBar } from "@/components/place/reactions-bar";
+import { ReportButton } from "@/components/place/report";
 import { renderWithIntl } from "./render";
 
 const toggleReaction = vi.fn();
@@ -11,9 +12,15 @@ vi.mock("@/lib/actions/reactions", () => ({
   toggleReaction: (input: unknown) => toggleReaction(input),
 }));
 
+const submitFlag = vi.fn();
+vi.mock("@/lib/actions/flags", () => ({
+  submitFlag: (input: unknown) => submitFlag(input),
+}));
+
 afterEach(() => {
   cleanup();
   toggleReaction.mockReset();
+  submitFlag.mockReset();
 });
 
 const placeId = "5eed0002-0000-4000-8000-000000000001";
@@ -105,5 +112,33 @@ describe("ReactionsBar", () => {
   it("labels the buttons in Indonesian", () => {
     renderWithIntl(bar(), "id");
     expect(screen.getByRole("button", { name: "Mantap, 12" })).toBeTruthy();
+  });
+});
+
+// The critique: the report form preselected "Closed for good", so a hurried Send filed a closure report.
+describe("ReportButton", () => {
+  it("sends nothing until a reason is chosen, then sends that reason", async () => {
+    submitFlag.mockResolvedValue({ success: true, data: { hidden: false } });
+    const user = userEvent.setup();
+    renderWithIntl(
+      <ReportButton
+        target={{ targetType: "place", targetId: placeId }}
+        label="Report this place"
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Report this place" }));
+    const reasons = screen.getAllByRole<HTMLInputElement>("radio");
+    expect(reasons.filter((r) => r.checked)).toEqual([]);
+    const send = screen.getByRole("button", { name: "Send report" });
+    await user.click(send);
+    expect(submitFlag).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("radio", { name: "Not cheap anymore" }));
+    await user.click(send);
+    expect(submitFlag).toHaveBeenCalledWith({
+      targetType: "place",
+      targetId: placeId,
+      reason: "Not cheap anymore",
+    });
   });
 });

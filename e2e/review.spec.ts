@@ -117,6 +117,7 @@ test("reviewing a place: sign in, rate, post, then react and tag", async ({
 
   // Anyone can report a review; the form closes with a confirmation.
   await reviews.getByRole("button", { name: "Report" }).first().click();
+  await page.getByRole("radio", { name: "Spam or offensive" }).check();
   await page.getByRole("button", { name: "Send report" }).click();
   await expect(
     page.getByText("Report sent. An admin will check it."),
