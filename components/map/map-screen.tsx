@@ -16,8 +16,10 @@ import { usePlaceText } from "@/components/place/use-place-text";
 import { Toast, type ToastMessage } from "@/components/ui/toast";
 import { INTRO_COOKIE } from "@/lib/constants";
 import { distanceKm, formatDistance } from "@/lib/geo";
+import { pinMove } from "@/lib/map/pin-move";
 import type { MapPlace } from "@/lib/queries/places";
 import { sharePlace } from "@/lib/share";
+import { LIMIT } from "./bounds";
 import { ChipRow } from "./chip-row";
 import { usePlaceFilters } from "./filters-context";
 import type { MapPin, UserLocation } from "./map-canvas";
@@ -39,6 +41,9 @@ const PHONE_LAYOUT = "(width < 64rem)";
 // Room the chips take at the top of the map, and the peek sheet at the bottom on phones.
 const CHIPS_SPACE = 68;
 const PEEK_SPACE = 104;
+const PIN_MARGIN = 24;
+// Close enough that the map's bounds never stop a pan to clear the sheet, anywhere on the island.
+const REVEAL_ZOOM = 13;
 const YEAR_SECONDS = 60 * 60 * 24 * 365;
 
 export function MapScreen({
@@ -165,12 +170,39 @@ export function MapScreen({
   useEffect(() => {
     if (!map || !selected) return;
     const phone = window.matchMedia(PHONE_LAYOUT).matches;
-    map.panInside([selected.lat, selected.lng], {
-      paddingTopLeft: [24, CHIPS_SPACE],
-      paddingBottomRight: [24, (phone ? (sheetHeight ?? 0) : 0) + 24],
+    const below = (phone ? (sheetHeight ?? 0) : 0) + PIN_MARGIN;
+    const size = map.getSize();
+    const [[south, west], [north, east]] = LIMIT;
+    const topLeft = map.latLngToContainerPoint([north, west]);
+    const bottomRight = map.latLngToContainerPoint([south, east]);
+    const move = pinMove(
+      map.latLngToContainerPoint([selected.lat, selected.lng]),
+      {
+        top: CHIPS_SPACE,
+        right: size.x - PIN_MARGIN,
+        bottom: size.y - below,
+        left: PIN_MARGIN,
+      },
+      {
+        top: -topLeft.y,
+        right: bottomRight.x - size.x,
+        bottom: bottomRight.y - size.y,
+        left: -topLeft.x,
+      },
+    );
+    const options = {
+      paddingTopLeft: [PIN_MARGIN, CHIPS_SPACE] as [number, number],
+      paddingBottomRight: [PIN_MARGIN, below] as [number, number],
       animate: !prefersReducedMotion(),
-      duration: 0.35,
-    });
+    };
+    const pin: [number, number] = [selected.lat, selected.lng];
+    if (move === "pan") map.panInside(pin, { ...options, duration: 0.35 });
+    if (move === "zoom")
+      map.flyToBounds([pin, pin], {
+        ...options,
+        maxZoom: Math.max(map.getZoom(), REVEAL_ZOOM),
+        duration: 0.6,
+      });
   }, [map, selected, sheetHeight]);
 
   useEffect(() => {
