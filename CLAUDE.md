@@ -14,7 +14,7 @@
 - Leaflet + OpenStreetMap (map — 2D top-down only, Bali bounds only)
 - Zod (validation) · Biome (lint/format) · Husky (git hooks) · fallow (dead code)
 - next-intl (i18n: Indonesian + English)
-- Motion (animations) · Lucide (icons)
+- CSS transitions and the Web Animations API (animations) · Lucide (icons)
 
 ## Zero-config mode
 - With no env vars the app runs on an in-memory PGlite database (real migrations + seed) and a cookie demo sign-in. Tests and CI use this; never require a key to run, test or build.

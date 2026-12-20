@@ -331,3 +331,102 @@ async function openList(page: Page) {
       await toggle.click();
   }
 }
+
+/** Waits for the slides of the sheet holding `inside`, so where it rests can be measured. */
+const settled = (inside: Locator) =>
+  inside.evaluate((element) =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation.effect instanceof KeyframeEffect &&
+            animation.effect.target?.contains(element),
+        )
+        .map((animation) => animation.finished),
+    ),
+  );
+
+/**
+ * A finger on the screen at a point. A touch, unlike a mouse, stays with the element it
+ * pressed when it moves off it, which is what lets a short grab bar drag a whole sheet.
+ */
+async function finger(page: Page, x: number, y: number) {
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", dy: number) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchEnd" ? [] : [{ x, y: y + dy }],
+    });
+  await touch("touchStart", 0);
+  let moved = 0;
+  return {
+    /** Slides by `by` pixels, down when positive, in small steps. */
+    async slide(by: number) {
+      for (let step = 1; step <= 8; step++)
+        await touch("touchMove", moved + (by * step) / 8);
+      moved += by;
+    },
+    lift: () => touch("touchEnd", moved),
+  };
+}
+
+const offsetOf = (sheet: Locator) =>
+  sheet.evaluate(
+    (element) => new DOMMatrixReadOnly(getComputedStyle(element).transform).m42,
+  );
+
+// Design fixes round: the phone's sheets drag by their grab bars, and slide back into place when let go.
+test("on a phone the results sheet follows a finger up to open and down to peek", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    byProject(testInfo, true, false),
+    "The list is always open on desktop.",
+  );
+  await page.goto("/");
+  const toggle = page.locator("#results-heading button");
+  const sheet = page.locator("section", { has: toggle });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await settled(toggle);
+  const start = await toggle.boundingBox();
+  if (!start) throw new Error("The results sheet has no header on screen");
+
+  const up = await finger(page, start.x + 20, start.y + start.height / 2);
+  await up.slide(-300);
+  await up.lift();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect.poll(() => offsetOf(sheet)).toBe(0);
+
+  await settled(toggle);
+  const top = await toggle.boundingBox();
+  if (!top) throw new Error("The open sheet has no header on screen");
+  const down = await finger(page, top.x + 20, top.y + top.height / 2);
+  await down.slide(120);
+  expect(await offsetOf(sheet)).toBeCloseTo(120, 0);
+  await down.slide(180);
+  await down.lift();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(() => offsetOf(sheet)).toBe(0);
+});
+
+test("on a phone the open place's sheet closes when dragged down", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    byProject(testInfo, true, false),
+    "Desktops show the place above the list, with no sheet to drag.",
+  );
+  const place = seededPlace("Warung Nasi Sambal Kebun");
+  await page.goto(`/?place=${place.id}`);
+  const preview = page.getByRole("article", { name: place.name });
+  await settled(preview);
+  const box = await preview.boundingBox();
+  if (!box) throw new Error("The place's sheet is not on screen");
+  // The grab bar sits just above the place's details.
+  const drag = await finger(page, box.x + box.width / 2, box.y - 10);
+  await drag.slide(250);
+  await drag.lift();
+  await expect(preview).toHaveCount(0);
+  await expect(page).toHaveURL("/");
+});

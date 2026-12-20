@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "motion/react";
 import { useCallback, useState } from "react";
 import { useSharePlace } from "@/components/place/use-share-place";
 import type { ToastMessage } from "@/components/ui/toast";
@@ -48,7 +47,7 @@ interface PlaceSheetProps {
 /** The open place: a bottom sheet on phones, above the list on desktop. */
 export function PlaceSheet({ place, open, ...props }: PlaceSheetProps) {
   const share = useSharePlace(props.onToast);
-  const { sheet, y, handle } = useSheetDrag<HTMLDivElement>(
+  const { sheet, handle } = useSheetDrag<HTMLDivElement>(
     (height) => height,
     ({ offset, velocity, height }) => {
       if (velocity > FLICK_SPEED || offset > height * CLOSE_SHARE) open.close();
@@ -58,9 +57,8 @@ export function PlaceSheet({ place, open, ...props }: PlaceSheetProps) {
   const { leaving } = open.exit;
 
   return (
-    <motion.div
+    <div
       ref={sheet}
-      style={{ y }}
       inert={leaving}
       data-leaving={leaving || undefined}
       onTransitionEnd={open.exit.onTransitionEnd}
@@ -85,6 +83,6 @@ export function PlaceSheet({ place, open, ...props }: PlaceSheetProps) {
           onShare={() => share(place)}
         />
       </div>
-    </motion.div>
+    </div>
   );
 }

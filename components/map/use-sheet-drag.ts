@@ -1,12 +1,12 @@
 "use client";
 
-import { animate, useMotionValue, useReducedMotion } from "motion/react";
 import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
   type UIEvent,
   useRef,
 } from "react";
+import { prefersReducedMotion } from "./motion";
 
 /** A release faster than this, in pixels per millisecond, is a flick that snaps in its direction. */
 export const FLICK_SPEED = 0.11;
@@ -18,7 +18,7 @@ export const PHONE_LAYOUT = "(width < 64rem)";
 // At the top of a list a swipe down drags its sheet; sideways pans and pinch zoom stay the browser's.
 const TOP_TOUCH = "pan-x pan-down pinch-zoom";
 // The snap back runs beside the sheet's CSS translate change, so it keeps --dur-sheet-in and --ease-drawer.
-const SNAP = { duration: 0.32, ease: [0.32, 0.72, 0, 1] } as const;
+const SNAP = { duration: 320, easing: "cubic-bezier(0.32, 0.72, 0, 1)" };
 
 interface DragRelease {
   /** Where the sheet's top was dragged to, in pixels below its resting top. */
@@ -32,7 +32,7 @@ interface DragState {
   startY: number;
   /** The sheet's CSS translate when the drag began. */
   snap: number;
-  /** Where the sheet's top was when the drag began, Motion's offset included. */
+  /** Where the sheet's top was when the drag began, the drag's own offset included. */
   base: number;
   offset: number;
   lastY: number;
@@ -87,6 +87,15 @@ function followDrag(
   };
 }
 
+/** The drag's own offset on the sheet; read from the computed transform, it catches a snap back mid-way. */
+const dragOffset = (element: HTMLElement) =>
+  new DOMMatrixReadOnly(getComputedStyle(element).transform).m42;
+
+// A transform, apart from the translate property that holds the snap point, so the two add up.
+const moveBy = (element: HTMLElement, offset: number) => {
+  element.style.transform = offset ? `translateY(${offset}px)` : "";
+};
+
 /** A drag that started on a button must not also press it: the click after a drag is swallowed. */
 function useClickGuard() {
   const dragged = useRef(false);
@@ -105,17 +114,16 @@ function useClickGuard() {
 
 /**
  * Drags a phone sheet by its handle, or by its content while scrolled to the top.
- * The sheet's CSS translate holds its snap point and the drag moves it by the Motion value `y`
- * on top. On release the caller picks the next snap point, the CSS transition moves the
- * translate there and `y` eases back to zero alongside it.
+ * The sheet's CSS translate holds its snap point and the drag moves it by a transform on top.
+ * On release the caller picks the next snap point, the CSS transition moves the translate
+ * there and the transform eases back to zero alongside it.
  */
 export function useSheetDrag<T extends HTMLElement>(
   maxOffset: (height: number) => number,
   onRelease: (release: DragRelease) => void,
 ) {
   const sheet = useRef<T>(null);
-  const y = useMotionValue(0);
-  const reduced = useReducedMotion();
+  const snapBack = useRef<Animation>(null);
   const drag = useRef<DragState | null>(null);
   const guard = useClickGuard();
 
@@ -123,8 +131,10 @@ export function useSheetDrag<T extends HTMLElement>(
     const element = sheet.current;
     if (!element || event.button !== 0) return;
     if (!window.matchMedia(PHONE_LAYOUT).matches) return;
-    y.stop();
-    drag.current = startDrag(element, y.get(), event);
+    const current = dragOffset(element);
+    snapBack.current?.cancel();
+    moveBy(element, current);
+    drag.current = startDrag(element, current, event);
   }
 
   function onPointerMove(event: ReactPointerEvent) {
@@ -135,7 +145,7 @@ export function useSheetDrag<T extends HTMLElement>(
       return;
     if (!state.moved) event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = followDrag(state, event, maxOffset(element.offsetHeight));
-    y.set(drag.current.offset - state.snap);
+    moveBy(element, drag.current.offset - state.snap);
   }
 
   function onPointerUp() {
@@ -146,7 +156,12 @@ export function useSheetDrag<T extends HTMLElement>(
     guard.arm();
     const { offset, velocity } = state;
     onRelease({ offset, velocity, height: element.offsetHeight });
-    animate(y, 0, reduced ? { duration: 0 } : SNAP);
+    moveBy(element, 0);
+    if (prefersReducedMotion()) return;
+    snapBack.current = element.animate(
+      { transform: [`translateY(${offset - state.snap}px)`, "none"] },
+      SNAP,
+    );
   }
 
   const handle = {
@@ -156,7 +171,7 @@ export function useSheetDrag<T extends HTMLElement>(
     onPointerCancel: onPointerUp,
     onClickCapture: guard.onClickCapture,
   };
-  return { sheet, y, handle, content: fromContentTop(handle) };
+  return { sheet, handle, content: fromContentTop(handle) };
 }
 
 /**

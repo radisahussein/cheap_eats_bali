@@ -2,7 +2,6 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronDown, X } from "lucide-react";
-import { motion } from "motion/react";
 import { useFormatter, useTranslations } from "next-intl";
 import { type CSSProperties, type ReactNode, useId } from "react";
 import { usePlaceText } from "@/components/place/use-place-text";
@@ -58,7 +57,7 @@ export function FilterPanel({
   anchor: { top: number; left: number } | null;
   onClose: () => void;
 }) {
-  const { sheet, y, handle } = useSheetDrag<HTMLDivElement>(
+  const { sheet, handle } = useSheetDrag<HTMLDivElement>(
     (height) => height,
     ({ offset, velocity, height }) => {
       if (velocity > FLICK_SPEED || offset > height * CLOSE_SHARE) onClose();
@@ -75,15 +74,15 @@ export function FilterPanel({
     <Dialog.Portal>
       <Dialog.Overlay className="fixed inset-0 z-[1300] bg-black/40 transition-opacity duration-(--dur-sheet-in) starting:opacity-0 data-[state=closed]:animate-[fade-out_var(--dur-sheet-out)_var(--ease-out)_forwards] lg:bg-transparent" />
       <Dialog.Content asChild aria-describedby={undefined}>
-        <motion.div
+        <div
           ref={sheet}
-          style={{ ...position, y }}
+          style={position}
           className="fixed inset-x-0 bottom-0 z-[1300] flex max-h-[85dvh] flex-col rounded-t-lg border-raised-border bg-surface-raised text-text shadow-2 transition-[opacity,translate,scale] ease-(--ease-drawer) max-lg:duration-(--dur-sheet-in) motion-safe:max-lg:starting:translate-y-full motion-reduce:duration-(--dur-fast) motion-reduce:starting:opacity-0 motion-reduce:data-[state=closed]:animate-[fade-out_var(--dur-fast)_var(--ease-out)_forwards] max-lg:motion-safe:data-[state=closed]:animate-[sheet-out_var(--dur-sheet-out)_var(--ease-drawer)_forwards] lg:inset-x-auto lg:top-(--top) lg:bottom-auto lg:left-(--left) lg:max-h-[70vh] lg:w-[360px] lg:origin-top-left lg:rounded-lg lg:border lg:duration-(--dur-base) lg:ease-(--ease-out) lg:starting:opacity-0 motion-safe:lg:starting:scale-96 lg:motion-safe:data-[state=closed]:animate-[pop-out_var(--dur-fast)_var(--ease-out)_forwards]"
         >
           <PanelHeader handle={handle} />
           <PanelFilters areas={areas} />
           <PanelFooter resultCount={resultCount} />
-        </motion.div>
+        </div>
       </Dialog.Content>
     </Dialog.Portal>
   );

@@ -2,7 +2,6 @@
 
 import type { LatLngBounds } from "leaflet";
 import { LoaderCircle, Map as MapIcon, Plus } from "lucide-react";
-import { motion } from "motion/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -89,7 +88,7 @@ export function ResultsPanel(props: ResultsPanelProps) {
   // The heading and empty state describe the places on screen, so they follow the address.
   const { committed, pending } = usePlaceFilters();
   const listed = useListed(props.places, props.bounds, here.user);
-  const { sheet, y, handle, content } = useSheetDrag<HTMLElement>(
+  const { sheet, handle, content } = useSheetDrag<HTMLElement>(
     (height) => height - PEEK_HEIGHT,
     ({ offset, velocity, height }) => {
       const flick = Math.abs(velocity) > FLICK_SPEED;
@@ -99,9 +98,8 @@ export function ResultsPanel(props: ResultsPanelProps) {
   );
 
   return (
-    <motion.section
+    <section
       ref={sheet}
-      style={{ y }}
       aria-labelledby="results-heading"
       aria-busy={pending}
       data-mode={props.covered ? "hidden" : mode.mode}
@@ -130,7 +128,7 @@ export function ResultsPanel(props: ResultsPanelProps) {
           <ResultsList {...props} listed={listed} />
         )}
       </div>
-    </motion.section>
+    </section>
   );
 }
 

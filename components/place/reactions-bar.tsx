@@ -1,15 +1,11 @@
 "use client";
 
-import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { prefersReducedMotion } from "@/components/map/motion";
 import { toggleReaction } from "@/lib/actions/reactions";
 import { EMOJI_REACTIONS, type EmojiReaction } from "@/lib/constants";
 import { useSaveToast } from "./use-save-toast";
-
-// A spring, not keyframes: a second tap mid-pop carries on from the current scale instead of restarting.
-const POP = { type: "spring", duration: 0.2, bounce: 0.3 } as const;
-const POP_SCALE = 1.12;
 
 interface State {
   counts: Record<string, number>;
@@ -41,7 +37,7 @@ function useReactions(
         ? [...before.mine, emoji]
         : before.mine.filter((e) => e !== emoji),
     });
-    setPopped(on ? emoji : null);
+    setPopped(on && !prefersReducedMotion() ? emoji : null);
     try {
       const result = await toggleReaction({ placeId, emoji });
       if (!result.success) throw new Error(result.error);
@@ -109,16 +105,14 @@ function ReactionButton({
       onClick={onPress}
       className="pressable flex h-11 min-w-0 items-center justify-center gap-1 rounded-full border-[1.5px] border-line-strong text-base text-text not-aria-pressed:hover:bg-bg aria-pressed:border-brand aria-pressed:bg-brand-tint aria-pressed:text-brand-tint-text"
     >
-      {/* MotionConfig skips the scale for reduced motion. */}
-      <motion.span
+      {/* A transition, not keyframes: a second tap mid-pop carries on from the current scale instead of restarting. */}
+      <span
         aria-hidden="true"
-        className="inline-block"
-        animate={{ scale: popped ? POP_SCALE : 1 }}
-        transition={POP}
-        onAnimationComplete={() => popped && onPopped()}
+        className={`inline-block transition-[scale] duration-(--dur-base) ease-(--ease-spring) ${popped ? "scale-112" : ""}`}
+        onTransitionEnd={() => popped && onPopped()}
       >
         {emoji}
-      </motion.span>
+      </span>
       {count > 0 && (
         <span
           aria-hidden="true"
