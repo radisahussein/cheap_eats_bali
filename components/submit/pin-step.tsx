@@ -46,11 +46,15 @@ export function PinStep({
     setOutside(false);
   }, []);
 
-  const goTo = ({ lat, lng }: LatLng) =>
-    map?.flyTo([lat, lng], LOCATE_ZOOM, {
+  function goTo({ lat, lng }: LatLng) {
+    if (!map) return;
+    // Leaflet reports the move's start a frame late; until its end, Use this point would take the old spot.
+    setMoving(true);
+    map.flyTo([lat, lng], LOCATE_ZOOM, {
       animate: !prefersReducedMotion(),
       duration: 0.6,
     });
+  }
 
   function locate() {
     navigator.geolocation.getCurrentPosition(
@@ -120,11 +124,11 @@ export function PinStep({
             <LocateFixed aria-hidden="true" />
             {t("useMyLocation")}
           </button>
-          {/* The spot is the map's centre, which exists only once the map has loaded. */}
+          {/* The spot is the map's centre once it rests: none before the map loads, a passing one while it moves. */}
           <button
             type="button"
             onClick={choose}
-            disabled={!center}
+            disabled={!center || moving}
             className={`${buttonStyles.primary} flex-1`}
           >
             {t("usePoint")}
