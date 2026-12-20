@@ -254,7 +254,7 @@ Fixes from a design critique of the phone and desktop screens, most harmful firs
 ### What was verified
 
 - `bun run lint`, `type-check`, `dead-code`, `test` (253 tests) and `build` with no environment variables pass.
-- `bun run test:e2e` passes (151 tests, 2 skipped by design for one screen size), with new journeys for Near me, the offline notice, filters moving the map, phone search, empty search, the phone place page, an undecodable address, an empty profile and undoing a suspension.
+- `bun run test:e2e` passes (152 tests, 2 skipped by design for one screen size), with new journeys for Near me, the offline notice, filters moving the map, phone search, empty search, the phone place page, an undecodable address, an empty profile and undoing a suspension.
 - Each new test, and each edited test whose expectations changed, failed against the code from before the round; tests edited only to follow a changed control passed there, as expected. The new and edited browser tests passed ten runs in a row on fresh servers.
 - Before and after screenshots of each changed screen were compared at phone and desktop sizes.
 
