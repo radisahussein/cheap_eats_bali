@@ -103,12 +103,16 @@ async function StatsLine({
 }) {
   const t = await getTranslations("admin");
   return (
-    <p className="mt-2 text-base text-muted tabular">
-      {t("places", { count: stats.places })}
-      {stats.removedPlaces > 0 &&
-        ` ${t("removedPlaces", { count: stats.removedPlaces })}`}{" "}
-      · {t("reviews", { count: stats.reviews })} ·{" "}
-      {t("users", { count: stats.users })} ·{" "}
+    // Each count stays on one line, and a line breaks only after a dot.
+    <p className="mt-2 text-base text-muted tabular [&>span]:whitespace-nowrap">
+      <span>
+        {t("places", { count: stats.places })}
+        {stats.removedPlaces > 0 &&
+          ` ${t("removedPlaces", { count: stats.removedPlaces })}`}
+        {" ·"}
+      </span>{" "}
+      <span>{t("reviews", { count: stats.reviews })} ·</span>{" "}
+      <span>{t("users", { count: stats.users })} ·</span>{" "}
       <span className={stats.reports > 0 ? "font-semibold text-danger" : ""}>
         {t("reports", { count: stats.reports })}
       </span>
