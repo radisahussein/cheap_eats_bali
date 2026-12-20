@@ -1,0 +1,47 @@
+import { expect, test } from "@playwright/test";
+
+// The goal: /profile/me is yours and sends signed-out visitors to sign in; /profile/[username] is public.
+test("signed-out visitors to my profile sign in and land back on it", async ({
+  page,
+}) => {
+  await page.goto("/profile/me");
+  await expect(page).toHaveURL("/sign-in?redirect_url=%2Fprofile%2Fme");
+  await page.getByRole("button", { name: /Sign in as @ayu_demo/ }).click();
+  await expect(page).toHaveURL("/profile/me");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "@ayu_demo" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Sign out" }).first(),
+  ).toBeVisible();
+});
+
+test("anyone can read a profile: stats, places and reviews tabs", async ({
+  page,
+}) => {
+  await page.goto("/profile/komang_demo");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "@komang_demo" }),
+  ).toBeVisible();
+  await expect(page.getByText(/gives \d\.\d on average/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+
+  await page.getByRole("tab", { name: /^Reviews/ }).click();
+  const panel = page.getByRole("tabpanel", { name: /^Reviews/ });
+  await expect(
+    panel.getByRole("link", { name: /^Review of / }).first(),
+  ).toBeVisible();
+  await page.getByRole("tab", { name: /^Places/ }).click();
+  await page
+    .getByRole("tabpanel", { name: /^Places/ })
+    .getByRole("link")
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/places\//);
+  await expect(page.getByRole("link", { name: /^@/ }).first()).toBeVisible();
+});
+
+test("an unknown username shows the not-found page", async ({ page }) => {
+  const response = await page.goto("/profile/nobody_here");
+  expect(response?.status()).toBe(404);
+});

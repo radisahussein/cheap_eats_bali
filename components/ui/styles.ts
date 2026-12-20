@@ -5,5 +5,6 @@ const button =
 export const buttonStyles = {
   primary: `${button} bg-brand text-on-brand hover:bg-brand-hover`,
   secondary: `${button} border-[1.5px] border-line-strong text-brand-text hover:bg-brand-tint`,
+  danger: `${button} border-[1.5px] border-danger text-danger hover:bg-danger-tint`,
   onBand: `${button} bg-on-band text-on-band-button-text`,
 } as const;

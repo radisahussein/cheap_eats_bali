@@ -1,17 +1,34 @@
 import { getTranslations } from "next-intl/server";
+import { PlaceManager } from "@/components/admin/place-manager";
+import { ReportQueue } from "@/components/admin/report-queue";
+import { UserManager } from "@/components/admin/user-manager";
+import { Tabs } from "@/components/ui/tabs";
 import { requireAdmin } from "@/lib/auth";
-import { getAdminStats } from "@/lib/queries/admin";
+import {
+  getAdminPlaces,
+  getAdminStats,
+  getAdminUsers,
+  getReportQueue,
+} from "@/lib/queries/admin";
 
-export default async function AdminPage() {
-  await requireAdmin();
-  const [stats, t] = await Promise.all([
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const admin = await requireAdmin();
+  const q = (await searchParams).q?.slice(0, 100) ?? "";
+  const [stats, reports, places, users, t] = await Promise.all([
     getAdminStats(),
+    getReportQueue(),
+    getAdminPlaces(q),
+    getAdminUsers(),
     getTranslations("admin"),
   ]);
   return (
     <main
       id="main"
-      className="mx-auto w-full max-w-[1120px] px-4 pt-8 pb-16 lg:px-8"
+      className="relative mx-auto w-full max-w-[1120px] px-4 pt-8 pb-16 lg:px-8"
     >
       <h1 className="text-xl font-semibold tracking-[-0.005em]">
         {t("title")}
@@ -24,6 +41,31 @@ export default async function AdminPage() {
           {t("reports", { count: stats.reports })}
         </span>
       </p>
+      <div className="mt-6">
+        <Tabs
+          initial={q ? "places" : "reports"}
+          tabs={[
+            {
+              id: "reports",
+              label: t("tabReports"),
+              count: reports.length,
+              content: <ReportQueue items={reports} />,
+            },
+            {
+              id: "places",
+              label: t("tabPlaces"),
+              count: places.length,
+              content: <PlaceManager places={places} query={q} />,
+            },
+            {
+              id: "users",
+              label: t("tabUsers"),
+              count: users.length,
+              content: <UserManager users={users} currentUserId={admin.id} />,
+            },
+          ]}
+        />
+      </div>
     </main>
   );
 }

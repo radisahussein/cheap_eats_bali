@@ -1,29 +1,33 @@
 import Image from "next/image";
 
-/** A 32px circle: the account picture, or the first letter of the username. */
+/** A circle, 32px unless `large`: the account picture, or the first letter of the username. */
 export function Avatar({
   username,
   avatarUrl,
+  large = false,
 }: {
   username: string;
   avatarUrl: string | null;
+  large?: boolean;
 }) {
+  const size = large ? 64 : 32;
+  const sizeClass = large ? "size-16 text-2xl" : "size-8 text-sm";
   if (avatarUrl) {
     return (
       <Image
         src={avatarUrl}
         alt=""
-        width={32}
-        height={32}
+        width={size}
+        height={size}
         unoptimized
-        className="size-8 rounded-full object-cover"
+        className={`${sizeClass} rounded-full object-cover`}
       />
     );
   }
   return (
     <span
       aria-hidden="true"
-      className="inline-flex size-8 items-center justify-center rounded-full bg-brand-tint text-sm font-semibold text-brand-tint-text"
+      className={`inline-flex ${sizeClass} items-center justify-center rounded-full bg-brand-tint font-semibold text-brand-tint-text`}
     >
       {username.charAt(0).toUpperCase()}
     </span>

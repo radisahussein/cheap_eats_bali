@@ -1,0 +1,90 @@
+"use server";
+
+import { and, eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { requireAdmin } from "../auth";
+import { db } from "../db";
+import { flags, places, reviews, users } from "../db/schema";
+import { moderationSchema, userAccessSchema } from "../validations/admin";
+import { failure } from "./guards";
+import type { ActionResult } from "./result";
+
+/**
+ * Decides on a place or review: "keep" closes its reports and shows it again, "remove" hides it
+ * for good and closes its reports, "restore" undoes a removal. Admins only.
+ */
+export async function moderate(
+  input: unknown,
+): Promise<ActionResult<{ status: "active" | "removed" }>> {
+  await requireAdmin();
+  const parsed = moderationSchema.safeParse(input);
+  if (!parsed.success) return failure("Some fields are not valid.");
+  const { targetType, targetId, decision } = parsed.data;
+  const table = targetType === "place" ? places : reviews;
+  const status = decision === "remove" ? "removed" : "active";
+
+  const [target] = await db
+    .update(table)
+    .set({ status })
+    .where(
+      and(
+        eq(table.id, targetId),
+        decision === "restore"
+          ? eq(table.status, "removed")
+          : decision === "keep"
+            ? eq(table.status, "flagged")
+            : undefined,
+      ),
+    )
+    .returning({ id: table.id });
+  if (!target) return failure("That cannot be changed.");
+
+  if (decision !== "restore") {
+    await db
+      .update(flags)
+      .set({ resolved: true })
+      .where(
+        and(eq(flags.targetType, targetType), eq(flags.targetId, targetId)),
+      );
+  }
+  revalidatePath("/admin");
+  revalidatePath("/");
+  revalidatePath("/places/[id]", "page");
+  return { success: true, data: { status } };
+}
+
+/** Promotes a member to admin, or suspends or reinstates one; suspended people can read but not post. Admins only. */
+export async function changeUserAccess(
+  input: unknown,
+): Promise<ActionResult<{ role: "user" | "admin"; suspended: boolean }>> {
+  const admin = await requireAdmin();
+  const parsed = userAccessSchema.safeParse(input);
+  if (!parsed.success) return failure("Some fields are not valid.");
+  const { userId, change } = parsed.data;
+
+  const [target] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+  if (!target) return failure("That person was not found.");
+  if (
+    change === "suspend" &&
+    (target.role === "admin" || target.id === admin.id)
+  )
+    return failure("Admins cannot be suspended.");
+  if (change === "promote" && target.suspended)
+    return failure("Reinstate this person before making them an admin.");
+
+  const [updated] = await db
+    .update(users)
+    .set(
+      change === "promote"
+        ? { role: "admin" }
+        : { suspended: change === "suspend" },
+    )
+    .where(eq(users.id, userId))
+    .returning({ role: users.role, suspended: users.suspended });
+  revalidatePath("/admin");
+  return { success: true, data: updated };
+}

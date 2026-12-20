@@ -35,6 +35,7 @@ export const users = pgTable("users", {
   username: text("username").unique().notNull(),
   avatarUrl: text("avatar_url"),
   role: roleEnum("role").default("user").notNull(),
+  suspended: boolean("suspended").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

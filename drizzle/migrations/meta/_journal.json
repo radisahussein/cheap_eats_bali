@@ -15,6 +15,13 @@
       "when": 1797715920986,
       "tag": "0001_integrity_fixes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797768795273,
+      "tag": "0002_user_suspended",
+      "breakpoints": true
     }
   ]
 }

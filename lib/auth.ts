@@ -44,6 +44,8 @@ export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
 export async function requireUser(): Promise<AppUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in");
+  // Suspended people can still read and sign out, but every page or action that needs an account refuses them.
+  if (user.suspended) forbidden();
   return user;
 }
 

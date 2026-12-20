@@ -1,0 +1,132 @@
+"use client";
+
+import { EyeOff } from "lucide-react";
+import Link from "next/link";
+import { useFormatter, useTranslations } from "next-intl";
+import { useState, useTransition } from "react";
+import { buttonStyles } from "@/components/ui/styles";
+import { Toast, type ToastMessage } from "@/components/ui/toast";
+import { moderate } from "@/lib/actions/admin";
+import type { ReportItem } from "@/lib/queries/admin";
+import type { ModerationInput } from "@/lib/validations/admin";
+
+type Target = Pick<ModerationInput, "targetType" | "targetId">;
+
+/** Runs a moderation action and shows its result as a toast; a removal offers Undo. */
+export function useModeration() {
+  const t = useTranslations("admin");
+  const [pending, start] = useTransition();
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  function run(target: Target, decision: ModerationInput["decision"]) {
+    start(async () => {
+      const result = await moderate({ ...target, decision }).catch(() => null);
+      if (!result?.success) {
+        setToast({ tone: "alert", text: t("failed") });
+        return;
+      }
+      setToast({
+        tone: "status",
+        text: t(
+          { keep: "kept", remove: "removed", restore: "restored" }[decision],
+        ),
+        action:
+          decision === "remove"
+            ? { label: t("undo"), onPress: () => run(target, "restore") }
+            : undefined,
+      });
+    });
+  }
+  return {
+    run,
+    pending,
+    toastView: <Toast toast={toast} onDismiss={() => setToast(null)} />,
+  };
+}
+
+export function ReportQueue({ items }: { items: ReportItem[] }) {
+  const t = useTranslations("admin");
+  const format = useFormatter();
+  const { run, pending, toastView } = useModeration();
+
+  if (items.length === 0)
+    return <p className="py-6 text-base text-muted">{t("noReports")}</p>;
+  return (
+    <>
+      <ul>
+        {items.map((item) => {
+          const target = {
+            targetType: item.targetType,
+            targetId: item.targetId,
+          };
+          const names = [
+            ...new Set(
+              item.reports.map((r) => r.reporter ?? t("anonymousReporter")),
+            ),
+          ].join(", ");
+          return (
+            <li
+              key={`${item.targetType}-${item.targetId}`}
+              className="border-b border-line py-4"
+            >
+              <p className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="rounded-sm bg-brand-tint px-2 py-0.5 font-medium text-brand-tint-text">
+                  {item.targetType === "place"
+                    ? t("typePlace")
+                    : t("typeReview")}
+                </span>
+                <span className="rounded-sm bg-warning-tint px-2 py-0.5 font-medium text-warning tabular">
+                  {t("reportCount", { count: item.reports.length })}
+                </span>
+                {item.hidden && (
+                  <span className="inline-flex items-center gap-1 text-muted">
+                    <EyeOff aria-hidden="true" className="size-4" />
+                    {t("autoHidden")}
+                  </span>
+                )}
+              </p>
+              <p className="mt-2 text-md font-semibold">
+                <Link
+                  href={`/places/${item.placeId}`}
+                  className="underline underline-offset-[3px]"
+                >
+                  {item.label}
+                </Link>
+              </p>
+              <ul className="mt-1 text-sm text-muted">
+                {item.reports.map((r) => (
+                  <li key={`${r.createdAt.toISOString()}-${r.reason}`}>
+                    {r.reason}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1 text-sm text-muted tabular">
+                {t("reportedBy", { names })} ·{" "}
+                {format.dateTime(item.latest, { dateStyle: "medium" })}
+              </p>
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => run(target, "keep")}
+                  className={buttonStyles.secondary}
+                >
+                  {t("keep")}
+                </button>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => run(target, "remove")}
+                  className={buttonStyles.danger}
+                >
+                  {t("remove")}
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {toastView}
+    </>
+  );
+}

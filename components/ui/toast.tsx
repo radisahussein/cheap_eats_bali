@@ -8,9 +8,12 @@ export interface ToastMessage {
   /** Success and info toasts leave after a few seconds; errors stay until dismissed. */
   tone: "status" | "alert";
   text: string;
+  /** A way back, such as Undo; its toast stays a little longer. */
+  action?: { label: string; onPress: () => void };
 }
 
 const STATUS_MS = 4000;
+const ACTION_MS = 6000;
 
 /** One toast at a time, top-centre under the band; a new one replaces the current one. */
 export function Toast({
@@ -28,7 +31,8 @@ export function Toast({
     // The clock stops while the tab is hidden, so nobody misses a toast they never saw.
     const restart = () => {
       clearTimeout(timer);
-      if (!document.hidden) timer = setTimeout(onDismiss, STATUS_MS);
+      if (!document.hidden)
+        timer = setTimeout(onDismiss, toast.action ? ACTION_MS : STATUS_MS);
     };
     restart();
     document.addEventListener("visibilitychange", restart);
@@ -52,6 +56,15 @@ export function Toast({
         />
       )}
       <p className="flex-1">{toast.text}</p>
+      {toast.action && (
+        <button
+          type="button"
+          onClick={toast.action.onPress}
+          className="pressable h-9 shrink-0 rounded-md px-2 font-semibold text-brand-text hover:bg-bg"
+        >
+          {toast.action.label}
+        </button>
+      )}
       <button
         type="button"
         onClick={onDismiss}

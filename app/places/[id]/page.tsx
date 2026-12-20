@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { cache } from "react";
@@ -103,13 +104,20 @@ export default async function PlacePage({
   const signedIn = Boolean(user);
   const board = priceBoard(place.priceNotes);
   const priceLabel = tPlace(`priceFull.${place.priceRange}`);
-  const meta = [
-    tPlace(`category.${place.category}`),
-    place.area,
-    place.submitter && t("addedBy", { username: place.submitter.username }),
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const meta = [tPlace(`category.${place.category}`), place.area].join(" · ");
+  const addedBy = place.submitter
+    ? t.rich("addedBy", {
+        username: place.submitter.username,
+        user: (chunks) => (
+          <Link
+            href={`/profile/${encodeURIComponent(place.submitter?.username ?? "")}`}
+            className="underline underline-offset-[3px]"
+          >
+            {chunks}
+          </Link>
+        ),
+      })
+    : null;
   const mapsLink = `${DIRECTIONS_URL}&query=${place.lat},${place.lng}`;
 
   // Phones read it as one column in the order of the order-* classes; desktops split it into a left column and a sticky right one.
@@ -134,7 +142,10 @@ export default async function PlacePage({
           <h1 className="font-display text-display-sm font-bold text-balance lg:text-display">
             {place.name}
           </h1>
-          <p className="mt-2 text-sm text-muted">{meta}</p>
+          <p className="mt-2 text-sm text-muted">
+            {meta}
+            {addedBy && <> · {addedBy}</>}
+          </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <PriceTag range={place.priceRange} label={priceLabel} />
             <Rating rating={place.rating} reviewCount={place.reviewCount} />

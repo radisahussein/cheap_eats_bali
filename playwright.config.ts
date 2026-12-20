@@ -19,7 +19,7 @@ const zeroConfig = {
   DEMO_MODE: "true",
 };
 
-const SUBMIT = "**/{submit,review}.spec.ts";
+const SUBMIT = "**/{submit,review,admin}.spec.ts";
 const PHONE = {
   browserName: "chromium",
   viewport: { width: 390, height: 844 },
@@ -37,7 +37,7 @@ export default defineConfig({
     locale: "en-US",
     trace: "retain-on-failure",
   },
-  // Submitting adds places and reviewing adds reviews to the shared sample database, and other tests
+  // Submitting adds places, reviewing adds reviews and admin tests change members to the shared sample database, and other tests
   // count both, so these tests run in projects of their own, after everything else has finished.
   projects: [
     {

@@ -135,12 +135,34 @@
 
 ---
 
+## Phases 5 and 6: Profiles and Admin ✅ DONE
+
+### What was done
+
+- `/profile/[username]` (avatar, join date, stats line, Places and Reviews tabs) and `/profile/me` (your own, with sign out and, with Clerk, Manage account). Usernames on the place page and on reviews now link to profiles.
+- `/admin` for admins: stats line, a Reports tab (keep or remove, with an Undo toast), a Places tab (search, remove, restore) and a Users tab (make admin, suspend, reinstate). Server actions are in `lib/actions/admin.ts`; each starts with `requireAdmin()`.
+- Suspend is one column, `users.suspended` (migration 0002). Suspended people can read and sign out, but `requireUser()` refuses them, so they cannot add places, review, tag or vote. Admins cannot be suspended.
+
+### Decisions
+
+- Roles live only in the database, so `proxy.ts` can only require a signed-in visitor on `/admin`; the admin check is `requireAdmin()` in the page and in every action (a member gets a 403 page).
+- Profiles list only active places and active, non-anonymous reviews of active places; the average given is over those listed reviews.
+- No `loading.tsx` for `/admin` or `/profile`: streaming would send 200 for the 403 and 404 pages.
+- Admin lists are stacked rows on every screen size, not a desktop table.
+- The forbidden page now says "This account can't open this page." because suspended members see it too.
+
+### What was verified
+
+- Integration tests: admin actions (access checks, keep, remove, restore, promote, suspend, reinstate) and queries, and the profile query. Playwright: sign-in redirect for `/profile/me`, profile tabs, 404 for unknown usernames, admin tabs, suspend and reinstate.
+
+---
+
 ## Phases Remaining
 
 | Phase | Focus | Status |
 |-------|-------|--------|
 | 3 | Place Submission & Detail | Done |
 | 4 | Reviews, Reactions, Tags & Votes | Done |
-| 5 | User Profiles | Pending |
-| 6 | Admin Dashboard | Pending |
+| 5 | User Profiles | Done |
+| 6 | Admin Dashboard | Done |
 | 7 | CI/CD + E2E Tests + Deploy | Pending |

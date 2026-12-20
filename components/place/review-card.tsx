@@ -1,4 +1,5 @@
 import { Star } from "lucide-react";
+import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/shell/avatar";
@@ -32,7 +33,16 @@ export async function ReviewCard({
         )}
         <div className="min-w-0">
           <p className="truncate text-base font-semibold">
-            {review.author ? `@${review.author.username}` : t("anonymous")}
+            {review.author ? (
+              <Link
+                href={`/profile/${encodeURIComponent(review.author.username)}`}
+                className="hover:underline"
+              >
+                @{review.author.username}
+              </Link>
+            ) : (
+              t("anonymous")
+            )}
           </p>
           <p className="flex items-center gap-2 text-sm text-muted">
             <span role="img" aria-label={`${review.rating}/5`} className="flex">
