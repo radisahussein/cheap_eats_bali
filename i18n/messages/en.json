@@ -257,7 +257,6 @@
     "photoOpen": "Open photo {n} of {total}",
     "photoViewer": "Photos of {name}",
     "photoClose": "Close photo",
-    "noPhotos": "No photos yet.",
     "added": "Place added. Thanks for sharing.",
     "reviewPhoto": "Photo in this review",
     "title": "{name}, {area}"

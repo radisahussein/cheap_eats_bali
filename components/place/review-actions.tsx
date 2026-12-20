@@ -49,7 +49,7 @@ export function ReviewActions({
 
   const label = t("helpful", { count: state.helpful });
   return (
-    <div className="mt-2 flex items-center justify-between">
+    <div className="mt-2 -ml-3 flex items-center justify-between">
       {isOwn ? (
         <span className="px-3 text-sm text-muted tabular">{label}</span>
       ) : signedIn ? (

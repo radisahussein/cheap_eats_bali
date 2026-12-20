@@ -128,16 +128,11 @@ export default async function PlacePage({
     >
       {added !== undefined && <FlashToast text={t("added")} />}
       <div className="contents lg:block">
-        <div className="order-1">
-          {place.photos.length > 0 ? (
+        {place.photos.length > 0 && (
+          <div className="order-1">
             <PhotoStrip photos={place.photos} name={place.name} />
-          ) : (
-            <p className="mx-4 flex h-24 items-center justify-center rounded-lg bg-brand-tint px-4 text-center text-lg font-semibold text-brand-tint-text lg:mx-0 lg:h-40">
-              {tPlace(`category.${place.category}`)}
-              <span className="sr-only"> · {t("noPhotos")}</span>
-            </p>
-          )}
-        </div>
+          </div>
+        )}
         <div className="order-2 px-4 pt-5 lg:px-0">
           <h1 className="font-display text-display-sm font-bold text-balance lg:text-display">
             {place.name}

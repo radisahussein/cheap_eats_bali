@@ -27,7 +27,7 @@ export function Avatar({
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex ${sizeClass} items-center justify-center rounded-full bg-brand-tint font-semibold text-brand-tint-text`}
+      className={`inline-flex ${sizeClass} items-center justify-center rounded-full bg-brand-tint font-semibold text-brand-tint-text ring-1 ring-brand/20 ring-inset`}
     >
       {username.charAt(0).toUpperCase()}
     </span>

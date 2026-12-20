@@ -52,7 +52,7 @@ export function ReactionsBar({
   }
 
   return (
-    <fieldset className="flex min-w-0 flex-wrap gap-2">
+    <fieldset className="grid min-w-0 grid-cols-3 gap-2">
       <legend className="sr-only">{t("reactions")}</legend>
       {EMOJI_REACTIONS.map((emoji) => {
         const count = state.counts[emoji] ?? 0;
