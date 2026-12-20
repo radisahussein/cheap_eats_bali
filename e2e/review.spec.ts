@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { INTRO_COOKIE } from "../lib/constants";
+import { DEMO_USER_COOKIE, INTRO_COOKIE } from "../lib/constants";
 import { buildSeed } from "../lib/db/seed";
 
 const BLANK_TILE = Buffer.from(
@@ -122,4 +122,33 @@ test("reviewing a place: sign in, rate, post, then react and tag", async ({
   await expect(
     page.getByText("Report sent. An admin will check it."),
   ).toBeVisible();
+});
+
+// The design direction: a toast shows top-centre under the band on every screen, so one raised far down a long page is still in view.
+test("a toast raised at the bottom of the place page shows in view", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  const seed = buildSeed();
+  const komang = seed.users.find((u) => u.username === "komang_demo");
+  if (!komang) throw new Error("The seed needs komang_demo");
+  await context.addCookies([
+    { name: DEMO_USER_COOKIE, value: komang.id, url: baseURL },
+  ]);
+  // The vote never reaches the server, so the page raises its error toast.
+  await page.route("**/places/**", (route) =>
+    route.request().method() === "POST" ? route.abort() : route.continue(),
+  );
+  await page.goto(`/places/${seed.places[0].id}`);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page
+    .getByRole("button", { name: /^Helpful/ })
+    .last()
+    .click();
+
+  await expect(
+    page.getByRole("alert").getByText("Not saved. Try again."),
+  ).toBeInViewport();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
 });
