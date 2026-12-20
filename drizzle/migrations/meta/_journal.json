@@ -29,6 +29,13 @@
       "when": 1797799802481,
       "tag": "0003_prices_updated_at",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797807999605,
+      "tag": "0004_filter_and_join_indexes",
+      "breakpoints": true
     }
   ]
 }

@@ -3,6 +3,7 @@ import {
   boolean,
   check,
   decimal,
+  index,
   pgEnum,
   pgTable,
   smallint,
@@ -39,25 +40,34 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const places = pgTable("places", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  submittedBy: uuid("submitted_by").references(() => users.id, {
-    onDelete: "set null",
-  }),
-  name: text("name").notNull(),
-  description: text("description").notNull(),
-  lat: decimal("lat", { precision: 10, scale: 7 }).notNull(),
-  lng: decimal("lng", { precision: 10, scale: 7 }).notNull(),
-  area: text("area").notNull(),
-  category: categoryEnum("category").notNull(),
-  priceRange: priceRangeEnum("price_range").notNull(),
-  priceNotes: text("price_notes"),
-  cuisineTags: text("cuisine_tags").array().default([]),
-  status: placeStatusEnum("status").default("active").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  // Set by an admin's price edit; null while prices are as the place was added, and on places from before this column.
-  pricesUpdatedAt: timestamp("prices_updated_at"),
-});
+export const places = pgTable(
+  "places",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    submittedBy: uuid("submitted_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    name: text("name").notNull(),
+    description: text("description").notNull(),
+    lat: decimal("lat", { precision: 10, scale: 7 }).notNull(),
+    lng: decimal("lng", { precision: 10, scale: 7 }).notNull(),
+    area: text("area").notNull(),
+    category: categoryEnum("category").notNull(),
+    priceRange: priceRangeEnum("price_range").notNull(),
+    priceNotes: text("price_notes"),
+    cuisineTags: text("cuisine_tags").array().default([]),
+    status: placeStatusEnum("status").default("active").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    // Set by an admin's price edit; null while prices are as the place was added, and on places from before this column.
+    pricesUpdatedAt: timestamp("prices_updated_at"),
+  },
+  // The map's area and cuisine filters, and each person's places on their profile and in the admin list.
+  (t) => [
+    index("places_area_idx").on(t.area),
+    index("places_cuisine_tags_idx").using("gin", t.cuisineTags),
+    index("places_submitted_by_idx").on(t.submittedBy),
+  ],
+);
 
 export const reviews = pgTable(
   "reviews",
@@ -78,23 +88,35 @@ export const reviews = pgTable(
   },
   (t) => [
     unique().on(t.placeId, t.userId),
+    // A person's reviews on their profile; the unique key above serves a place's reviews.
+    index("reviews_user_id_idx").on(t.userId),
     check("reviews_rating_range", sql`${t.rating} between 1 and 5`),
   ],
 );
 
-export const placeImages = pgTable("place_images", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  placeId: uuid("place_id")
-    .references(() => places.id, { onDelete: "cascade" })
-    .notNull(),
-  reviewId: uuid("review_id").references(() => reviews.id, {
-    onDelete: "cascade",
-  }),
-  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
-  cloudinaryId: text("cloudinary_id").notNull(),
-  url: text("url").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+export const placeImages = pgTable(
+  "place_images",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    placeId: uuid("place_id")
+      .references(() => places.id, { onDelete: "cascade" })
+      .notNull(),
+    reviewId: uuid("review_id").references(() => reviews.id, {
+      onDelete: "cascade",
+    }),
+    userId: uuid("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    cloudinaryId: text("cloudinary_id").notNull(),
+    url: text("url").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  // A place's photos and each review's photos on the place page.
+  (t) => [
+    index("place_images_place_id_idx").on(t.placeId),
+    index("place_images_review_id_idx").on(t.reviewId),
+  ],
+);
 
 export const placeReactions = pgTable(
   "place_reactions",
@@ -126,7 +148,11 @@ export const placeTags = pgTable(
     tag: placeTagEnum("tag").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => [unique().on(t.placeId, t.userId, t.tag)],
+  (t) => [
+    unique().on(t.placeId, t.userId, t.tag),
+    // The map's tag filter looks places up by tag.
+    index("place_tags_tag_place_id_idx").on(t.tag, t.placeId),
+  ],
 );
 
 export const reviewVotes = pgTable(
