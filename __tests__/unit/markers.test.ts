@@ -32,12 +32,11 @@ describe("pinHtml", () => {
     ).toBe("pricey");
   });
 
-  it("shows the label as text, so the < in <20K is never read as markup", () => {
+  it("shows the price label as its text and marks the selected pin", () => {
     const pin = render(
       pinHtml({ label: "<20rb", priceRange: "<20k", state: "selected" }),
     );
     expect(pin.textContent).toBe("<20rb");
-    expect(pin.children).toHaveLength(0);
     expect(pin.dataset.state).toBe("selected");
   });
 

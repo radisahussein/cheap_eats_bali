@@ -93,10 +93,9 @@ describe("listPlaces on the seeded local database", () => {
   });
 
   it("needs every chosen place tag", async () => {
-    expect(await names({ tags: ["fast_wifi", "wfh_friendly"] })).toEqual([
-      "Kantin Sayur Hijau",
+    expect(await names({ tags: ["wfh_friendly", "quiet"] })).toEqual([
+      "Kafe Buku Pantai Utara",
       "Kedai Kopi Sawah Pagi",
-      "Kafe Surfer Hemat",
     ]);
   });
 
