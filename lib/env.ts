@@ -24,7 +24,6 @@ const envSchema = z
     NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: optional(z.string()),
     CLOUDINARY_API_KEY: optional(z.string()),
     CLOUDINARY_API_SECRET: optional(z.string()),
-    NEXT_PUBLIC_APP_URL: optional(z.url()),
     // Salts the hash that stands in for a visitor's IP address when they react without signing in.
     IP_HASH_SALT: optional(z.string().min(16)),
     // Leaflet fills in {s}, {z}, {x} and {y}; the attribution is HTML that Leaflet renders as given.
@@ -63,6 +62,18 @@ const envSchema = z
         });
       }
     }
+    if (
+      env.NODE_ENV === "production" &&
+      env.DATABASE_URL &&
+      !env.IP_HASH_SALT
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["IP_HASH_SALT"],
+        message:
+          "Set IP_HASH_SALT to a random value of 16 or more characters when DATABASE_URL is set; the built-in fallback is public.",
+      });
+    }
     if (env.DEMO_MODE === "true" && env.CLERK_SECRET_KEY) {
       ctx.addIssue({
         code: "custom",
@@ -95,7 +106,7 @@ export function getAuthMode(env: Env): AuthMode {
 }
 
 export const env = parseEnv(process.env);
-/** Production should set IP_HASH_SALT; the fallback only keeps local runs working. */
+/** A production build with a database requires IP_HASH_SALT; the fallback only keeps local runs working. */
 export const ipHashSalt = env.IP_HASH_SALT ?? "cheap-eats-dev-salt-not-secret";
 export const authMode = getAuthMode(env);
 /** Without DATABASE_URL the app runs on a built-in database filled with made-up sample places. */

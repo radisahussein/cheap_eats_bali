@@ -34,7 +34,7 @@ export function PhotoStrip({
               aria-label={t("photoOpen", { n: index + 1, total })}
               className="block w-full overflow-hidden rounded-lg"
             >
-              {/* biome-ignore lint/performance/noImgElement: Cloudinary serves the sized image already. */}
+              {/* biome-ignore lint/performance/noImgElement: the address already carries Cloudinary's resize and format transformation. */}
               <img
                 src={photo.url}
                 alt={t("photoAlt", { n: index + 1, name })}
@@ -58,7 +58,7 @@ export function PhotoStrip({
             {open !== null && t("photoCounter", { current: open + 1, total })}
           </Dialog.Description>
           {open !== null && (
-            // biome-ignore lint/performance/noImgElement: Cloudinary serves the sized image already.
+            // biome-ignore lint/performance/noImgElement: the address already carries Cloudinary's resize and format transformation.
             <img
               src={photos[open].url}
               alt={t("photoAlt", { n: open + 1, name })}

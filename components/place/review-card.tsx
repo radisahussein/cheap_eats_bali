@@ -70,7 +70,7 @@ export async function ReviewCard({
         <ul className="mt-3 flex gap-2">
           {review.photos.map((url) => (
             <li key={url}>
-              {/* biome-ignore lint/performance/noImgElement: Cloudinary serves the sized image already. */}
+              {/* biome-ignore lint/performance/noImgElement: the address already carries Cloudinary's resize and format transformation. */}
               <img
                 src={url}
                 alt={t("reviewPhoto")}

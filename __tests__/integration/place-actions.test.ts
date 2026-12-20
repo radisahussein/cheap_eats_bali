@@ -91,11 +91,10 @@ describe("submitPlace", () => {
     expect(await list.listPlaces(filters.NO_FILTERS)).toHaveLength(before);
   });
 
-  it("refuses photos when Cloudinary is not set up or the address is not from this app's upload", async () => {
+  it("builds photo addresses on the server and refuses ids this app did not sign", async () => {
     jar.set(DEMO_USER_COOKIE, member.id);
     const photo = {
-      publicId: `${CLOUDINARY_FOLDER}/abc`,
-      url: "https://res.cloudinary.com/demo/image/upload/abc.jpg",
+      publicId: `${CLOUDINARY_FOLDER}/6f1c2f0e-8f0a-4c43-9f64-0b2f4f0d4a11`,
     };
     const off = await load();
     expect(
@@ -107,14 +106,25 @@ describe("submitPlace", () => {
       CLOUDINARY_API_KEY: "123456",
       CLOUDINARY_API_SECRET: "secret",
     });
-    const foreign = { ...photo, url: "https://evil.example/abc.jpg" };
-    expect(
-      await on.actions.submitPlace({ ...input, photos: [foreign] }),
-    ).toMatchObject({ success: false });
-    const saved = await on.actions.submitPlace({ ...input, photos: [photo] });
+    for (const publicId of [
+      "other-folder/6f1c2f0e-8f0a-4c43-9f64-0b2f4f0d4a11",
+      `${CLOUDINARY_FOLDER}/abc`,
+      "image/fetch/https://example.com/x.jpg",
+    ]) {
+      expect(
+        await on.actions.submitPlace({ ...input, photos: [{ publicId }] }),
+      ).toMatchObject({ success: false });
+    }
+    // A url the browser sends is ignored; the stored address is built from the id.
+    const saved = await on.actions.submitPlace({
+      ...input,
+      photos: [{ ...photo, url: "https://evil.example/x.jpg" }],
+    });
     if (!saved.success) throw new Error(saved.error);
     const place = await on.detail.getPlaceDetail(saved.data.id);
-    expect(place?.photos.map((p) => p.url)).toEqual([photo.url]);
+    expect(place?.photos.map((p) => p.url)).toEqual([
+      `https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,c_limit,w_1200/${photo.publicId}`,
+    ]);
   });
 });
 
@@ -135,8 +145,10 @@ describe("signPhotoUpload", () => {
     expect(result.data).toMatchObject({
       cloudName: "demo",
       apiKey: "123456",
-      folder: CLOUDINARY_FOLDER,
     });
+    expect(result.data.public_id).toMatch(
+      new RegExp(`^${CLOUDINARY_FOLDER}/[0-9a-f-]{36}$`),
+    );
     expect(result.data.signature).toMatch(/^[0-9a-f]{40}$/);
     jar.clear();
     await expect(on.actions.signPhotoUpload()).rejects.toMatchObject({

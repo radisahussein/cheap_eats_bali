@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "../auth";
 import { db } from "../db";
@@ -32,7 +32,7 @@ export async function moderate(
         decision === "restore"
           ? eq(table.status, "removed")
           : decision === "keep"
-            ? eq(table.status, "flagged")
+            ? ne(table.status, "removed")
             : undefined,
       ),
     )
@@ -53,7 +53,7 @@ export async function moderate(
   return { success: true, data: { status } };
 }
 
-/** Promotes a member to admin, or suspends or reinstates one; suspended people can read but not post. Admins only. */
+/** Promotes a member to admin (or demotes an admin other than yourself), or suspends or reinstates one; suspended people can read but not post. Admins only. */
 export async function changeUserAccess(
   input: unknown,
 ): Promise<ActionResult<{ role: "user" | "admin"; suspended: boolean }>> {
@@ -73,14 +73,16 @@ export async function changeUserAccess(
     (target.role === "admin" || target.id === admin.id)
   )
     return failure("Admins cannot be suspended.");
+  if (change === "demote" && target.id === admin.id)
+    return failure("You cannot remove your own admin role.");
   if (change === "promote" && target.suspended)
     return failure("Reinstate this person before making them an admin.");
 
   const [updated] = await db
     .update(users)
     .set(
-      change === "promote"
-        ? { role: "admin" }
+      change === "promote" || change === "demote"
+        ? { role: change === "promote" ? "admin" : "user" }
         : { suspended: change === "suspend" },
     )
     .where(eq(users.id, userId))

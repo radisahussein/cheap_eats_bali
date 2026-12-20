@@ -93,6 +93,7 @@
     "suspend": "Suspend",
     "reinstate": "Reinstate",
     "madeAdmin": "@{username} is now an admin.",
+    "demotedDone": "@{username} is no longer an admin.",
     "suspendedDone": "@{username} is suspended.",
     "reinstatedDone": "@{username} is reinstated.",
     "userCounts": "{places} places · {reviews} reviews",

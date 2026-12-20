@@ -137,6 +137,45 @@ describe("moderate", () => {
     expect((await ctx.queries.getAdminStats()).reports).toBe(0);
   });
 
+  it("keeps a place that is still on the map with fewer than three reports", async () => {
+    const ctx = await load();
+    const place = await freshPlace(ctx, "Warung Satu Laporan");
+    signIn(komang);
+    await ctx.flagActions.submitFlag({
+      targetType: "place",
+      targetId: place.id,
+      reason: "Sudah tutup",
+    });
+    expect(await statusOf(ctx, place.id)).toBe("active");
+    expect(
+      (await ctx.queries.getReportQueue()).some((i) => i.targetId === place.id),
+    ).toBe(true);
+
+    signIn(admin);
+    expect(
+      await ctx.actions.moderate({
+        targetType: "place",
+        targetId: place.id,
+        decision: "keep",
+      }),
+    ).toEqual({ success: true, data: { status: "active" } });
+    expect(
+      (await ctx.queries.getReportQueue()).some((i) => i.targetId === place.id),
+    ).toBe(false);
+  });
+
+  it("does not bring a removed place back when an admin keeps it", async () => {
+    const ctx = await load();
+    const place = await freshPlace(ctx, "Warung Dihapus Dijaga");
+    signIn(admin);
+    const target = { targetType: "place", targetId: place.id } as const;
+    await ctx.actions.moderate({ ...target, decision: "remove" });
+    expect(
+      await ctx.actions.moderate({ ...target, decision: "keep" }),
+    ).toMatchObject({ success: false });
+    expect(await statusOf(ctx, place.id)).toBe("removed");
+  });
+
   it("removes a reported review and closes its reports, then restores it", async () => {
     const ctx = await load();
     const place = await freshPlace(ctx, "Warung Ulasan Dilaporkan");
@@ -228,6 +267,26 @@ describe("changeUserAccess", () => {
     });
     signIn(ayu);
     expect((await ctx.auth.requireAdmin()).id).toBe(ayu.id);
+  });
+
+  it("demotes an admin back to member, but never yourself", async () => {
+    const ctx = await load();
+    signIn(admin);
+    await ctx.actions.changeUserAccess({ userId: ayu.id, change: "promote" });
+    expect(
+      await ctx.actions.changeUserAccess({ userId: ayu.id, change: "demote" }),
+    ).toEqual({ success: true, data: { role: "user", suspended: false } });
+    signIn(ayu);
+    await expect(ctx.auth.requireAdmin()).rejects.toMatchObject({
+      digest: expect.stringMatching(forbidden),
+    });
+    signIn(admin);
+    expect(
+      await ctx.actions.changeUserAccess({
+        userId: admin.id,
+        change: "demote",
+      }),
+    ).toMatchObject({ success: false });
   });
 
   it("suspends a member, who is then refused account pages, and reinstates them", async () => {

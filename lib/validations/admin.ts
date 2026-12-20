@@ -9,7 +9,7 @@ export const moderationSchema = z.object({
 
 export const userAccessSchema = z.object({
   userId: z.uuid(),
-  change: z.enum(["promote", "suspend", "reinstate"]),
+  change: z.enum(["promote", "demote", "suspend", "reinstate"]),
 });
 
 export type ModerationInput = z.infer<typeof moderationSchema>;

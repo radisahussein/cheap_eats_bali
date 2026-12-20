@@ -12,9 +12,10 @@ const hash = (who: string) =>
 export async function reactorHash(userId: string | null): Promise<string> {
   if (userId) return hash(`user:${userId}`);
   const sent = await headers();
+  // The last forwarded address is the one the nearest proxy saw; the first can be set by the visitor.
   const ip =
-    sent.get("x-forwarded-for")?.split(",")[0]?.trim() ??
     sent.get("x-real-ip") ??
+    sent.get("x-forwarded-for")?.split(",").at(-1)?.trim() ??
     "unknown";
   return hash(`ip:${ip}`);
 }

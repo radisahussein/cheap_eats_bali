@@ -3,7 +3,7 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "../auth";
-import { isOwnUpload, signUpload } from "../cloudinary";
+import { photoUrl, signUpload } from "../cloudinary";
 import { db } from "../db";
 import { placeImages, places } from "../db/schema";
 import { usesCloudinary } from "../env";
@@ -37,7 +37,7 @@ export async function submitPlace(
     };
   }
   const { photos, lat, lng, priceNotes, ...fields } = parsed.data;
-  if (photos.length > 0 && !photos.every(isOwnUpload)) {
+  if (photos.length > 0 && !usesCloudinary) {
     return { success: false, error: "Photos must be uploaded here first." };
   }
 
@@ -58,7 +58,7 @@ export async function submitPlace(
           placeId: place.id,
           userId: user.id,
           cloudinaryId: photo.publicId,
-          url: photo.url,
+          url: photoUrl(photo.publicId),
         })),
       );
     } catch {

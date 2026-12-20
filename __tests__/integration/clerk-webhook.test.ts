@@ -48,6 +48,17 @@ const rowsFor = (clerkId: string) =>
   db.select().from(users).where(eq(users.clerkId, clerkId));
 
 describe("Clerk webhook", () => {
+  it("answers 400 and writes nothing when a signed event carries malformed user data", async () => {
+    const bad = {
+      id: "user_malformed",
+      username: "x".repeat(65),
+      image_url: "not a url",
+    };
+    const response = await POST(clerkEvent("user.created", bad));
+    expect(response.status).toBe(400);
+    expect(await rowsFor("user_malformed")).toHaveLength(0);
+  });
+
   it("rejects a bad signature and writes nothing", async () => {
     const forged = clerkEvent(
       "user.created",

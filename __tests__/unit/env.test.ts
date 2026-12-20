@@ -37,6 +37,21 @@ describe("parseEnv", () => {
     );
   });
 
+  it("requires IP_HASH_SALT in production once a database is set", () => {
+    const url = "postgresql://user:pw@ep-x.neon.tech/neondb";
+    expect(() =>
+      parseEnv({ NODE_ENV: "production", DATABASE_URL: url }),
+    ).toThrow(/IP_HASH_SALT/);
+    expect(() => parseEnv({ NODE_ENV: "production" })).not.toThrow();
+    expect(() =>
+      parseEnv({
+        NODE_ENV: "production",
+        DATABASE_URL: url,
+        IP_HASH_SALT: "a-random-value-of-32-characters!!",
+      }),
+    ).not.toThrow();
+  });
+
   it("rejects DEMO_MODE=true next to Clerk keys", () => {
     expect(() => parseEnv({ ...clerkKeys, DEMO_MODE: "true" })).toThrow(
       /DEMO_MODE=true cannot be combined with Clerk keys/,

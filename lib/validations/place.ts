@@ -3,6 +3,7 @@ import {
   AREAS,
   BALI_BOUNDS,
   CATEGORIES,
+  CLOUDINARY_FOLDER,
   CUISINES,
   MAX_PLACE_PHOTOS,
   PLACE_TAGS,
@@ -21,10 +22,15 @@ export const placeSchema = z.object({
   cuisineTags: z.array(z.enum(CUISINES)).max(5).default([]),
 });
 
-/** A photo already uploaded to Cloudinary. */
+/** A photo already uploaded to Cloudinary: only an id this app signed, in the shape signUpload makes. */
 const photoSchema = z.object({
-  publicId: z.string().min(1).max(200),
-  url: z.url({ protocol: /^https$/ }).max(500),
+  publicId: z
+    .string()
+    .startsWith(`${CLOUDINARY_FOLDER}/`)
+    .refine(
+      (id) =>
+        z.uuid().safeParse(id.slice(CLOUDINARY_FOLDER.length + 1)).success,
+    ),
 });
 export type PlacePhoto = z.infer<typeof photoSchema>;
 

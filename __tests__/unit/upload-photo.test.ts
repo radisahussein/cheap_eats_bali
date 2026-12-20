@@ -7,7 +7,7 @@ vi.mock("@/lib/actions/places", () => ({
       cloudName: "demo",
       apiKey: "123456",
       timestamp: 1_780_000_000,
-      folder: "cheap-eats/places",
+      public_id: "cheap-eats/places/6f1c2f0e-8f0a-4c43-9f64-0b2f4f0d4a11",
       allowed_formats: "jpg,png,webp",
       signature: "a".repeat(40),
     },
@@ -54,7 +54,7 @@ describe("uploadPhoto", () => {
     expect(Object.fromEntries(request.body?.entries() ?? [])).toMatchObject({
       api_key: "123456",
       timestamp: "1780000000",
-      folder: "cheap-eats/places",
+      public_id: "cheap-eats/places/6f1c2f0e-8f0a-4c43-9f64-0b2f4f0d4a11",
       allowed_formats: "jpg,png,webp",
       signature: "a".repeat(40),
     });
@@ -65,13 +65,12 @@ describe("uploadPhoto", () => {
     });
     expect(progress).toHaveBeenCalledWith(0.25);
     request.responseText = JSON.stringify({
-      public_id: "cheap-eats/places/nasi",
+      public_id: "cheap-eats/places/6f1c2f0e-8f0a-4c43-9f64-0b2f4f0d4a11",
       secure_url: "https://res.cloudinary.com/demo/image/upload/nasi.jpg",
     });
     request.onload?.();
     expect(await done).toEqual({
-      publicId: "cheap-eats/places/nasi",
-      url: "https://res.cloudinary.com/demo/image/upload/nasi.jpg",
+      publicId: "cheap-eats/places/6f1c2f0e-8f0a-4c43-9f64-0b2f4f0d4a11",
     });
   });
 

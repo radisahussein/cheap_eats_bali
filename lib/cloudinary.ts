@@ -1,10 +1,12 @@
+import { randomUUID } from "node:crypto";
 import { v2 as cloudinary } from "cloudinary";
 import { CLOUDINARY_FOLDER, PHOTO_FORMATS } from "./constants";
 import { env } from "./env";
 
 /**
  * Parameters the browser needs to upload one photo straight to Cloudinary. The secret
- * stays here; the folder and allowed formats are part of the signature, so the browser cannot change them.
+ * stays here; the allowed formats and a fresh public id are part of the signature, so the browser cannot
+ * change them and replaying one signature only overwrites the same asset.
  */
 export function signUpload(now = Date.now()) {
   const { NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY } = env;
@@ -17,7 +19,7 @@ export function signUpload(now = Date.now()) {
   }
   const params = {
     allowed_formats: PHOTO_FORMATS.join(","),
-    folder: CLOUDINARY_FOLDER,
+    public_id: `${CLOUDINARY_FOLDER}/${randomUUID()}`,
     timestamp: Math.floor(now / 1000),
   };
   return {
@@ -31,12 +33,10 @@ export function signUpload(now = Date.now()) {
   };
 }
 
-/** True for a photo that this app's own signed upload could have produced. */
-export function isOwnUpload(photo: { publicId: string; url: string }) {
-  const cloud = env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-  return (
-    cloud !== undefined &&
-    photo.publicId.startsWith(`${CLOUDINARY_FOLDER}/`) &&
-    photo.url.startsWith(`https://res.cloudinary.com/${cloud}/`)
-  );
+/** Resized delivery: the original can be 5 MB, a phone needs far less. */
+const PHOTO_TRANSFORM = "f_auto,q_auto,c_limit,w_1200";
+
+/** The address of an uploaded photo, built here so the browser never chooses what gets shown. */
+export function photoUrl(publicId: string) {
+  return `https://res.cloudinary.com/${env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/${PHOTO_TRANSFORM}/${publicId}`;
 }

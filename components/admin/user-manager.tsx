@@ -11,6 +11,7 @@ import type { UserAccessInput } from "@/lib/validations/admin";
 
 const DONE = {
   promote: "madeAdmin",
+  demote: "demotedDone",
   suspend: "suspendedDone",
   reinstate: "reinstatedDone",
 } as const;
@@ -27,7 +28,7 @@ export function UserManager({
   const [pending, start] = useTransition();
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
-  function change(user: AdminUser, change: UserAccessInput["change"]) {
+  function apply(user: AdminUser, change: UserAccessInput["change"]) {
     start(async () => {
       const result = await changeUserAccess({
         userId: user.id,
@@ -38,6 +39,13 @@ export function UserManager({
           ? {
               tone: "status",
               text: t(DONE[change], { username: user.username }),
+              action:
+                change === "promote"
+                  ? {
+                      label: t("undo"),
+                      onPress: () => apply(user, "demote"),
+                    }
+                  : undefined,
             }
           : { tone: "alert", text: t("failed") },
       );
@@ -83,7 +91,7 @@ export function UserManager({
                 <button
                   type="button"
                   disabled={pending}
-                  onClick={() => change(user, "promote")}
+                  onClick={() => apply(user, "promote")}
                   className={buttonStyles.secondary}
                 >
                   {t("makeAdmin")}
@@ -94,7 +102,7 @@ export function UserManager({
                   type="button"
                   disabled={pending}
                   onClick={() =>
-                    change(user, user.suspended ? "reinstate" : "suspend")
+                    apply(user, user.suspended ? "reinstate" : "suspend")
                   }
                   className={
                     user.suspended

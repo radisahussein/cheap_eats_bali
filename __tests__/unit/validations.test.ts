@@ -51,8 +51,7 @@ describe("placeSchema", () => {
 
 describe("submitPlaceSchema", () => {
   const photo = {
-    publicId: "cheap-eats/places/a",
-    url: "https://res.cloudinary.com/demo/image/upload/a.jpg",
+    publicId: "cheap-eats/places/6f1c2f0e-8f0a-4c43-9f64-0b2f4f0d4a11",
   };
 
   it("accepts a known area, known cuisines and up to five photos", () => {
@@ -65,16 +64,16 @@ describe("submitPlaceSchema", () => {
     ).toBe(false);
   });
 
-  it("rejects an area or cuisine the app does not list, and a photo that is not https", () => {
+  it("rejects an area or cuisine the app does not list, and a photo id this app never signed", () => {
     expect(
       submitPlaceSchema.safeParse({ ...place, area: "Jakarta" }).success,
     ).toBe(false);
     expect(
       submitPlaceSchema.safeParse({ ...place, cuisineTags: ["pizza"] }).success,
     ).toBe(false);
-    const insecure = { ...photo, url: "http://res.cloudinary.com/demo/a.jpg" };
+    const fetched = { publicId: "image/fetch/https://example.com/x.jpg" };
     expect(
-      submitPlaceSchema.safeParse({ ...place, photos: [insecure] }).success,
+      submitPlaceSchema.safeParse({ ...place, photos: [fetched] }).success,
     ).toBe(false);
   });
 

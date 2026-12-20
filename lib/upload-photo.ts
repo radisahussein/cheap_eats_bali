@@ -14,14 +14,20 @@ export async function uploadPhoto(
 ): Promise<PlacePhoto> {
   const signed = await signPhotoUpload();
   if (!signed.success) throw new Error(signed.error);
-  const { cloudName, apiKey, signature, timestamp, folder, allowed_formats } =
-    signed.data;
+  const {
+    cloudName,
+    apiKey,
+    signature,
+    timestamp,
+    public_id,
+    allowed_formats,
+  } = signed.data;
   const body = new FormData();
   body.set("file", file);
   body.set("api_key", apiKey);
   body.set("timestamp", String(timestamp));
   body.set("signature", signature);
-  body.set("folder", folder);
+  body.set("public_id", public_id);
   body.set("allowed_formats", allowed_formats);
 
   return new Promise((resolve, reject) => {
@@ -38,7 +44,7 @@ export async function uploadPhoto(
       try {
         const result = JSON.parse(request.responseText);
         if (request.status !== 200) throw new Error(result.error?.message);
-        resolve({ publicId: result.public_id, url: result.secure_url });
+        resolve({ publicId: result.public_id });
       } catch {
         reject(new Error("Upload failed."));
       }

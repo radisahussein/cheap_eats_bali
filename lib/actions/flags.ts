@@ -1,6 +1,6 @@
 "use server";
 
-import { and, count, eq } from "drizzle-orm";
+import { and, countDistinct, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "../auth";
 import { AUTO_FLAG_THRESHOLD } from "../constants";
@@ -11,8 +11,8 @@ import { activeReview, failure, isActivePlace } from "./guards";
 import type { ActionResult } from "./result";
 
 /**
- * Reports a place or review; anyone may. Once AUTO_FLAG_THRESHOLD reports on a target are
- * unresolved it is hidden (status "flagged") until an admin decides.
+ * Reports a place or review; anyone may. Once AUTO_FLAG_THRESHOLD signed-in people have an
+ * unresolved report on a target it is hidden (status "flagged") until an admin decides.
  */
 export async function submitFlag(
   input: unknown,
@@ -31,7 +31,8 @@ export async function submitFlag(
     .values({ targetType, targetId, reason, reportedBy: user?.id ?? null })
     .onConflictDoNothing();
   const [{ open }] = await db
-    .select({ open: count() })
+    // Signed-out reports (null reporter) reach the queue but never count toward hiding.
+    .select({ open: countDistinct(flags.reportedBy) })
     .from(flags)
     .where(
       and(

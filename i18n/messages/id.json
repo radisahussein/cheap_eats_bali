@@ -93,6 +93,7 @@
     "suspend": "Tangguhkan",
     "reinstate": "Aktifkan lagi",
     "madeAdmin": "@{username} sekarang admin.",
+    "demotedDone": "@{username} bukan admin lagi.",
     "suspendedDone": "@{username} ditangguhkan.",
     "reinstatedDone": "@{username} diaktifkan lagi.",
     "userCounts": "{places} tempat · {reviews} ulasan",
