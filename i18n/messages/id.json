@@ -21,7 +21,8 @@
     "languageNames": {
       "en": "English",
       "id": "Bahasa Indonesia"
-    }
+    },
+    "about": "Tentang Cheap Eats Bali"
   },
   "home": {
     "placesInView": "{count} tempat di area ini",
@@ -30,7 +31,16 @@
     "add": "Tambah",
     "missingPlace": "Warung langgananmu belum ada? Tambahkan.",
     "emptyTitle": "Belum ada tempat di sini.",
-    "emptyBody": "Tahu warung enak yang murah? Jadi yang pertama menambahkannya."
+    "emptyBody": "Tahu warung enak yang murah? Jadi yang pertama menambahkannya.",
+    "searchResults": "{count} hasil untuk “{query}”",
+    "showMap": "Peta",
+    "loadingPlaces": "Memuat tempat...",
+    "skipToList": "Langsung ke daftar tempat",
+    "noMatchTitle": "Tidak ada tempat yang cocok.",
+    "removeFilter": "Hapus filter: {name}",
+    "clearAllFilters": "Hapus semua filter",
+    "noSearchTitle": "Belum ada “{query}” di peta.",
+    "noSearchBody": "Coba nama menu atau area lain, atau tambahkan tempatnya."
   },
   "signIn": {
     "headline": "Makan enak, harga warung.",
@@ -61,5 +71,134 @@
     "forbiddenBody": "Akun ini tidak punya akses admin.",
     "errorTitle": "Ada yang salah di pihak kami.",
     "errorBody": "Coba muat ulang halaman ini. Kalau masih gagal, kembali lagi nanti."
+  },
+  "search": {
+    "label": "Cari tempat",
+    "placeholder": "Cari warung, menu, atau area",
+    "clear": "Hapus pencarian"
+  },
+  "map": {
+    "label": "Peta tempat makan di Bali",
+    "loading": "Memuat peta...",
+    "pin": "{name}, {price}, rating {rating} dari 5",
+    "pinNoReviews": "{name}, {price}, belum ada ulasan",
+    "cluster": "{count} tempat, perbesar untuk melihat",
+    "locate": "Tampilkan lokasiku",
+    "zoomIn": "Perbesar",
+    "zoomOut": "Perkecil",
+    "offline": "Peta tidak bisa dimuat. Kamu sedang offline?",
+    "locationDenied": "Izin lokasi ditolak. Aktifkan di pengaturan browser, atau geser peta sendiri.",
+    "locationFailed": "Lokasimu tidak bisa ditemukan. Geser peta sendiri."
+  },
+  "filters": {
+    "open": "Filter",
+    "active": "{count} aktif",
+    "title": "Filter",
+    "close": "Tutup",
+    "price": "Harga per orang",
+    "category": "Jenis",
+    "area": "Area",
+    "anyArea": "Semua area",
+    "minRating": "Rating minimal",
+    "anyRating": "Semua",
+    "cuisine": "Masakan",
+    "selected": "{count} dipilih",
+    "clearAll": "Hapus semua",
+    "show": "Lihat {count} tempat"
+  },
+  "place": {
+    "category": {
+      "warung": "Warung",
+      "restaurant": "Rumah makan",
+      "cafe": "Kafe",
+      "food_court": "Food court",
+      "street_food": "Kaki lima"
+    },
+    "priceShort": {
+      "<20k": "<20rb",
+      "20-50k": "20–50rb",
+      "50-100k": "50–100rb",
+      ">100k": "100rb+"
+    },
+    "priceFull": {
+      "<20k": "Di bawah 20 ribu",
+      "20-50k": "20–50 ribu",
+      "50-100k": "50–100 ribu",
+      ">100k": "Di atas 100 ribu"
+    },
+    "cuisine": {
+      "bali": "Bali",
+      "jawa": "Jawa",
+      "padang": "Padang",
+      "sunda": "Sunda",
+      "chinese": "Chinese food",
+      "seafood": "Seafood",
+      "bakso_mie": "Bakso dan mi",
+      "ayam": "Ayam",
+      "babi": "Babi",
+      "sate": "Sate",
+      "vegetarian": "Vegetarian",
+      "jajanan": "Jajanan"
+    },
+    "tagGroup": {
+      "amenities": "Fasilitas",
+      "vibe": "Suasana",
+      "practical": "Praktis"
+    },
+    "tag": {
+      "fast_wifi": "Wi-Fi kencang",
+      "slow_wifi": "Wi-Fi lambat",
+      "has_chargers": "Ada colokan",
+      "no_chargers": "Tidak ada colokan",
+      "air_conditioned": "Ber-AC",
+      "outdoor_seating": "Tempat duduk di luar",
+      "indoor_smoking": "Boleh merokok di dalam",
+      "parking": "Ada parkir",
+      "quiet": "Tenang",
+      "loud": "Berisik",
+      "busy": "Ramai",
+      "family_friendly": "Cocok untuk keluarga",
+      "solo_friendly": "Nyaman makan sendiri",
+      "wfh_friendly": "Nyaman buat kerja",
+      "romantic": "Cocok buat kencan",
+      "local_crowd": "Banyak warga lokal",
+      "tourist_crowd": "Banyak turis",
+      "cash_only": "Tunai saja",
+      "card_accepted": "Bisa bayar kartu",
+      "open_late": "Buka sampai malam",
+      "open_early": "Buka pagi-pagi",
+      "takeaway": "Bisa dibungkus",
+      "delivery": "Bisa pesan antar",
+      "fast_service": "Penyajian cepat",
+      "slow_service": "Penyajian lama"
+    },
+    "reviewCount": "{count} ulasan",
+    "noReviews": "Belum ada ulasan"
+  },
+  "preview": {
+    "close": "Tutup",
+    "backToList": "Kembali ke daftar",
+    "view": "Lihat tempat",
+    "directions": "Rute",
+    "share": "Bagikan",
+    "more": "+{count} lagi",
+    "noPrices": "Belum ada daftar harga.",
+    "linkCopied": "Link disalin",
+    "copyFailed": "Link tidak bisa disalin. Salin dari kolom alamat."
+  },
+  "opening": {
+    "headline": "Makan enak, harga warung.",
+    "body": "Peta warung, kaki lima, dan food court murah di Bali, diisi oleh warga yang makan di sana. Tanpa iklan, tanpa tempat berbayar.",
+    "nearMe": "Cari makan di dekatku",
+    "browse": "Lihat peta dulu",
+    "close": "Tutup"
+  },
+  "toast": {
+    "dismiss": "Tutup"
+  },
+  "placePage": {
+    "comingSoon": "Foto, daftar harga lengkap, ulasan dan tag tempat ini segera hadir di sini.",
+    "notFoundTitle": "Tempat ini tidak ditemukan.",
+    "notFoundBody": "Mungkin sudah dihapus atau link-nya salah."
   }
 }

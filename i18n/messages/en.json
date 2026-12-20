@@ -21,7 +21,8 @@
     "languageNames": {
       "en": "English",
       "id": "Bahasa Indonesia"
-    }
+    },
+    "about": "About Cheap Eats Bali"
   },
   "home": {
     "placesInView": "{count, plural, one {# place in view} other {# places in view}}",
@@ -30,7 +31,16 @@
     "add": "Add",
     "missingPlace": "Your regular warung isn't here yet? Add it.",
     "emptyTitle": "No places here yet.",
-    "emptyBody": "Know a good, cheap warung? Be the first to add it."
+    "emptyBody": "Know a good, cheap warung? Be the first to add it.",
+    "searchResults": "{count, plural, one {# result} other {# results}} for “{query}”",
+    "showMap": "Map",
+    "loadingPlaces": "Loading places...",
+    "skipToList": "Skip to the list of places",
+    "noMatchTitle": "No places match.",
+    "removeFilter": "Remove filter: {name}",
+    "clearAllFilters": "Clear all filters",
+    "noSearchTitle": "No “{query}” on the map yet.",
+    "noSearchBody": "Try another dish or area, or add the place."
   },
   "signIn": {
     "headline": "Good food, warung prices.",
@@ -61,5 +71,134 @@
     "forbiddenBody": "This account doesn't have admin access.",
     "errorTitle": "Something went wrong on our side.",
     "errorBody": "Try reloading the page. If it still fails, come back a bit later."
+  },
+  "search": {
+    "label": "Search places",
+    "placeholder": "Search warungs, dishes or areas",
+    "clear": "Clear search"
+  },
+  "map": {
+    "label": "Map of places to eat in Bali",
+    "loading": "Loading the map...",
+    "pin": "{name}, {price}, rating {rating} out of 5",
+    "pinNoReviews": "{name}, {price}, no reviews yet",
+    "cluster": "{count} places, zoom in to see them",
+    "locate": "Show my location",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "offline": "The map can't load. Are you offline?",
+    "locationDenied": "Location access is blocked. Turn it on in your browser settings, or move the map yourself.",
+    "locationFailed": "Your location couldn't be found. Move the map yourself."
+  },
+  "filters": {
+    "open": "Filter",
+    "active": "{count} active",
+    "title": "Filter",
+    "close": "Close",
+    "price": "Price per person",
+    "category": "Type",
+    "area": "Area",
+    "anyArea": "All areas",
+    "minRating": "Minimum rating",
+    "anyRating": "Any",
+    "cuisine": "Cuisine",
+    "selected": "{count} selected",
+    "clearAll": "Clear all",
+    "show": "Show {count, plural, one {# place} other {# places}}"
+  },
+  "place": {
+    "category": {
+      "warung": "Warung",
+      "restaurant": "Restaurant",
+      "cafe": "Café",
+      "food_court": "Food court",
+      "street_food": "Street food"
+    },
+    "priceShort": {
+      "<20k": "<20K",
+      "20-50k": "20–50K",
+      "50-100k": "50–100K",
+      ">100k": "100K+"
+    },
+    "priceFull": {
+      "<20k": "Under Rp20K",
+      "20-50k": "Rp20K–50K",
+      "50-100k": "Rp50K–100K",
+      ">100k": "Over Rp100K"
+    },
+    "cuisine": {
+      "bali": "Balinese",
+      "jawa": "Javanese",
+      "padang": "Padang",
+      "sunda": "Sundanese",
+      "chinese": "Chinese-Indonesian",
+      "seafood": "Seafood",
+      "bakso_mie": "Bakso and noodles",
+      "ayam": "Chicken",
+      "babi": "Pork",
+      "sate": "Sate",
+      "vegetarian": "Vegetarian",
+      "jajanan": "Snacks and sweets"
+    },
+    "tagGroup": {
+      "amenities": "Amenities",
+      "vibe": "Vibe",
+      "practical": "Practical"
+    },
+    "tag": {
+      "fast_wifi": "Fast Wi-Fi",
+      "slow_wifi": "Slow Wi-Fi",
+      "has_chargers": "Charging spots",
+      "no_chargers": "No charging spots",
+      "air_conditioned": "Air-conditioned",
+      "outdoor_seating": "Outdoor seating",
+      "indoor_smoking": "Smoking inside",
+      "parking": "Parking",
+      "quiet": "Quiet",
+      "loud": "Loud",
+      "busy": "Busy",
+      "family_friendly": "Good for families",
+      "solo_friendly": "Good for eating alone",
+      "wfh_friendly": "Good for working",
+      "romantic": "Date spot",
+      "local_crowd": "Mostly locals",
+      "tourist_crowd": "Mostly tourists",
+      "cash_only": "Cash only",
+      "card_accepted": "Cards accepted",
+      "open_late": "Open late",
+      "open_early": "Open early",
+      "takeaway": "Takeaway",
+      "delivery": "Delivery",
+      "fast_service": "Fast service",
+      "slow_service": "Slow service"
+    },
+    "reviewCount": "{count, plural, one {# review} other {# reviews}}",
+    "noReviews": "No reviews yet"
+  },
+  "preview": {
+    "close": "Close",
+    "backToList": "Back to the list",
+    "view": "View place",
+    "directions": "Directions",
+    "share": "Share",
+    "more": "+{count} more",
+    "noPrices": "No price list yet.",
+    "linkCopied": "Link copied",
+    "copyFailed": "The link couldn't be copied. Copy it from the address bar."
+  },
+  "opening": {
+    "headline": "Good food, warung prices.",
+    "body": "A map of cheap warungs, street food and food courts in Bali, added by the people who eat there. No ads, no paid spots.",
+    "nearMe": "Find food near me",
+    "browse": "Browse the map",
+    "close": "Close"
+  },
+  "toast": {
+    "dismiss": "Dismiss"
+  },
+  "placePage": {
+    "comingSoon": "Photos, the full price list, reviews and tags for this place come here soon.",
+    "notFoundTitle": "This place wasn't found.",
+    "notFoundBody": "It may have been removed, or the link is wrong."
   }
 }

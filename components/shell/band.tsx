@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { buttonStyles } from "@/components/ui/styles";
 import { getCurrentUser } from "@/lib/auth";
 import { authMode, usesSampleData } from "@/lib/env";
+import { BandStart } from "./band-start";
 import { LanguageSwitch } from "./language-switch";
 import { NavMenu } from "./nav-menu";
 
@@ -24,14 +25,7 @@ export async function Band() {
   return (
     <header className="band relative bg-band pt-[env(safe-area-inset-top)] text-on-band">
       <div className="flex h-14 items-center gap-2 pr-2 pl-4 lg:h-16 lg:gap-3 lg:px-8">
-        <Link
-          href="/"
-          aria-label={tShell("home")}
-          className="font-display text-2xl leading-none font-bold tracking-[0.01em] uppercase"
-        >
-          Cheap Eats Bali
-        </Link>
-        <div className="flex-1" />
+        <BandStart />
         <LanguageSwitch tone="band" className="max-lg:hidden" />
         <Link href="/submit" className={`${buttonStyles.onBand} max-lg:hidden`}>
           <Plus aria-hidden="true" />

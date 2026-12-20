@@ -2,6 +2,7 @@
 
 import { SignOutButton } from "@clerk/nextjs";
 import {
+  Info,
   Languages,
   LogOut,
   type LucideIcon,
@@ -168,6 +169,7 @@ export function NavMenu({
             <span className="flex-1">{t("language")}</span>
             <LanguageSwitch tone="surface" />
           </li>
+          <NavLink href="/?intro" icon={Info} label={t("about")} />
           {user && <SignOutRow via={signOutVia} />}
         </ul>
       </nav>

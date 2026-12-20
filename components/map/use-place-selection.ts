@@ -1,0 +1,69 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef } from "react";
+import type { MapPlace } from "@/lib/queries/places";
+
+const PARAM = "place";
+
+/**
+ * The open place lives in the URL (?place=<id>), so Back closes it and the link can be shared.
+ * Opening pushes a history entry; switching places replaces it. Focus moves to the place's
+ * heading on open and goes back to the pin or row that opened it on close.
+ */
+export function usePlaceSelection(places: MapPlace[]) {
+  const params = useSearchParams();
+  const id = params.get(PARAM);
+  const selected = places.find((place) => place.id === id) ?? null;
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const pushed = useRef(false);
+  const opener = useRef<HTMLElement | null>(null);
+  const shown = useRef<string | null>(null);
+
+  const select = useCallback((next: string) => {
+    const url = new URL(window.location.href);
+    const open = url.searchParams.has(PARAM);
+    url.searchParams.set(PARAM, next);
+    if (open) {
+      window.history.replaceState(null, "", url);
+      return;
+    }
+    opener.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    window.history.pushState(null, "", url);
+    pushed.current = true;
+  }, []);
+
+  const close = useCallback(() => {
+    if (pushed.current) {
+      window.history.back();
+      return;
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.delete(PARAM);
+    window.history.replaceState(null, "", url);
+  }, []);
+
+  const selectedId = selected?.id ?? null;
+  useEffect(() => {
+    const previous = shown.current;
+    shown.current = selectedId;
+    if (selectedId && selectedId !== previous) {
+      headingRef.current?.focus({ preventScroll: true });
+    }
+    if (selectedId || !previous) return;
+    pushed.current = false;
+    // A pin is rebuilt when it is selected, so the pin that opened the place may be gone; find it by id.
+    const back = opener.current?.isConnected
+      ? opener.current
+      : document.querySelector<HTMLElement>(
+          `[data-place-id="${CSS.escape(previous)}"]`,
+        );
+    opener.current = null;
+    if (back && back !== document.body) back.focus({ preventScroll: true });
+  }, [selectedId]);
+
+  return { selected, select, close, headingRef };
+}

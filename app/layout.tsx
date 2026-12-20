@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Analytics } from "@/components/analytics";
+import { PlaceFiltersProvider } from "@/components/map/filters-context";
 import { Band } from "@/components/shell/band";
 import { authMode, env } from "@/lib/env";
 import "./globals.css";
@@ -58,8 +59,10 @@ export default async function RootLayout({
           {t("skipToContent")}
         </a>
         <NextIntlClientProvider>
-          <Band />
-          {children}
+          <PlaceFiltersProvider>
+            <Band />
+            {children}
+          </PlaceFiltersProvider>
         </NextIntlClientProvider>
         <Analytics
           apiKey={env.NEXT_PUBLIC_POSTHOG_KEY}

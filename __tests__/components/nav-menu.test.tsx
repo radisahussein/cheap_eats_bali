@@ -79,16 +79,32 @@ describe("NavMenu", () => {
 
   it("shows Admin only to admins", () => {
     renderWithIntl(<NavMenu user={komang} signOutVia="demo" />);
-    expect(panelLinks()).toEqual(["Map", "Add a place", "My profile"]);
+    expect(panelLinks()).toEqual([
+      "Map",
+      "Add a place",
+      "My profile",
+      "About Cheap Eats Bali",
+    ]);
     cleanup();
     renderWithIntl(<NavMenu user={admin} signOutVia="demo" />);
-    expect(panelLinks()).toEqual(["Map", "Add a place", "My profile", "Admin"]);
+    expect(panelLinks()).toEqual([
+      "Map",
+      "Add a place",
+      "My profile",
+      "Admin",
+      "About Cheap Eats Bali",
+    ]);
   });
 
   it("offers sign-in instead of profile and sign-out when signed out", () => {
     renderWithIntl(<NavMenu user={null} signOutVia="demo" />, "id");
     expect(screen.getByRole("button", { name: "Menu" })).toBeDefined();
-    expect(panelLinks()).toEqual(["Peta", "Tambah tempat", "Masuk"]);
+    expect(panelLinks()).toEqual([
+      "Peta",
+      "Tambah tempat",
+      "Masuk",
+      "Tentang Cheap Eats Bali",
+    ]);
     expect(panel().textContent).not.toContain("Keluar");
   });
 

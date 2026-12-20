@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Imported here rather than by the map so the overrides below come after it. */
+@import "leaflet/dist/leaflet.css";
 
 :root {
   color-scheme: light dark;
@@ -34,6 +36,12 @@
   --focus: #2456c4;
   --skeleton: #e3e8f0;
   --selection: #dce6fb;
+  --pin-ring: #ffffff;
+  --pin-pricey-bg: #ffffff;
+  --pin-pricey-text: #1c449c;
+  --pin-pricey-border: #2456c4;
+  --cluster: #163577;
+  --on-cluster: #ffffff;
 
   --elev-1: 0 1px 2px rgb(16 24 40 / 0.14), 0 2px 6px rgb(16 24 40 / 0.1);
   --elev-2: 0 4px 8px rgb(16 24 40 / 0.1), 0 12px 24px rgb(16 24 40 / 0.14);
@@ -83,6 +91,12 @@
     --focus: #8fb0f7;
     --skeleton: #232d40;
     --selection: #1f2e52;
+    --pin-ring: #0d1320;
+    --pin-pricey-bg: #161d2c;
+    --pin-pricey-text: #a9c2fa;
+    --pin-pricey-border: #7ba0f5;
+    --cluster: #bcd0fa;
+    --on-cluster: #0d1320;
 
     --elev-1: 0 1px 2px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.35);
     --elev-2: 0 4px 8px rgb(0 0 0 / 0.35), 0 12px 24px rgb(0 0 0 / 0.5);
@@ -122,6 +136,9 @@
   --color-warning-tint: var(--warning-tint);
   --color-star: var(--star);
   --color-skeleton: var(--skeleton);
+  --color-pricey: var(--pin-pricey-bg);
+  --color-pricey-text: var(--pin-pricey-text);
+  --color-pricey-border: var(--pin-pricey-border);
 
   --font-sans: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-barlow-condensed), var(--font-barlow), sans-serif;
@@ -236,5 +253,198 @@ body:has([data-fills-viewport]) {
     &:hover {
       @slot;
     }
+  }
+}
+
+/* Loading placeholders breathe slowly; with reduced motion they hold still. */
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@utility skeleton {
+  background: var(--skeleton);
+  border-radius: var(--radius-sm);
+  animation: skeleton-pulse 1.4s var(--ease-in-out) infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+
+/* Leaflet: the map takes the app's type and ground, and its tiles go dark with the theme. */
+.leaflet-container {
+  font: inherit;
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88)
+      saturate(0.55);
+  }
+}
+
+.leaflet-container .leaflet-control-attribution {
+  margin: 0;
+  padding: 2px 8px;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+}
+
+.leaflet-control-attribution a {
+  color: var(--brand-text);
+}
+
+/*
+ * On phones the opening hides the map below its rounded top edge, so the map stops there and
+ * Leaflet centres Bali in the part still showing. The attribution sits just above any sheet.
+ */
+@media (width < 64rem) {
+  .leaflet-container {
+    --map-cut: max(0px, var(--intro-h, 0px) - var(--radius-lg));
+    height: calc(100% - var(--map-cut));
+  }
+  .leaflet-bottom {
+    bottom: calc(var(--sheet-h, 0px) - var(--map-cut));
+  }
+}
+
+/* Pins: a price-tag pill whose tail tip is the coordinate, inside an 88 x 44 hit box. */
+.map-pin {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 5px;
+}
+
+.map-pin:focus,
+.map-cluster:focus {
+  outline: none;
+}
+
+.pin {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  min-width: 44px;
+  padding: 0 10px;
+  border: 2px solid var(--pin-ring);
+  border-radius: 9999px;
+  background: var(--brand);
+  color: var(--on-brand);
+  box-shadow: var(--elev-1);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transform-origin: 50% calc(100% + 5px);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.pin::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: calc(50% - 4.5px);
+  width: 9px;
+  height: 9px;
+  background: inherit;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  border-color: inherit;
+  transform: rotate(45deg);
+}
+
+.pin[data-tier="pricey"] {
+  background: var(--pin-pricey-bg);
+  color: var(--pin-pricey-text);
+  border-color: var(--pin-pricey-border);
+}
+
+.pin[data-state="highlighted"] {
+  transform: scale(1.06);
+}
+
+.pin[data-state="selected"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--pin-ring);
+  transform: scale(1.12);
+}
+
+/* A pin is rebuilt when it is selected, so the lift starts from its resting size. */
+@starting-style {
+  .pin[data-state="selected"] {
+    transform: scale(1);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .map-pin:hover .pin[data-state="idle"] {
+    transform: scale(1.06);
+  }
+}
+
+.map-cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cluster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size);
+  height: var(--size);
+  border: 2px solid var(--pin-ring);
+  border-radius: 9999px;
+  background: var(--cluster);
+  color: var(--on-cluster);
+  box-shadow: var(--elev-1);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cluster[data-size="52"] {
+  font-size: 16px;
+}
+
+.map-pin:focus-visible .pin,
+.map-cluster:focus-visible .cluster {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.user-dot {
+  width: 16px;
+  height: 16px;
+  border: 3px solid #ffffff;
+  border-radius: 9999px;
+  background: var(--brand);
+  box-shadow: var(--elev-1);
+}
+
+.user-accuracy {
+  fill: var(--brand);
+  fill-opacity: 0.14;
+  stroke: var(--brand);
+  stroke-opacity: 0.4;
+  stroke-width: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin,
+  .pin[data-state] {
+    transform: none;
+    transition: none;
   }
 }

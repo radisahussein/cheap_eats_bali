@@ -131,8 +131,7 @@ export const BALI_BOUNDS = {
   east: 115.72,
 } as const;
 
-/** Map zoom limits: 9 shows the whole island on a phone, 19 is the tile server's deepest level. */
-export const MAP_MIN_ZOOM = 9;
+/** The tile server's deepest zoom level. The shallowest is whatever fits the whole island on screen. */
 export const MAP_MAX_ZOOM = 19;
 
 /** Opens the phone's maps app (or Google Maps on a computer) at a coordinate. */

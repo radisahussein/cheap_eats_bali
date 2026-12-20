@@ -25,6 +25,22 @@ const envSchema = z
     CLOUDINARY_API_KEY: optional(z.string()),
     CLOUDINARY_API_SECRET: optional(z.string()),
     NEXT_PUBLIC_APP_URL: optional(z.url()),
+    // Leaflet fills in {s}, {z}, {x} and {y}; the attribution is HTML that Leaflet renders as given.
+    NEXT_PUBLIC_MAP_TILE_URL: z.preprocess(
+      blank,
+      z
+        .string()
+        .regex(/^https:\/\/\S+$/)
+        .default("https://tile.openstreetmap.org/{z}/{x}/{y}.png"),
+    ),
+    NEXT_PUBLIC_MAP_ATTRIBUTION: z.preprocess(
+      blank,
+      z
+        .string()
+        .default(
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        ),
+    ),
   })
   .superRefine((env, ctx) => {
     const groups = [

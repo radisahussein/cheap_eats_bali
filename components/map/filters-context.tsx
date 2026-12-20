@@ -1,0 +1,66 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  createContext,
+  type ReactNode,
+  use,
+  useCallback,
+  useMemo,
+  useOptimistic,
+  useTransition,
+} from "react";
+import {
+  type PlaceFilters,
+  parsePlaceFilters,
+  placeFiltersToSearch,
+} from "@/lib/validations/place-filters";
+
+interface FiltersState {
+  /** The filters in the URL, which the places on screen match. */
+  committed: PlaceFilters;
+  /** The filters as the visitor last set them, ahead of the server's answer. */
+  filters: PlaceFilters;
+  /** True while the server ranks the places for the newest filters. */
+  pending: boolean;
+  apply: (next: PlaceFilters) => void;
+}
+
+const FiltersContext = createContext<FiltersState | null>(null);
+
+/**
+ * Map filters and the search live in the URL, so a filtered view can be shared and survives Back.
+ * The band's search field and the map's chips both build on the newest filters, even mid-request.
+ */
+export function PlaceFiltersProvider({ children }: { children: ReactNode }) {
+  const params = useSearchParams();
+  const router = useRouter();
+  const committed = useMemo(() => parsePlaceFilters(params), [params]);
+  const [filters, setOptimistic] = useOptimistic(committed);
+  const [pending, startTransition] = useTransition();
+
+  const apply = useCallback(
+    (next: PlaceFilters) =>
+      startTransition(() => {
+        setOptimistic(next);
+        const search = placeFiltersToSearch(next);
+        // Replace, not push: Back leaves the map instead of stepping through every chip press.
+        router.replace(search ? `/?${search}` : "/", { scroll: false });
+      }),
+    [router, setOptimistic],
+  );
+
+  const value = useMemo(
+    () => ({ committed, filters, pending, apply }),
+    [committed, filters, pending, apply],
+  );
+  return <FiltersContext value={value}>{children}</FiltersContext>;
+}
+
+export function usePlaceFilters(): FiltersState {
+  const value = use(FiltersContext);
+  if (!value) {
+    throw new Error("usePlaceFilters must be used inside PlaceFiltersProvider");
+  }
+  return value;
+}
