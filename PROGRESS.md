@@ -55,7 +55,7 @@
 
 ### Left for later parts
 
-- CI workflow (build step, pinned Bun, tests in the pre-commit hook).
+- Tests in the pre-commit hook.
 - `timestamptz` columns.
 - Neon needs `bun run db:migrate` for `0001_integrity_fixes` before the next deploy; it fails if duplicate reviews or reports already exist.
 
@@ -157,12 +157,37 @@
 
 ---
 
-## Phases Remaining
+## Phase 7: CI, end-to-end tests and presentation ✅ DONE
+
+**Date:** 2026-12-21
+
+### What was done
+
+- `.github/workflows/ci.yml` runs on pushes to `main` and `stage` and on pull requests, with Bun pinned to 1.3.14 and no secrets. Job one: install with the frozen lockfile, lint, type-check, dead-code check, tests and build. Job two: Playwright on chromium, with the report and traces uploaded when it fails.
+- fallow (`bun run dead-code`) checks for unused files and exports; `.fallowrc.json` marks `i18n/config.ts` as an entry because only next-intl's plugin loads it. Its first run found five unused exports, seventeen unused type exports and six unused type aliases, now removed.
+- The five critical flows (map and filters, place submission, review submission, sign-in redirects, admin access control) were already covered by Playwright in earlier parts, so no new end-to-end tests were needed.
+- README rewritten with screenshots in `docs/screenshots/`, features, an architecture diagram, the stack, the quick start, real services and testing.
+
+### What was verified
+
+- `bun run lint`, `type-check`, `dead-code`, `test` (209 tests), `build` with no environment variables and `test:e2e` (52 tests, desktop and phone) pass.
+
+### Left for later
+
+- Neon needs `bun run db:migrate` (0001 and 0002) before deploying.
+- `timestamptz` columns.
+- Choose a map tile provider before a public launch.
+
+---
+
+## Phases
 
 | Phase | Focus | Status |
 |-------|-------|--------|
+| 1 | Foundation | Done |
+| 2 | Map & Discovery | Done |
 | 3 | Place Submission & Detail | Done |
 | 4 | Reviews, Reactions, Tags & Votes | Done |
 | 5 | User Profiles | Done |
 | 6 | Admin Dashboard | Done |
-| 7 | CI/CD + E2E Tests + Deploy | Pending |
+| 7 | CI + E2E Tests + presentation | Done |

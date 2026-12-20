@@ -1,6 +1,64 @@
 # Cheap Eats Bali
 
-A community map of cheap places to eat in Bali, in English and Indonesian.
+A community map of cheap, local, underrated places to eat in Bali (warungs, food courts and street food), in English and Indonesian, with no ads and nothing to set up.
+
+![The map: price-tag pins, clusters and a ranked list](docs/screenshots/map-desktop.png)
+
+<p>
+  <img src="docs/screenshots/preview-desktop.png" alt="A place preview with its price list and tags" width="49%">
+  <img src="docs/screenshots/place-desktop.png" alt="A place page with the price board, reactions, location and reviews" width="49%">
+</p>
+<p>
+  <img src="docs/screenshots/map-phone.png" alt="The map on a phone with the bottom sheet" width="30%">
+</p>
+
+The screenshots come from the running app in zero-config mode, so the places are the fictional sample data.
+
+## Features
+
+- **Map first:** a 2D map held to Bali, with price-tag pins, clusters and a ranked list beside it (a bottom sheet on phones).
+- **Filters in the address:** area, category, price tier, minimum rating, cuisine and tags. A filtered view can be shared and survives Back.
+- **Places:** anyone signed in can add a place by moving the map under a pin, with a price list, cuisines and photos.
+- **Community:** one review per person with stars and emoji, anonymous option, reactions (even signed out), tags, helpful votes and reports. Three open reports hide a place or review until an admin decides.
+- **Ranking:** a Bayesian average of review ratings, so one five-star review does not beat fifty good ones.
+- **Profiles and admin:** public profiles; an admin page with a report queue, place management and user management (promote, suspend, reinstate).
+- **English and Indonesian**, chosen from the saved choice, then the browser.
+- **Accessible and mobile first:** keyboard journeys for the map, a skip link to the list, light and dark themes, reduced motion honoured.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser["Browser<br/>React 19, Leaflet map"] --> Proxy["proxy.ts<br/>Clerk session + Arcjet"]
+  Proxy --> Pages["App Router<br/>server components"]
+  Browser -- "server actions" --> Actions["lib/actions<br/>auth, Zod, rules"]
+  Pages --> Queries["lib/queries<br/>Drizzle"]
+  Actions --> Queries
+  Queries --> DB[("Neon Postgres<br/>or in-memory PGlite")]
+  Actions -. signed upload .-> Cloudinary
+  Pages --> Auth["lib/auth.ts<br/>Clerk or demo sign-in"]
+```
+
+Every service is optional. `lib/env.ts` validates the environment once; `lib/db` picks Neon when `DATABASE_URL` is set and an in-memory PGlite database (real migrations plus seed data) otherwise; `lib/auth.ts` picks Clerk when its keys are set and a cookie demo sign-in otherwise. Roles and suspension live in the `users` table, and every admin action starts with `requireAdmin()`.
+
+## Stack
+
+| Part | Why |
+| --- | --- |
+| Next.js 16 (App Router), React 19 | Server components and server actions keep the client small; `proxy.ts` guards every request. |
+| Bun, TypeScript | Fast installs and scripts, strict types end to end. |
+| Drizzle ORM, Neon Postgres | Typed queries with no raw SQL, generated migrations, a serverless free tier. |
+| PGlite | Postgres in memory, so the app, tests and CI run with no database account. |
+| Clerk | Hosted auth and webhooks; the demo sign-in stands in when it is off. |
+| Cloudinary | Signed uploads, so photos go from the browser to storage without exposing a key. |
+| Arcjet | Rate limit, bot protection and shield on every mutation. |
+| PostHog | Product analytics, loaded only with a key. |
+| Leaflet, OpenStreetMap, supercluster | A 2D map with free tiles, swappable by two variables. |
+| Zod 4 | One schema validates a form on the client and again on the server. |
+| next-intl | English and Indonesian messages. |
+| Tailwind CSS 4, Lucide | Design tokens in CSS, open-source icons. |
+| Biome, Husky, fallow | Lint and format, pre-commit checks, dead-code detection. |
+| Vitest, Testing Library, Playwright | Unit, component, integration and end-to-end tests. |
 
 ## Quick start
 
@@ -13,32 +71,39 @@ bun run dev
 
 Open <http://localhost:3000>. Without any environment variables the app runs in zero-config mode:
 
-- **Database:** an in-memory Postgres ([PGlite](https://pglite.dev)) with the real migrations and about 30 fictional sample places, reviews and demo users. It resets every time the server restarts. A notice under the top bar says the data is sample data.
-- **Sign-in:** a demo sign-in at `/sign-in` where you pick one of the demo accounts. `admin_demo` is an admin and can open `/admin`.
+- **Database:** an in-memory Postgres ([PGlite](https://pglite.dev)) with the real migrations and about 30 fictional places, reviews and demo users. It resets whenever the server restarts, and a notice says the data is sample data.
+- **Sign-in:** a demo sign-in at `/sign-in` where you pick a demo account. `admin_demo` is an admin and can open `/admin`.
 - **Rate limiting, bot protection and analytics** are off.
-- **Map:** OpenStreetMap's standard tiles, which suit development and light use. Set `NEXT_PUBLIC_MAP_TILE_URL` and `NEXT_PUBLIC_MAP_ATTRIBUTION` to use another tile provider.
+- **Map:** OpenStreetMap's standard tiles, which suit development and light use.
 
-Each service switches on when its variables are set in `.env.local`; see [`.env.example`](.env.example). The demo sign-in is never available when Clerk keys are set, and a production build only offers it with `DEMO_MODE=true`.
+## Connecting real services
 
-## Using a real database
+Copy [`.env.example`](.env.example) to `.env.local` and fill in only what you use. Each service switches on when its variables are set:
 
-Set `DATABASE_URL` to a Neon Postgres connection string, then:
+| Service | Variables | Effect |
+| --- | --- | --- |
+| Neon | `DATABASE_URL` | Real database. Run `bun run db:migrate`, and optionally `bun run db:seed` for sample data (never on production). |
+| Clerk | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CLERK_WEBHOOK_SECRET` | Real sign-in; the webhook keeps the `users` table in sync. The demo sign-in turns off. |
+| Cloudinary | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Photo uploads. |
+| Arcjet | `ARCJET_KEY` | Rate limit, bot protection and shield. |
+| PostHog | `NEXT_PUBLIC_POSTHOG_KEY` | Analytics. |
+| Map tiles | `NEXT_PUBLIC_MAP_TILE_URL`, `NEXT_PUBLIC_MAP_ATTRIBUTION` | Another tile provider. |
 
-```bash
-bun run db:migrate   # create or update the tables
-bun run db:seed      # optional: add the fictional sample data
-```
+A production build without Clerk keys has no sign-in unless `DEMO_MODE=true`, which is meant for public demos only. A bad value stops `dev`, `build` and `start` with the variable named.
 
-`db:seed` skips rows that already exist, so running it twice is safe. Do not seed a production database: the sample places are made up.
-
-## Checks
+## Testing
 
 ```bash
 bun run lint         # Biome
 bun run type-check   # TypeScript
-bun run test         # Vitest unit, component and integration tests (local database)
-bun run test:e2e     # Playwright, against a production build with no keys
+bun run dead-code    # fallow: unused files and exports
+bun run test         # Vitest: unit, component and integration (local database)
+bun run test:e2e     # Playwright on a production build with every key blank
 bun run build
 ```
 
-Before the first `test:e2e` run, install the browser with `bunx playwright install chromium`.
+Install the browser once with `bunx playwright install chromium`. The end-to-end tests cover the map and filters, place submission, review submission, sign-in redirects and admin access control, on a desktop and a phone viewport. GitHub Actions runs all of it on pushes to `main` and `stage` and on pull requests, with no secrets, and uploads the Playwright report when a test fails.
+
+## Status
+
+All seven phases are done: foundation, map and discovery, place submission and detail, reviews and community, profiles, admin, and CI with end-to-end tests. See [PROGRESS.md](PROGRESS.md) for the detail. Known limits: OpenStreetMap's public tile server is for light use, so pick a tile provider before a public launch; photos on reviews are not built; place photos need Cloudinary.
