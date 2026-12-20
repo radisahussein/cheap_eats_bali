@@ -179,7 +179,7 @@
 - A production build with `DATABASE_URL` set fails without `IP_HASH_SALT`; set a random 32+ character value on Vercel before deploying `main`.
 - `NEXT_PUBLIC_APP_URL` was removed (nothing read it). `/places/[id]` has no loading skeleton so missing places answer 404.
 - Dialogs have an exit animation, reaction buttons are 44px, and the map opening zoom snaps to quarter levels.
-- Not split: `PlaceForm` and `MapScreen` functions stay over 50 lines; CLAUDE.md now exempts layout-only components.
+- Not split yet: `PlaceForm` and `MapScreen` functions stay over CLAUDE.md's 50-line limit.
 - Spec features cut on purpose: review photos, admin "edit any place", address search on the submit pin step, half-weight reactions in the ranking, pins sized or coloured by score.
 - Before merging `stage` into `main`: run `bun run db:migrate` (0001, 0002) against the production Neon database; do not add migrate to the Vercel build while previews may share that database.
 
