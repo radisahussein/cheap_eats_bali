@@ -48,6 +48,62 @@ export const PLACE_TAGS = [
 ] as const;
 export type PlaceTag = (typeof PLACE_TAGS)[number];
 
+/** The spec's three tag groups, in the order the filter panel shows them. */
+export const PLACE_TAG_GROUPS = {
+  amenities: [
+    "fast_wifi",
+    "slow_wifi",
+    "has_chargers",
+    "no_chargers",
+    "air_conditioned",
+    "outdoor_seating",
+    "indoor_smoking",
+    "parking",
+  ],
+  vibe: [
+    "quiet",
+    "loud",
+    "busy",
+    "family_friendly",
+    "solo_friendly",
+    "wfh_friendly",
+    "romantic",
+    "local_crowd",
+    "tourist_crowd",
+  ],
+  practical: [
+    "cash_only",
+    "card_accepted",
+    "open_late",
+    "open_early",
+    "takeaway",
+    "delivery",
+    "fast_service",
+    "slow_service",
+  ],
+} as const satisfies Record<string, readonly PlaceTag[]>;
+
+/** The predefined cuisine list the spec asks for; the sample data uses exactly these. */
+export const CUISINES = [
+  "bali",
+  "jawa",
+  "padang",
+  "sunda",
+  "chinese",
+  "seafood",
+  "bakso_mie",
+  "ayam",
+  "babi",
+  "sate",
+  "vegetarian",
+  "jajanan",
+] as const;
+export type Cuisine = (typeof CUISINES)[number];
+
+/** The minimum average ratings the map filter offers. */
+export const MIN_RATINGS = [3, 4, 4.5] as const;
+export type MinRating = (typeof MIN_RATINGS)[number];
+
 export const FLAG_TARGETS = ["place", "review"] as const;
 export type FlagTarget = (typeof FLAG_TARGETS)[number];
 
@@ -60,6 +116,8 @@ export const DEFAULT_LOCALE: Locale = "en";
 /** Cookie names; NEXT_LOCALE is the name next-intl uses. */
 export const LOCALE_COOKIE = "NEXT_LOCALE";
 export const DEMO_USER_COOKIE = "ceb_demo_user";
+/** Set once the first-visit opening on the map has been dismissed. */
+export const INTRO_COOKIE = "ceb_intro";
 
 /** Ranking assumes this many imaginary reviews at the prior mean, so a place with one 5-star review does not outrank forty 4.8s. */
 export const RANKING_PRIOR_MEAN = 3.5;
@@ -72,3 +130,10 @@ export const BALI_BOUNDS = {
   west: 114.42,
   east: 115.72,
 } as const;
+
+/** Map zoom limits: 9 shows the whole island on a phone, 19 is the tile server's deepest level. */
+export const MAP_MIN_ZOOM = 9;
+export const MAP_MAX_ZOOM = 19;
+
+/** Opens the phone's maps app (or Google Maps on a computer) at a coordinate. */
+export const DIRECTIONS_URL = "https://www.google.com/maps/search/?api=1";

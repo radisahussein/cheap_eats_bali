@@ -2,18 +2,20 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { buttonStyles } from "@/components/ui/styles";
-import { countActivePlaces } from "@/lib/queries/places";
+import { listPlaces } from "@/lib/queries/places";
+import { NO_FILTERS } from "@/lib/validations/place-filters";
 
 /**
  * The home layout: a bottom sheet on phones and a left panel on desktop, beside the map area.
  * The map, pins and list rows fill these regions in the next part.
  */
 export default async function Home() {
-  const [count, t, tNav] = await Promise.all([
-    countActivePlaces(),
+  const [places, t, tNav] = await Promise.all([
+    listPlaces(NO_FILTERS),
     getTranslations("home"),
     getTranslations("nav"),
   ]);
+  const count = places.length;
 
   return (
     <main

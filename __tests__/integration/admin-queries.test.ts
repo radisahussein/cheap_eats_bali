@@ -4,13 +4,11 @@ import { db } from "@/lib/db";
 import { flags, places, reviews } from "@/lib/db/schema";
 import { buildSeed } from "@/lib/db/seed";
 import { getAdminStats } from "@/lib/queries/admin";
-import { countActivePlaces } from "@/lib/queries/places";
 
 const seed = buildSeed();
 
-describe("home and admin counts on the seeded local database", () => {
+describe("admin counts on the seeded local database", () => {
   it("counts the seeded places, reviews and users with no open reports", async () => {
-    expect(await countActivePlaces()).toBe(seed.places.length);
     expect(await getAdminStats()).toEqual({
       places: seed.places.length,
       reviews: seed.reviews.length,
@@ -19,7 +17,7 @@ describe("home and admin counts on the seeded local database", () => {
     });
   });
 
-  it("leaves removed places out, counts flagged ones for admins only, and counts open reports", async () => {
+  it("leaves removed places out, counts flagged ones, and counts open reports", async () => {
     const [removed, flagged] = seed.places;
     await db
       .update(places)
@@ -45,7 +43,6 @@ describe("home and admin counts on the seeded local database", () => {
       },
     ]);
 
-    expect(await countActivePlaces()).toBe(seed.places.length - 2);
     expect(await getAdminStats()).toMatchObject({
       places: seed.places.length - 1,
       reviews: seed.reviews.length - 1,
