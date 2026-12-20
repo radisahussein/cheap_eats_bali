@@ -179,7 +179,7 @@
 - A production build with `DATABASE_URL` set fails without `IP_HASH_SALT`; set a random 32+ character value on Vercel before deploying `main`.
 - `NEXT_PUBLIC_APP_URL` was removed (nothing read it). `/places/[id]` has no loading skeleton so missing places answer 404.
 - Dialogs have an exit animation, reaction buttons are 44px, and the map opening zoom snaps to quarter levels.
-- Not split yet: `PlaceForm` and `MapScreen` functions stay over CLAUDE.md's 50-line limit.
+- Not split yet: `PlaceForm`, `MapScreen` and other components stay over CLAUDE.md's 50-line limit.
 - Spec features cut on purpose: review photos, admin "edit any place", address search on the submit pin step, half-weight reactions in the ranking, pins sized or coloured by score.
 - Before merging `stage` into `main`: run `bun run db:migrate` (0001, 0002) against the production Neon database; do not add migrate to the Vercel build while previews may share that database.
 
@@ -197,6 +197,39 @@
 
 ---
 
+## User stories round ✅ DONE
+
+**Date:** 2026-12-21
+
+### What was done
+
+- `docs/user-stories.md`: 23 user stories for visitors, members, admins and developers, each with acceptance criteria and the tests that prove them, and the deliberate differences from the spec. All are resolved.
+- Built the three spec features cut earlier: photos on reviews (signed Cloudinary uploads, tiles that open full size), an admin editor for any place's details and spot (`/admin/places/[id]`, Edit in the Places tab), and address or landmark search on the add-a-place map (Nominatim, Bali only, on Enter or the button; `NEXT_PUBLIC_GEOCODER_URL` swaps the provider).
+- Gaps found while checking the stories, each fixed with a test that fails without it:
+  - Members delete their own review, from the place page or their profile, with its photos, helpful marks and reports; they can then review again. Their own review shows Delete instead of Report.
+  - My profile lists the reviews I posted without my name, as Anonymous; other people's view still leaves them out.
+  - Admins turn another admin back into a member at any time (Make member); before, only Undo right after Make admin did.
+  - Reports from suspended members no longer count toward hiding.
+  - Report reasons show in the admin's language, beside the reporter's note as written.
+  - Use this point waits for the map to stop after a search or locate, so it never takes the old spot.
+  - The place's small map is a labelled figure, so screen readers reach its attribution link.
+- Tests: end-to-end journeys for deleting a review, helpful marks, signed-out reactions, three reports hiding a place, removing a review with Undo, editing a place, and making a member an admin and back; an axe accessibility check of 18 screens in light and dark themes on desktop and phone (`e2e/a11y.spec.ts`, with `@axe-core/playwright`), which also checks that no page scrolls sideways; component tests for the photo viewer and the three-emoji limit. Shared Playwright helpers live in `e2e/helpers.ts`.
+
+### What was verified
+
+- `bun run lint`, `type-check`, `dead-code`, `test` (243 tests) and `build` with no environment variables pass.
+- `bun run test:e2e` passes (136 tests, desktop and phone), and the whole suite passed ten runs in a row on fresh servers with no retries. The new and edited unit tests passed ten runs in a row.
+- A fresh clone with no `.env` file installs, starts with `bun run dev` and serves the map, a place page and the demo sign-in.
+
+### Known and left
+
+- About 40 functions, mostly React components such as `MapScreen`, `PlaceForm` and `PlacePage`, are longer than CLAUDE.md's 50 lines; splitting them is a refactor of its own.
+- Deleting a review removes its photo records, but the files stay in the Cloudinary account.
+- Reactions are not in the map preview and do not feed the ranking, and pins are not sized by score; see the end of `docs/user-stories.md`.
+- Clerk's own sign-in and sign-up pages are not run in tests, since the tests use no real keys.
+
+---
+
 ## Phases
 
 | Phase | Focus | Status |
@@ -208,3 +241,4 @@
 | 5 | User Profiles | Done |
 | 6 | Admin Dashboard | Done |
 | 7 | CI + E2E Tests + presentation | Done |
+| — | User stories round | Done |

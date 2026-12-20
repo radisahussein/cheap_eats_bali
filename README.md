@@ -18,12 +18,12 @@ The screenshots come from the running app in zero-config mode, so the places are
 
 - **Map first:** a 2D map held to Bali, with price-tag pins, clusters and a ranked list beside it (a bottom sheet on phones).
 - **Filters in the address:** area, category, price tier, minimum rating, cuisine and tags. A filtered view can be shared and survives Back.
-- **Places:** anyone signed in can add a place by moving the map under a pin, with a price list, cuisines and photos.
-- **Community:** one review per person with stars and emoji, anonymous option, reactions (even signed out), tags, helpful votes and reports. Three open reports hide a place or review until an admin decides.
+- **Places:** anyone signed in can add a place by moving the map under a pin or searching an address in Bali, with a price list, cuisines and photos.
+- **Community:** one review per person with stars, emoji, text and photos, an anonymous option, reactions (even signed out), tags, helpful votes and reports. Members can delete their own reviews. Three open reports from signed-in members hide a place or review until an admin decides.
 - **Ranking:** a Bayesian average of review ratings, so one five-star review does not beat fifty good ones.
-- **Profiles and admin:** public profiles; an admin page with a report queue, place management and user management (promote, suspend, reinstate).
+- **Profiles and admin:** public profiles; an admin page with a report queue, place management (edit, remove, restore) and user management (make admin, make member, suspend, reinstate).
 - **English and Indonesian**, chosen from the saved choice, then the browser.
-- **Accessible and mobile first:** keyboard journeys for the map, a skip link to the list, light and dark themes, reduced motion honoured.
+- **Accessible and mobile first:** keyboard journeys for the map, a skip link to the list, light and dark themes, reduced motion honoured, and an automated accessibility check of every screen.
 
 ## Architecture
 
@@ -88,6 +88,7 @@ Copy [`.env.example`](.env.example) to `.env.local` and fill in only what you us
 | Arcjet | `ARCJET_KEY` | Rate limit, bot protection and shield. |
 | PostHog | `NEXT_PUBLIC_POSTHOG_KEY` | Analytics. |
 | Map tiles | `NEXT_PUBLIC_MAP_TILE_URL`, `NEXT_PUBLIC_MAP_ATTRIBUTION` | Another tile provider. |
+| Address search | `NEXT_PUBLIC_GEOCODER_URL` | Another Nominatim-compatible search for the add-a-place map; unset, OpenStreetMap's Nominatim, for light use. |
 
 A production build without Clerk keys has no sign-in unless `DEMO_MODE=true`, which is meant for public demos only. A bad value stops `dev`, `build` and `start` with the variable named.
 
@@ -102,8 +103,8 @@ bun run test:e2e     # Playwright on a production build with every key blank
 bun run build
 ```
 
-Install the browser once with `bunx playwright install chromium`. The end-to-end tests cover the map and filters, place submission, review submission, sign-in redirects and admin access control, on a desktop and a phone viewport. GitHub Actions runs all of it on pushes to `main` and `stage` and on pull requests, with no secrets, and uploads the Playwright report when a test fails.
+Install the browser once with `bunx playwright install chromium`. The end-to-end tests walk the main journeys of visitors, members and admins, plus an axe accessibility check of every screen, on a desktop and a phone viewport. [docs/user-stories.md](docs/user-stories.md) lists each user story with its acceptance criteria and the tests that prove it. GitHub Actions runs all of it on pushes to `main` and `stage` and on pull requests, with no secrets, and uploads the Playwright report when a test fails.
 
 ## Status
 
-All seven phases are done: foundation, map and discovery, place submission and detail, reviews and community, profiles, admin, and CI with end-to-end tests. See [PROGRESS.md](PROGRESS.md) for the detail. Deliberate cuts from the original spec: review photos, an admin "edit any place" screen, address search on the submit pin step, emoji reactions counting at half weight in the ranking, and pins sized or coloured by score (pins show the price tier). Known limits: OpenStreetMap's public tile server is for light use, so pick a tile provider before a public launch; photos on reviews are not built; place photos need Cloudinary.
+All seven phases are done, and every user story in [docs/user-stories.md](docs/user-stories.md) is resolved. See [PROGRESS.md](PROGRESS.md) for the detail. Deliberate differences from the original spec are listed at the end of the user stories. Known limits: OpenStreetMap's public tile server and Nominatim are for light use, so pick providers before a public launch; photos need Cloudinary.
