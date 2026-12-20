@@ -4,6 +4,15 @@
   background: var(--bg);
 }
 
+/*
+ * Leaflet blends tiles with plus-lighter, which in Chromium adds two tiles together where they meet at
+ * the quarter-step zooms (zoomSnap 0.25) and draws light lines across the map. Normal blending leaves
+ * no visible seam at those zooms.
+ */
+.leaflet-container img.leaflet-tile {
+  mix-blend-mode: normal;
+}
+
 @media (prefers-color-scheme: dark) {
   .leaflet-tile-pane {
     filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88)
