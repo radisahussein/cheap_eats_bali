@@ -1,4 +1,5 @@
-import { z } from "zod";
+// Zod Mini: the submit form searches addresses in the browser, where full Zod adds about 60 KB.
+import * as z from "zod/mini";
 import { BALI_BOUNDS } from "./constants";
 import { locationSchema } from "./validations/place";
 
@@ -26,7 +27,7 @@ const answerSchema = z.array(
   z.object({
     lat: z.coerce.number(),
     lon: z.coerce.number(),
-    name: z.string().optional(),
+    name: z.optional(z.string()),
     display_name: z.string(),
   }),
 );

@@ -1,4 +1,5 @@
-import { z } from "zod";
+// Zod Mini: the band's search reads these filters in the browser on every page, where full Zod adds about 60 KB.
+import * as z from "zod/mini";
 import {
   CATEGORIES,
   type Category,
@@ -42,35 +43,40 @@ const PRICE_BY_SLUG = Object.fromEntries(
 );
 
 /** A comma-separated list; unknown values are dropped so an old or edited link still opens. */
-const csv = <T>(item: z.ZodType<T>) =>
-  z
-    .string()
-    .optional()
-    .transform((raw) => [
+const csv = <T>(item: z.ZodMiniType<T>) =>
+  z.pipe(
+    z.optional(z.string()),
+    z.transform((raw) => [
       ...new Set(
         (raw ?? "").split(",").flatMap((value) => {
           const parsed = item.safeParse(value);
           return parsed.success ? [parsed.data] : [];
         }),
       ),
-    ]);
+    ]),
+  );
 
 // Every field falls back to "no filter" instead of failing, because the input is a URL anyone can edit.
 const urlSchema = z.object({
-  q: z.string().trim().max(100).catch(""),
+  q: z.catch(z.string().check(z.trim(), z.maxLength(100)), ""),
   price: csv(
-    z
-      .string()
-      .transform((slug) => PRICE_BY_SLUG[slug])
-      .pipe(z.enum(PRICE_RANGES)),
+    z.pipe(
+      z.pipe(
+        z.string(),
+        z.transform((slug) => PRICE_BY_SLUG[slug]),
+      ),
+      z.enum(PRICE_RANGES),
+    ),
   ),
   cat: csv(z.enum(CATEGORIES)),
-  area: z.string().trim().min(1).max(100).optional().catch(undefined),
-  min: z.coerce
-    .number()
-    .pipe(z.literal(MIN_RATINGS))
-    .optional()
-    .catch(undefined),
+  area: z.catch(
+    z.optional(z.string().check(z.trim(), z.minLength(1), z.maxLength(100))),
+    undefined,
+  ),
+  min: z.catch(
+    z.optional(z.pipe(z.coerce.number(), z.literal(MIN_RATINGS))),
+    undefined,
+  ),
   cuisine: csv(z.enum(CUISINES)),
   tag: csv(z.enum(PLACE_TAGS)),
 });
