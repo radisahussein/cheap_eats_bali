@@ -1,8 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { buildSeed } from "../lib/db/seed";
 import {
   expectDirectionsTo,
-  geocoderAnswers,
+  pinByAddress,
   quietMap,
   signInAs,
 } from "./helpers";
@@ -11,21 +11,8 @@ test.beforeEach(async ({ context, baseURL }) => {
   await quietMap(context, baseURL);
 });
 
-// The goal: a signed-in person drops a pin, fills in the details and lands on the new place's page.
-// The spec: the pin step can search an address instead of dragging the map there.
-test("submitting a place: sign-in, address search, pin, details, then the new place page", async ({
-  page,
-}, testInfo) => {
-  // Both projects add a place into the same database, so each needs its own name.
-  const name = `Warung Test ${testInfo.project.name}`;
-  await page.goto("/submit");
-  await expect(page).toHaveURL(/\/sign-in\?redirect_url=%2Fsubmit/);
-
-  await signInAs(page, "komang_demo", "Member");
-  await page.goto("/submit");
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Add a place" }),
-  ).toBeVisible();
+/** The pin step: Use this point waits for a close look, which the address search gives. */
+async function pinAtPasarBadung(page: Page) {
   // The map mounts only once the page has hydrated, so a click after it is not lost.
   await expect(
     page.getByRole("region", { name: "Map to choose the place's spot" }),
@@ -34,14 +21,15 @@ test("submitting a place: sign-in, address search, pin, details, then the new pl
   const usePoint = page.getByRole("button", { name: "Use this point" });
   await expect(usePoint).toBeDisabled();
   await expect(page.getByText("Zoom in to place the pin.")).toBeVisible();
-  await geocoderAnswers(page, "nominatim-pasar-badung.json");
-  await page
-    .getByRole("searchbox", { name: "Search an address or place" })
-    .fill("Pasar Badung");
-  await page.keyboard.press("Enter");
-  await page.getByRole("button", { name: /^Pasar Badung/ }).click();
-  await usePoint.click();
+  await pinByAddress(page, {
+    fixture: "nominatim-pasar-badung.json",
+    query: "Pasar Badung",
+    pick: /^Pasar Badung/,
+  });
+}
 
+/** The details step: submitting early lists what to fix, and each fix drops its message at once. */
+async function fillInDetails(page: Page, name: string) {
   // Validation runs on submit and moves focus to the summary of what to fix.
   await page.getByRole("button", { name: "Add this place" }).click();
   const summary = page.getByRole("alert").filter({ hasText: "Check these" });
@@ -63,6 +51,25 @@ test("submitting a place: sign-in, address search, pin, details, then the new pl
   await page
     .getByLabel(/Description/)
     .fill("Nasi campur dengan sambal matah, ramai saat makan siang.");
+}
+
+// The goal: a signed-in person drops a pin, fills in the details and lands on the new place's page.
+// The spec: the pin step can search an address instead of dragging the map there.
+test("submitting a place: sign-in, address search, pin, details, then the new place page", async ({
+  page,
+}, testInfo) => {
+  // Both projects add a place into the same database, so each needs its own name.
+  const name = `Warung Test ${testInfo.project.name}`;
+  await page.goto("/submit");
+  await expect(page).toHaveURL(/\/sign-in\?redirect_url=%2Fsubmit/);
+
+  await signInAs(page, "komang_demo", "Member");
+  await page.goto("/submit");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Add a place" }),
+  ).toBeVisible();
+  await pinAtPasarBadung(page);
+  await fillInDetails(page, name);
   await expect(page.getByRole("group", { name: "Photos" })).toHaveCount(0);
   await page.getByRole("button", { name: "Add this place" }).click();
 

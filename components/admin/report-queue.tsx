@@ -60,94 +60,116 @@ function useReasonText() {
 
 export function ReportQueue({ items }: { items: ReportItem[] }) {
   const t = useTranslations("admin");
-  const format = useFormatter();
-  const reasonText = useReasonText();
-  const { run, pending, toastView } = useModeration();
+  const moderation = useModeration();
 
   // Handling the last report empties the queue, and its toast (with Undo) must outlive the list.
   if (items.length === 0)
     return (
       <>
         <p className="py-6 text-base text-muted">{t("noReports")}</p>
-        {toastView}
+        {moderation.toastView}
       </>
     );
   return (
     <>
       <ul>
-        {items.map((item) => {
-          const target = {
-            targetType: item.targetType,
-            targetId: item.targetId,
-          };
-          const names = [
-            ...new Set(
-              item.reports.map((r) => r.reporter ?? t("anonymousReporter")),
-            ),
-          ].join(", ");
-          return (
-            <li
-              key={`${item.targetType}-${item.targetId}`}
-              className="border-b border-line py-4"
-            >
-              <p className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="rounded-sm bg-brand-tint px-2 py-0.5 font-medium text-brand-tint-text">
-                  {item.targetType === "place"
-                    ? t("typePlace")
-                    : t("typeReview")}
-                </span>
-                <span className="rounded-sm bg-warning-tint px-2 py-0.5 font-medium text-warning tabular">
-                  {t("reportCount", { count: item.reports.length })}
-                </span>
-                {item.hidden && (
-                  <span className="inline-flex items-center gap-1 text-muted">
-                    <EyeOff aria-hidden="true" className="size-4" />
-                    {t("autoHidden")}
-                  </span>
-                )}
-              </p>
-              <p className="mt-2 text-md font-semibold">
-                <Link
-                  href={`/places/${item.placeId}`}
-                  className="underline underline-offset-[3px]"
-                >
-                  {item.label}
-                </Link>
-              </p>
-              <ul className="mt-1 text-sm text-muted">
-                {item.reports.map((r) => (
-                  <li key={`${r.createdAt.toISOString()}-${r.reason}`}>
-                    {reasonText(r.reason)}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-1 text-sm text-muted tabular">
-                {t("reportedBy", { names })} ·{" "}
-                {format.dateTime(item.latest, { dateStyle: "medium" })}
-              </p>
-              <div className="mt-3 flex gap-2">
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => run(target, "keep")}
-                  className={buttonStyles.secondary}
-                >
-                  {t("keep")}
-                </button>
-                <button
-                  type="button"
-                  disabled={pending}
-                  onClick={() => run(target, "remove")}
-                  className={buttonStyles.danger}
-                >
-                  {t("remove")}
-                </button>
-              </div>
-            </li>
-          );
-        })}
+        {items.map((item) => (
+          <ReportRow
+            key={`${item.targetType}-${item.targetId}`}
+            item={item}
+            moderation={moderation}
+          />
+        ))}
       </ul>
-      {toastView}
+      {moderation.toastView}
+    </>
+  );
+}
+
+/** One reported place or review: what it is, why people reported it, and the admin's Keep or Remove. */
+function ReportRow({
+  item,
+  moderation: { run, pending },
+}: {
+  item: ReportItem;
+  moderation: ReturnType<typeof useModeration>;
+}) {
+  const t = useTranslations("admin");
+  const target = { targetType: item.targetType, targetId: item.targetId };
+  return (
+    <li className="border-b border-line py-4">
+      <ReportBadges item={item} />
+      <ReportDetails item={item} />
+      <div className="mt-3 flex gap-2">
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => run(target, "keep")}
+          className={buttonStyles.secondary}
+        >
+          {t("keep")}
+        </button>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => run(target, "remove")}
+          className={buttonStyles.danger}
+        >
+          {t("remove")}
+        </button>
+      </div>
+    </li>
+  );
+}
+
+function ReportBadges({ item }: { item: ReportItem }) {
+  const t = useTranslations("admin");
+  return (
+    <p className="flex flex-wrap items-center gap-2 text-sm">
+      <span className="rounded-sm bg-brand-tint px-2 py-0.5 font-medium text-brand-tint-text">
+        {item.targetType === "place" ? t("typePlace") : t("typeReview")}
+      </span>
+      <span className="rounded-sm bg-warning-tint px-2 py-0.5 font-medium text-warning tabular">
+        {t("reportCount", { count: item.reports.length })}
+      </span>
+      {item.hidden && (
+        <span className="inline-flex items-center gap-1 text-muted">
+          <EyeOff aria-hidden="true" className="size-4" />
+          {t("autoHidden")}
+        </span>
+      )}
+    </p>
+  );
+}
+
+function ReportDetails({ item }: { item: ReportItem }) {
+  const t = useTranslations("admin");
+  const format = useFormatter();
+  const reasonText = useReasonText();
+  const names = [
+    ...new Set(item.reports.map((r) => r.reporter ?? t("anonymousReporter"))),
+  ].join(", ");
+  return (
+    <>
+      <p className="mt-2 text-md font-semibold">
+        <Link
+          href={`/places/${item.placeId}`}
+          className="underline underline-offset-[3px]"
+        >
+          {item.label}
+        </Link>
+      </p>
+      <ul className="mt-1 text-sm text-muted">
+        {item.reports.map((r) => (
+          <li key={`${r.createdAt.toISOString()}-${r.reason}`}>
+            {reasonText(r.reason)}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1 text-sm text-muted tabular">
+        {t("reportedBy", { names })} ·{" "}
+        {format.dateTime(item.latest, { dateStyle: "medium" })}
+      </p>
     </>
   );
 }

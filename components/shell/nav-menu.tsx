@@ -73,16 +73,46 @@ function SignOutRow({ via }: { via: "clerk" | "demo" }) {
   );
 }
 
-/** The menu behind the avatar (or the Menu button on phones). */
-export function NavMenu({
+/** Where the menu leads: the map, adding a place, the account, the language, and signing out. */
+function MenuRows({
   user,
   signOutVia,
-  className = "",
 }: {
   user: MenuUser | null;
   signOutVia: "clerk" | "demo";
-  className?: string;
 }) {
+  const t = useTranslations("nav");
+  return (
+    <ul>
+      <NavLink href="/" icon={MapIcon} label={t("map")} />
+      <NavLink href="/submit" icon={MapPinPlus} label={t("addPlace")} />
+      {user ? (
+        <NavLink href="/profile/me" icon={UserRound} label={t("profile")} />
+      ) : (
+        <NavLink href="/sign-in" icon={UserRound} label={t("signIn")} />
+      )}
+      {user?.isAdmin && (
+        <NavLink href="/admin" icon={ShieldCheck} label={t("admin")} />
+      )}
+      <li className="flex h-14 items-center gap-3 px-4 text-base font-medium">
+        <Languages aria-hidden="true" className="size-5 text-muted" />
+        <span className="flex-1">{t("language")}</span>
+        <LanguageSwitch tone="surface" />
+      </li>
+      <NavLink href="/?intro" icon={Info} label={t("about")} />
+      {user && <SignOutRow via={signOutVia} />}
+    </ul>
+  );
+}
+
+interface NavMenuProps {
+  user: MenuUser | null;
+  signOutVia: "clerk" | "demo";
+  className?: string;
+}
+
+/** The menu behind the avatar (or the Menu button on phones). */
+export function NavMenu({ user, signOutVia, className = "" }: NavMenuProps) {
   const t = useTranslations("nav");
   const menu = usePopover();
   const panelId = useId();
@@ -121,25 +151,7 @@ export function NavMenu({
             : "invisible -translate-y-2 opacity-0 duration-(--dur-fast)"
         } ${menu.instant ? "transition-none" : "transition-[opacity,translate,visibility]"} motion-reduce:translate-y-0 motion-reduce:duration-(--dur-fast)`}
       >
-        <ul>
-          <NavLink href="/" icon={MapIcon} label={t("map")} />
-          <NavLink href="/submit" icon={MapPinPlus} label={t("addPlace")} />
-          {user ? (
-            <NavLink href="/profile/me" icon={UserRound} label={t("profile")} />
-          ) : (
-            <NavLink href="/sign-in" icon={UserRound} label={t("signIn")} />
-          )}
-          {user?.isAdmin && (
-            <NavLink href="/admin" icon={ShieldCheck} label={t("admin")} />
-          )}
-          <li className="flex h-14 items-center gap-3 px-4 text-base font-medium">
-            <Languages aria-hidden="true" className="size-5 text-muted" />
-            <span className="flex-1">{t("language")}</span>
-            <LanguageSwitch tone="surface" />
-          </li>
-          <NavLink href="/?intro" icon={Info} label={t("about")} />
-          {user && <SignOutRow via={signOutVia} />}
-        </ul>
+        <MenuRows user={user} signOutVia={signOutVia} />
       </nav>
     </div>
   );

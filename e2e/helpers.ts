@@ -56,8 +56,11 @@ export async function signInAs(page: Page, username: string, role: string) {
   await expect(page).toHaveURL("/");
 }
 
-/** Answers address searches with a real Nominatim answer saved in the fixtures, so no test calls OpenStreetMap. */
-export async function geocoderAnswers(page: Page, fixture: string) {
+/** Chooses the spot on the pin step by an address search, then uses it. A real Nominatim answer saved in the fixtures answers the search, so no test calls OpenStreetMap. */
+export async function pinByAddress(
+  page: Page,
+  { fixture, query, pick }: { fixture: string; query: string; pick: RegExp },
+) {
   await page.route("https://nominatim.openstreetmap.org/**", (route) =>
     route.fulfill({
       path: `__tests__/fixtures/${fixture}`,
@@ -65,6 +68,12 @@ export async function geocoderAnswers(page: Page, fixture: string) {
       headers: { "access-control-allow-origin": "*" },
     }),
   );
+  await page
+    .getByRole("searchbox", { name: "Search an address or place" })
+    .fill(query);
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: pick }).click();
+  await page.getByRole("button", { name: "Use this point" }).click();
 }
 
 /** Presses a control whose change shows at once and saves behind it, then waits for the save, so a reload sees it. */

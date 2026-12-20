@@ -3,7 +3,7 @@ import {
   actAs,
   byProject,
   expectDirectionsTo,
-  geocoderAnswers,
+  pinByAddress,
   quietMap,
   seededPlace,
   signInAs,
@@ -196,6 +196,29 @@ test("the admin removes a reported review, and Undo brings it back", async ({
   await visitor.close();
 });
 
+/** Finds the place in the Places tab and opens its edit page from the row's menu. */
+async function openEditPage(page: Page, placeName: string) {
+  await page.goto("/admin");
+  await page.getByRole("tab", { name: /^Places/ }).click();
+  await page
+    .getByRole("searchbox", { name: "Search places by name" })
+    .fill(placeName);
+  await page.keyboard.press("Enter");
+  // The search loads a new page; the same row's menu on the page before it would close as it goes.
+  await expect(page).toHaveURL(/[?&]q=/);
+  await page.getByRole("button", { name: `Actions for ${placeName}` }).click();
+  await page.getByRole("link", { name: `Edit ${placeName}` }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Edit place" }),
+  ).toBeVisible();
+  // Leaflet draws the small map only once the page has hydrated, so presses after it are not lost.
+  await expect(
+    page
+      .getByRole("figure", { name: "Map showing where this place is" })
+      .getByRole("link", { name: "Leaflet" }),
+  ).toBeVisible();
+}
+
 // The spec: admins edit any place's details and spot, and remove or restore places.
 test("the admin edits a place's details and spot, then removes and restores it", async ({
   page,
@@ -207,37 +230,16 @@ test("the admin edits a place's details and spot, then removes and restores it",
   );
   const renamed = `${place.name} Baru`;
   await signInAs(page, "admin_demo", "Admin");
-  await page.goto("/admin");
-  await page.getByRole("tab", { name: /^Places/ }).click();
-  await page
-    .getByRole("searchbox", { name: "Search places by name" })
-    .fill(place.name);
-  await page.keyboard.press("Enter");
-  // The search loads a new page; the same row's menu on the page before it would close as it goes.
-  await expect(page).toHaveURL(/[?&]q=/);
-  await page.getByRole("button", { name: `Actions for ${place.name}` }).click();
-  await page.getByRole("link", { name: `Edit ${place.name}` }).click();
-
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Edit place" }),
-  ).toBeVisible();
-  // Leaflet draws the small map only once the page has hydrated, so presses after it are not lost.
-  await expect(
-    page
-      .getByRole("figure", { name: "Map showing where this place is" })
-      .getByRole("link", { name: "Leaflet" }),
-  ).toBeVisible();
+  await openEditPage(page, place.name);
   await expect(page.getByLabel(/Place name/)).toHaveValue(place.name);
   await page.getByLabel(/Place name/).fill(renamed);
   await page.getByLabel(/Area/).selectOption("Ubud");
   await page.getByRole("button", { name: "Change point" }).click();
-  await geocoderAnswers(page, "nominatim-jalan-raya-ubud.json");
-  await page
-    .getByRole("searchbox", { name: "Search an address or place" })
-    .fill("Jalan Raya Ubud");
-  await page.keyboard.press("Enter");
-  await page.getByRole("button", { name: /Penestanan/ }).click();
-  await page.getByRole("button", { name: "Use this point" }).click();
+  await pinByAddress(page, {
+    fixture: "nominatim-jalan-raya-ubud.json",
+    query: "Jalan Raya Ubud",
+    pick: /Penestanan/,
+  });
   await expect(page.getByLabel(/Place name/)).toHaveValue(renamed);
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Changes saved.")).toBeVisible();

@@ -95,6 +95,30 @@ async function reviewItems(placeId: string): Promise<ReviewItem[]> {
   }));
 }
 
+/** What people added to the place besides reviews: its own photos, and tag and reaction counts. */
+async function communityAdds(placeId: string) {
+  const [photos, tags, reactions] = await Promise.all([
+    db
+      .select({ id: placeImages.id, url: placeImages.url })
+      .from(placeImages)
+      .where(
+        and(eq(placeImages.placeId, placeId), isNull(placeImages.reviewId)),
+      )
+      .orderBy(placeImages.createdAt),
+    db
+      .select({ tag: placeTags.tag, count: count() })
+      .from(placeTags)
+      .where(eq(placeTags.placeId, placeId))
+      .groupBy(placeTags.tag),
+    db
+      .select({ emoji: placeReactions.emoji, count: count() })
+      .from(placeReactions)
+      .where(eq(placeReactions.placeId, placeId))
+      .groupBy(placeReactions.emoji),
+  ]);
+  return { photos, tags, reactions };
+}
+
 /** Everything the place page shows; null when the place is missing or removed. */
 export async function getPlaceDetail(id: string): Promise<PlaceDetail | null> {
   const [row] = await db
@@ -111,23 +135,9 @@ export async function getPlaceDetail(id: string): Promise<PlaceDetail | null> {
   const { place } = row;
   const { status } = place;
   if (status === "removed") return null;
-  const [reviewList, photos, tags, reactions] = await Promise.all([
+  const [reviewList, { photos, tags, reactions }] = await Promise.all([
     reviewItems(id),
-    db
-      .select({ id: placeImages.id, url: placeImages.url })
-      .from(placeImages)
-      .where(and(eq(placeImages.placeId, id), isNull(placeImages.reviewId)))
-      .orderBy(placeImages.createdAt),
-    db
-      .select({ tag: placeTags.tag, count: count() })
-      .from(placeTags)
-      .where(eq(placeTags.placeId, id))
-      .groupBy(placeTags.tag),
-    db
-      .select({ emoji: placeReactions.emoji, count: count() })
-      .from(placeReactions)
-      .where(eq(placeReactions.placeId, id))
-      .groupBy(placeReactions.emoji),
+    communityAdds(id),
   ]);
   const ratingSum = reviewList.reduce((sum, r) => sum + r.rating, 0);
   return {

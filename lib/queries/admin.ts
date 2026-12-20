@@ -49,6 +49,29 @@ export interface ReportItem {
 
 const EXCERPT_CHARS = 120;
 
+/** The reported place, or the reported review with its place; undefined when it is gone. */
+async function reportTarget(targetType: "place" | "review", targetId: string) {
+  const [target] =
+    targetType === "place"
+      ? await db
+          .select({
+            label: places.name,
+            placeId: places.id,
+            status: places.status,
+          })
+          .from(places)
+          .where(eq(places.id, targetId))
+      : await db
+          .select({
+            label: reviews.body,
+            placeId: reviews.placeId,
+            status: reviews.status,
+          })
+          .from(reviews)
+          .where(eq(reviews.id, targetId));
+  return target;
+}
+
 /** Open reports grouped by what was reported, newest first. */
 export async function getReportQueue(): Promise<ReportItem[]> {
   const open = await db
@@ -68,24 +91,7 @@ export async function getReportQueue(): Promise<ReportItem[]> {
   const items = await Promise.all(
     [...groups.values()].map(async (rows): Promise<ReportItem | null> => {
       const { targetType, targetId } = rows[0];
-      const [target] =
-        targetType === "place"
-          ? await db
-              .select({
-                label: places.name,
-                placeId: places.id,
-                status: places.status,
-              })
-              .from(places)
-              .where(eq(places.id, targetId))
-          : await db
-              .select({
-                label: reviews.body,
-                placeId: reviews.placeId,
-                status: reviews.status,
-              })
-              .from(reviews)
-              .where(eq(reviews.id, targetId));
+      const target = await reportTarget(targetType, targetId);
       if (!target || target.status === "removed") return null;
       return {
         targetType,

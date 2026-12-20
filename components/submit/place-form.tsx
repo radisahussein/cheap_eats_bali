@@ -128,25 +128,21 @@ function useSend(
   return { sending, submit };
 }
 
-/**
- * Step 2: the details. Validated on submit with the same schema the server uses; the person's input is kept on every failure.
- * With `edit`, an admin corrects an existing place: it starts filled in, saves over it and leaves the photos alone.
- */
-export function PlaceForm({
-  point,
-  tileUrl,
-  attribution,
-  photosEnabled,
-  onChangePoint,
-  edit,
-}: {
+interface PlaceFormProps {
   point: LatLng;
   tileUrl: string;
   attribution: string;
   photosEnabled: boolean;
   onChangePoint: () => void;
   edit?: Edit;
-}) {
+}
+
+/**
+ * Step 2: the details. Validated on submit with the same schema the server uses; the person's input is kept on every failure.
+ * With `edit`, an admin corrects an existing place: it starts filled in, saves over it and leaves the photos alone.
+ */
+export function PlaceForm(props: PlaceFormProps) {
+  const { point, edit } = props;
   const t = useTranslations("submit");
   const draft = useDraft(edit?.values ?? EMPTY, point);
   const problems = useProblems();
@@ -161,6 +157,40 @@ export function PlaceForm({
       noValidate
       className="mx-auto w-full max-w-[640px] px-4 pb-32 lg:px-0 lg:pb-16"
     >
+      <ChosenSpot {...props} />
+      <ErrorSummary
+        summaryRef={problems.summary}
+        errors={problems.errors}
+        network={problems.network}
+      />
+      <PlaceFields
+        answers={draft.answers}
+        errors={problems.errors}
+        onChange={change}
+      />
+      {props.photosEnabled && !edit && (
+        <PhotosFieldset
+          items={draft.photos}
+          onChange={draft.setPhotos}
+          onInvalid={() => problems.flag("photos", t("errors.photoInvalid"))}
+          error={problems.errors.photos}
+        />
+      )}
+      <SubmitBar sending={send.sending} edit={Boolean(edit)} />
+    </form>
+  );
+}
+
+/** The spot from step 1 on a small map, with the way back to move it. */
+function ChosenSpot({
+  point,
+  tileUrl,
+  attribution,
+  onChangePoint,
+}: PlaceFormProps) {
+  const t = useTranslations("submit");
+  return (
+    <>
       <MiniMap
         lat={point.lat}
         lng={point.lng}
@@ -178,26 +208,7 @@ export function PlaceForm({
         <MapPin aria-hidden="true" className="size-5" />
         {t("changePoint")}
       </button>
-      <ErrorSummary
-        summaryRef={problems.summary}
-        errors={problems.errors}
-        network={problems.network}
-      />
-      <PlaceFields
-        answers={draft.answers}
-        errors={problems.errors}
-        onChange={change}
-      />
-      {photosEnabled && !edit && (
-        <PhotosFieldset
-          items={draft.photos}
-          onChange={draft.setPhotos}
-          onInvalid={() => problems.flag("photos", t("errors.photoInvalid"))}
-          error={problems.errors.photos}
-        />
-      )}
-      <SubmitBar sending={send.sending} edit={Boolean(edit)} />
-    </form>
+    </>
   );
 }
 

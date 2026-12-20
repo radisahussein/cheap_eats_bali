@@ -12,29 +12,12 @@ export interface ViewerState {
   votedReviewIds: string[];
 }
 
-export async function getViewerState(
+/** What a signed-in visitor did on a place: the tags they added, their reviews and their helpful votes. */
+async function memberMarks(
   placeId: string,
-  userId: string | null,
-  reactorHash: string,
+  userId: string,
   reviewIds: string[],
-): Promise<ViewerState> {
-  const reactions = await db
-    .select({ emoji: placeReactions.emoji })
-    .from(placeReactions)
-    .where(
-      and(
-        eq(placeReactions.placeId, placeId),
-        eq(placeReactions.ipHash, reactorHash),
-      ),
-    );
-  if (!userId) {
-    return {
-      reactions: reactions.map((r) => r.emoji),
-      tags: [],
-      ownReviewIds: [],
-      votedReviewIds: [],
-    };
-  }
+): Promise<Omit<ViewerState, "reactions">> {
   const [tags, own, votes] = await Promise.all([
     db
       .select({ tag: placeTags.tag })
@@ -57,9 +40,29 @@ export async function getViewerState(
           ),
   ]);
   return {
-    reactions: reactions.map((r) => r.emoji),
     tags: tags.map((t) => t.tag),
     ownReviewIds: own.map((r) => r.id),
     votedReviewIds: votes.map((v) => v.id),
   };
+}
+
+export async function getViewerState(
+  placeId: string,
+  userId: string | null,
+  reactorHash: string,
+  reviewIds: string[],
+): Promise<ViewerState> {
+  const reactions = await db
+    .select({ emoji: placeReactions.emoji })
+    .from(placeReactions)
+    .where(
+      and(
+        eq(placeReactions.placeId, placeId),
+        eq(placeReactions.ipHash, reactorHash),
+      ),
+    );
+  const marks = userId
+    ? await memberMarks(placeId, userId, reviewIds)
+    : { tags: [], ownReviewIds: [], votedReviewIds: [] };
+  return { reactions: reactions.map((r) => r.emoji), ...marks };
 }

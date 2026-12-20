@@ -35,22 +35,8 @@ async function signInAs(page: Page, username: string) {
   await page.getByRole("button", { name: new RegExp(`@${username}`) }).click();
 }
 
-// The goal: reviews need sign-in, take 1 to 5 stars, up to 3 emoji tags and optional text; reactions and tags are instant.
-test("reviewing a place: sign in, rate, post, then react and tag", async ({
-  page,
-}, testInfo) => {
-  const username = testInfo.project.name.endsWith("phone")
-    ? "wayan_demo"
-    : "komang_demo";
-  const place = placeFor(username);
-  await page.goto(`/places/${place.id}`);
-
-  // Signed out, the review button leads to sign-in and back.
-  await page.getByRole("link", { name: "Write a review" }).first().click();
-  await expect(page).toHaveURL(/\/sign-in\?redirect_url=%2Fplaces%2F/);
-  await signInAs(page, username);
-  await expect(page).toHaveURL(`/places/${place.id}`);
-
+/** Writes a review: a rating is required, then it posts without the name, and the count and the list take it at once. */
+async function postAnonymousReview(page: Page, username: string) {
   const reviews = page.getByRole("region", { name: /^Reviews/ });
   const heading = reviews.getByRole("heading", { level: 2 });
   const before = Number((await heading.textContent())?.match(/\d+/)?.[0]);
@@ -90,8 +76,10 @@ test("reviewing a place: sign in, rate, post, then react and tag", async ({
   await expect(
     page.getByRole("button", { name: "Write a review" }),
   ).toHaveCount(0);
+}
 
-  // Reactions count at once and a second press takes it back.
+/** A reaction counts at once and a second press takes it back. */
+async function reactAndTakeBack(page: Page) {
   const fire = page.getByRole("button", { name: /^Fire, \d+$/ });
   const count = Number(
     (await fire.getAttribute("aria-label"))?.match(/\d+/)?.[0],
@@ -104,6 +92,26 @@ test("reviewing a place: sign in, rate, post, then react and tag", async ({
   await expect(
     page.getByRole("button", { name: `Fire, ${count}` }),
   ).toHaveAttribute("aria-pressed", "false");
+}
+
+// The goal: reviews need sign-in, take 1 to 5 stars, up to 3 emoji tags and optional text; reactions and tags are instant.
+test("reviewing a place: sign in, rate, post, then react and tag", async ({
+  page,
+}, testInfo) => {
+  const username = testInfo.project.name.endsWith("phone")
+    ? "wayan_demo"
+    : "komang_demo";
+  const place = placeFor(username);
+  await page.goto(`/places/${place.id}`);
+
+  // Signed out, the review button leads to sign-in and back.
+  await page.getByRole("link", { name: "Write a review" }).first().click();
+  await expect(page).toHaveURL(/\/sign-in\?redirect_url=%2Fplaces%2F/);
+  await signInAs(page, username);
+  await expect(page).toHaveURL(`/places/${place.id}`);
+
+  await postAnonymousReview(page, username);
+  await reactAndTakeBack(page);
 
   // Tags: add one from the panel and it shows in its group.
   await page.getByRole("button", { name: "Add tag" }).click();
@@ -116,6 +124,7 @@ test("reviewing a place: sign in, rate, post, then react and tag", async ({
   ).toBeVisible();
 
   // Anyone can report a review; the form closes with a confirmation.
+  const reviews = page.getByRole("region", { name: /^Reviews/ });
   await reviews.getByRole("button", { name: "Report" }).first().click();
   await page.getByRole("radio", { name: "Spam or offensive" }).check();
   await page.getByRole("button", { name: "Send report" }).click();

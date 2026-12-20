@@ -77,6 +77,36 @@ function buildUsers() {
   return [admin, ...regular];
 }
 
+interface SeedReviewer {
+  rating: number;
+  k: number;
+  userId: string;
+  at: Date;
+}
+
+/** Each reviewer reacts to their rating; rated 4 or more, the first reviewer of a very cheap place adds 💯 and the second reviewer 🍽️. */
+function reactionsFor(
+  place: SeedPlace,
+  i: number,
+  placeId: string,
+  reviewers: SeedReviewer[],
+) {
+  return reviewers.flatMap(({ rating, k, userId, at }) => {
+    const emojis = [REACTION_FOR_RATING[rating]];
+    if (k === 0 && rating >= 4 && place.priceRange === "<20k")
+      emojis.push("💯");
+    if (k === 1 && rating >= 4) emojis.push("🍽️");
+    return emojis.map((emoji, e) => ({
+      id: seedId(4, i * 100 + k * 10 + e),
+      placeId,
+      userId,
+      emoji,
+      ipHash: `seed:${userId}`,
+      createdAt: at,
+    }));
+  });
+}
+
 function buildPlace(place: SeedPlace, i: number, userIds: string[]) {
   const id = seedId(2, i + 1);
   const createdAt = day("2026-09-01T04:00:00Z", i * 2);
@@ -97,20 +127,7 @@ function buildPlace(place: SeedPlace, i: number, userIds: string[]) {
       createdAt: at,
     };
   });
-  const reactionRows = reviewers.flatMap(({ rating, k, userId, at }) => {
-    const emojis = [REACTION_FOR_RATING[rating]];
-    if (k === 0 && rating >= 4 && place.priceRange === "<20k")
-      emojis.push("💯");
-    if (k === 1 && rating >= 4) emojis.push("🍽️");
-    return emojis.map((emoji, e) => ({
-      id: seedId(4, i * 100 + k * 10 + e),
-      placeId: id,
-      userId,
-      emoji,
-      ipHash: `seed:${userId}`,
-      createdAt: at,
-    }));
-  });
+  const reactionRows = reactionsFor(place, i, id, reviewers);
   // The first tag comes from every reviewer, the rest from one, so tag counts differ.
   const tagRows = place.tags.flatMap((tag, j) =>
     reviewers

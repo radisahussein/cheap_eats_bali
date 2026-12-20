@@ -160,24 +160,7 @@ function PinSheet({
   return (
     <div className="absolute inset-x-0 bottom-0 z-[1100] rounded-t-lg bg-surface p-4 pb-[calc(16px+env(safe-area-inset-bottom))] shadow-sheet lg:inset-x-auto lg:bottom-6 lg:left-6 lg:w-[400px] lg:rounded-lg lg:pb-4">
       <p className="text-base">{t("instruction")}</p>
-      {farOut && (
-        <p
-          id="pin-zoom-hint"
-          className="mt-2 flex items-center gap-2 text-sm text-muted"
-        >
-          <ZoomIn aria-hidden="true" className="size-4 shrink-0" />
-          {t("zoomIn")}
-        </p>
-      )}
-      {outside && (
-        <p
-          role="alert"
-          className="mt-2 flex items-center gap-2 text-sm text-danger"
-        >
-          <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
-          {t("outsideBali")}
-        </p>
-      )}
+      <PinNotes farOut={farOut} outside={outside} />
       <div className="mt-4 flex gap-2">
         <button
           type="button"
@@ -198,5 +181,32 @@ function PinSheet({
         </button>
       </div>
     </div>
+  );
+}
+
+/** Why Use this point is waiting, or why the last spot was refused. */
+function PinNotes({ farOut, outside }: { farOut: boolean; outside: boolean }) {
+  const t = useTranslations("submit");
+  return (
+    <>
+      {farOut && (
+        <p
+          id="pin-zoom-hint"
+          className="mt-2 flex items-center gap-2 text-sm text-muted"
+        >
+          <ZoomIn aria-hidden="true" className="size-4 shrink-0" />
+          {t("zoomIn")}
+        </p>
+      )}
+      {outside && (
+        <p
+          role="alert"
+          className="mt-2 flex items-center gap-2 text-sm text-danger"
+        >
+          <CircleAlert aria-hidden="true" className="size-4 shrink-0" />
+          {t("outsideBali")}
+        </p>
+      )}
+    </>
   );
 }

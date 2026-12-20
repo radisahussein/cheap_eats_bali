@@ -30,9 +30,8 @@ export function BandStart() {
   );
 }
 
-function SearchField() {
-  const t = useTranslations("search");
-  const id = useId();
+/** The typed query: replaced when something else changes the search, and sent after a typing pause. */
+function useTypedSearch() {
   const input = useRef<HTMLInputElement>(null);
   const { filters, apply, sendSearch } = usePlaceFilters();
   const [text, setText] = useState(filters.q);
@@ -62,15 +61,33 @@ function SearchField() {
     return () => clearTimeout(timer);
   }, [text]);
 
+  function submit() {
+    sent.current = text.trim();
+    sendSearch(text.trim());
+    // Closing the phone's keyboard uncovers the results the search opens.
+    input.current?.blur();
+  }
+
+  function clear() {
+    setText("");
+    search("");
+    input.current?.focus();
+  }
+
+  return { input, text, setText, submit, clear };
+}
+
+function SearchField() {
+  const t = useTranslations("search");
+  const id = useId();
+  const { input, text, setText, submit, clear } = useTypedSearch();
+
   return (
     <search className="relative min-w-0 flex-1 lg:w-[440px] lg:flex-none">
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          sent.current = text.trim();
-          sendSearch(text.trim());
-          // Closing the phone's keyboard uncovers the results the search opens.
-          input.current?.blur();
+          submit();
         }}
       >
         <label htmlFor={id} className="sr-only">
@@ -95,11 +112,7 @@ function SearchField() {
           <button
             type="button"
             aria-label={t("clear")}
-            onClick={() => {
-              setText("");
-              search("");
-              input.current?.focus();
-            }}
+            onClick={clear}
             className="absolute top-0 right-0 flex size-11 items-center justify-center rounded-md text-muted"
           >
             <X aria-hidden="true" className="size-5" />

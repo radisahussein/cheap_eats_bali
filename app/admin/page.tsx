@@ -6,10 +6,13 @@ import { FlashToast } from "@/components/place/flash-toast";
 import { Tabs } from "@/components/ui/tabs";
 import { requireAdmin } from "@/lib/auth";
 import {
+  type AdminPlace,
+  type AdminUser,
   getAdminPlaces,
   getAdminStats,
   getAdminUsers,
   getReportQueue,
+  type ReportItem,
 } from "@/lib/queries/admin";
 
 export default async function AdminPage({
@@ -38,31 +41,57 @@ export default async function AdminPage({
       </h1>
       <StatsLine stats={stats} />
       <div className="mt-6">
-        <Tabs
-          initial={q ? "places" : "reports"}
-          tabs={[
-            {
-              id: "reports",
-              label: t("tabReports"),
-              count: reports.length,
-              content: <ReportQueue items={reports} />,
-            },
-            {
-              id: "places",
-              label: t("tabPlaces"),
-              count: places.length,
-              content: <PlaceManager places={places} query={q} />,
-            },
-            {
-              id: "users",
-              label: t("tabUsers"),
-              count: users.length,
-              content: <UserManager users={users} currentUserId={admin.id} />,
-            },
-          ]}
+        <AdminTabs
+          q={q}
+          reports={reports}
+          places={places}
+          users={users}
+          adminId={admin.id}
         />
       </div>
     </main>
+  );
+}
+
+/** Reports open first, or Places while a place search is in the address. */
+async function AdminTabs({
+  q,
+  reports,
+  places,
+  users,
+  adminId,
+}: {
+  q: string;
+  reports: ReportItem[];
+  places: AdminPlace[];
+  users: AdminUser[];
+  adminId: string;
+}) {
+  const t = await getTranslations("admin");
+  return (
+    <Tabs
+      initial={q ? "places" : "reports"}
+      tabs={[
+        {
+          id: "reports",
+          label: t("tabReports"),
+          count: reports.length,
+          content: <ReportQueue items={reports} />,
+        },
+        {
+          id: "places",
+          label: t("tabPlaces"),
+          count: places.length,
+          content: <PlaceManager places={places} query={q} />,
+        },
+        {
+          id: "users",
+          label: t("tabUsers"),
+          count: users.length,
+          content: <UserManager users={users} currentUserId={adminId} />,
+        },
+      ]}
+    />
   );
 }
 
