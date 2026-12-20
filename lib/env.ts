@@ -96,3 +96,5 @@ export const env = parseEnv(process.env);
 export const authMode = getAuthMode(env);
 /** Without DATABASE_URL the app runs on a built-in database filled with made-up sample places. */
 export const usesSampleData = !env.DATABASE_URL;
+/** Photo uploads need all three Cloudinary values; without them the submit form hides its photo field. */
+export const usesCloudinary = Boolean(env.CLOUDINARY_API_SECRET);

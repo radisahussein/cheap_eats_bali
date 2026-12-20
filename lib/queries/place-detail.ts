@@ -1,0 +1,145 @@
+import { and, count, desc, eq, inArray, isNull } from "drizzle-orm";
+import type {
+  Category,
+  Cuisine,
+  PlaceStatus,
+  PlaceTag,
+  PriceRange,
+} from "../constants";
+import { db } from "../db";
+import {
+  placeImages,
+  places,
+  placeTags,
+  reviews,
+  reviewVotes,
+  users,
+} from "../db/schema";
+
+export interface ReviewItem {
+  id: string;
+  rating: number;
+  body: string | null;
+  emojiTags: string[];
+  createdAt: Date;
+  /** Null for an anonymous review, so the name never leaves the server. */
+  author: { username: string; avatarUrl: string | null } | null;
+  helpful: number;
+  photos: string[];
+}
+
+export interface PlaceDetail {
+  id: string;
+  name: string;
+  description: string;
+  lat: number;
+  lng: number;
+  area: string;
+  category: Category;
+  priceRange: PriceRange;
+  priceNotes: string | null;
+  cuisineTags: Cuisine[];
+  /** Removed places are never returned. */
+  status: Exclude<PlaceStatus, "removed">;
+  createdAt: Date;
+  submitter: { username: string; avatarUrl: string | null } | null;
+  rating: number | null;
+  reviewCount: number;
+  photos: { id: string; url: string }[];
+  tags: { tag: PlaceTag; count: number }[];
+  /** Most helpful first, then newest. */
+  reviews: ReviewItem[];
+}
+
+async function reviewItems(placeId: string): Promise<ReviewItem[]> {
+  const rows = await db
+    .select({
+      id: reviews.id,
+      rating: reviews.rating,
+      body: reviews.body,
+      emojiTags: reviews.emojiTags,
+      createdAt: reviews.createdAt,
+      isAnonymous: reviews.isAnonymous,
+      username: users.username,
+      avatarUrl: users.avatarUrl,
+      helpful: count(reviewVotes.id),
+    })
+    .from(reviews)
+    .leftJoin(users, eq(users.id, reviews.userId))
+    .leftJoin(reviewVotes, eq(reviewVotes.reviewId, reviews.id))
+    .where(and(eq(reviews.placeId, placeId), eq(reviews.status, "active")))
+    .groupBy(reviews.id, users.id)
+    .orderBy(desc(count(reviewVotes.id)), desc(reviews.createdAt));
+  const images =
+    rows.length === 0
+      ? []
+      : await db
+          .select({ reviewId: placeImages.reviewId, url: placeImages.url })
+          .from(placeImages)
+          .where(
+            inArray(
+              placeImages.reviewId,
+              rows.map((row) => row.id),
+            ),
+          );
+  return rows.map(({ username, avatarUrl, isAnonymous, ...row }) => ({
+    ...row,
+    emojiTags: row.emojiTags ?? [],
+    author: username && !isAnonymous ? { username, avatarUrl } : null,
+    photos: images.filter((i) => i.reviewId === row.id).map((i) => i.url),
+  }));
+}
+
+/** Everything the place page shows; null when the place is missing or removed. */
+export async function getPlaceDetail(id: string): Promise<PlaceDetail | null> {
+  const [row] = await db
+    .select({
+      place: places,
+      submitter: users.username,
+      submitterAvatar: users.avatarUrl,
+    })
+    .from(places)
+    .leftJoin(users, eq(users.id, places.submittedBy))
+    .where(eq(places.id, id))
+    .limit(1);
+  if (!row) return null;
+  const { place } = row;
+  const { status } = place;
+  if (status === "removed") return null;
+  const [reviewList, photos, tags] = await Promise.all([
+    reviewItems(id),
+    db
+      .select({ id: placeImages.id, url: placeImages.url })
+      .from(placeImages)
+      .where(and(eq(placeImages.placeId, id), isNull(placeImages.reviewId)))
+      .orderBy(placeImages.createdAt),
+    db
+      .select({ tag: placeTags.tag, count: count() })
+      .from(placeTags)
+      .where(eq(placeTags.placeId, id))
+      .groupBy(placeTags.tag),
+  ]);
+  const ratingSum = reviewList.reduce((sum, r) => sum + r.rating, 0);
+  return {
+    id: place.id,
+    name: place.name,
+    description: place.description,
+    lat: Number(place.lat),
+    lng: Number(place.lng),
+    area: place.area,
+    category: place.category,
+    priceRange: place.priceRange,
+    priceNotes: place.priceNotes,
+    cuisineTags: (place.cuisineTags ?? []) as Cuisine[],
+    status,
+    createdAt: place.createdAt,
+    submitter: row.submitter
+      ? { username: row.submitter, avatarUrl: row.submitterAvatar }
+      : null,
+    rating: reviewList.length > 0 ? ratingSum / reviewList.length : null,
+    reviewCount: reviewList.length,
+    photos,
+    tags,
+    reviews: reviewList,
+  };
+}

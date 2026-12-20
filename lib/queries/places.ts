@@ -152,18 +152,3 @@ export async function listAreas(): Promise<string[]> {
     .orderBy(asc(places.area));
   return rows.map((row) => row.area);
 }
-
-export async function findActivePlace(id: string) {
-  const [place] = await db
-    .select({
-      id: places.id,
-      name: places.name,
-      area: places.area,
-      category: places.category,
-      priceRange: places.priceRange,
-    })
-    .from(places)
-    .where(and(eq(places.id, id), eq(places.status, "active")))
-    .limit(1);
-  return place ?? null;
-}

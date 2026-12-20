@@ -1,14 +1,10 @@
 "use client";
 
-import {
-  type LatLngBounds,
-  type LatLngBoundsExpression,
-  type Map as LeafletMap,
-  point,
-} from "leaflet";
+import { type LatLngBounds, type Map as LeafletMap, point } from "leaflet";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, TileLayer, useMap, useMapEvents } from "react-leaflet";
-import { BALI_BOUNDS, MAP_MAX_ZOOM, type PriceRange } from "@/lib/constants";
+import { MAP_MAX_ZOOM, type PriceRange } from "@/lib/constants";
+import { ISLAND, LIMIT } from "./bounds";
 import { Markers, UserDot } from "./map-markers";
 import { prefersReducedMotion } from "./motion";
 
@@ -47,14 +43,6 @@ export interface MapCanvasProps {
   onTilesFailing: (failing: boolean) => void;
 }
 
-const ISLAND: LatLngBoundsExpression = [
-  [BALI_BOUNDS.south, BALI_BOUNDS.west],
-  [BALI_BOUNDS.north, BALI_BOUNDS.east],
-];
-const LIMIT: LatLngBoundsExpression = [
-  [BALI_BOUNDS.south - 0.1, BALI_BOUNDS.west - 0.1],
-  [BALI_BOUNDS.north + 0.1, BALI_BOUNDS.east + 0.1],
-];
 const ISLAND_PADDING = 16;
 // A few failed tiles happen on any flaky connection; more than this means the map is not loading.
 const FAILED_TILE_LIMIT = 3;

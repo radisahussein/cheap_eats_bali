@@ -87,15 +87,29 @@
 
 ### Left for later parts
 
-- `/places/[id]` is a stub; Phase 3 builds the place page.
-- Cuisines in `placeSchema` are not yet checked against `CUISINES` (Phase 3, submission).
 - OpenStreetMap's public tile server is for light use; choose a tile provider before a public launch.
 
 ---
 
-## Phase 3: Place Submission & Detail 🔜 NEXT
+## Phase 3: Place Submission & Detail ✅ DONE
 
-- Place detail page at `/places/[id]` (the map preview already links there), place submission flow.
+### What was done
+
+- `/places/[id]`: photos (swipeable strip, full-size viewer) or a category panel, details, price tag, the price board, tags grouped and sorted by count, the rating, reviews sorted by upvotes, a static map, directions and share, `generateMetadata`, a loading skeleton, and not-found and "being reviewed" pages for missing, removed and flagged places.
+- `/submit` (sign-in required): pick the spot by moving the map under a fixed pin or with the current location, then name, type, area, price range, price list, cuisines, description and photos. Zod validates on the client and the server, which names the fields at fault. The server action checks the session, writes the place live and the form opens its page with a toast. Arcjet covers the action through `proxy.ts`, like every mutation.
+- Photos use Cloudinary signed uploads (`signPhotoUpload`, then a direct upload from the browser) when the three Cloudinary variables are set; otherwise the field says it is not set up.
+- `placeSchema` now checks `area` against `AREAS` and cuisines against `CUISINES`.
+
+### What was verified
+
+- Integration tests for the place server action and the place query, unit tests for tag grouping, signing, uploading and the schemas, a component test for the form, and Playwright tests for sign-in, pin, details, new place page, the seeded place page and the not-found page.
+
+### Left for the next part
+
+- Empty slots (`data-slot` attributes) on the place page for the review button and form, reactions, the tag editor, helpful and report buttons, and the report link.
+- Usernames are plain text until the profile pages exist.
+- A missing place returns HTTP 200 with the not-found page and a `noindex` tag, because `loading.tsx` makes the page stream.
+- A rate-limited submit shows the generic "couldn't send" message: Arcjet answers in `proxy.ts` before the action runs, so the form cannot tell it from a network error.
 
 ---
 
@@ -103,7 +117,7 @@
 
 | Phase | Focus | Status |
 |-------|-------|--------|
-| 3 | Place Submission & Detail | Pending |
+| 3 | Place Submission & Detail | Done |
 | 4 | Reviews, Reactions, Tags & Votes | Pending |
 | 5 | User Profiles | Pending |
 | 6 | Admin Dashboard | Pending |

@@ -4,6 +4,7 @@ import { ArrowLeft, Navigation, Share2, X } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import type { Ref } from "react";
+import { PriceBoardRows } from "@/components/place/price-board-rows";
 import { PriceTag } from "@/components/place/price-tag";
 import { Rating } from "@/components/place/rating";
 import { usePlaceText } from "@/components/place/use-place-text";
@@ -77,22 +78,9 @@ export function PlacePreview({
       </div>
 
       {board.length > 0 ? (
-        <ul className="mt-4">
-          {board.slice(0, BOARD_ROWS).map((row, index) => (
-            <li
-              // biome-ignore lint/suspicious/noArrayIndexKey: price lines can repeat, and the list never reorders.
-              key={index}
-              className="flex items-baseline gap-3 border-b border-dashed border-line py-[3px] text-md"
-            >
-              <span className="min-w-0 flex-1">{row.item}</span>
-              {row.price && (
-                <span className="font-semibold whitespace-nowrap tabular">
-                  {row.price}
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
+        <div className="mt-4">
+          <PriceBoardRows rows={board.slice(0, BOARD_ROWS)} />
+        </div>
       ) : (
         <p className="mt-4 text-sm text-muted">{t("noPrices")}</p>
       )}

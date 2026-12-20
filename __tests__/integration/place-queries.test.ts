@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { places, reviews } from "@/lib/db/schema";
 import { buildSeed } from "@/lib/db/seed";
-import { findActivePlace, listAreas, listPlaces } from "@/lib/queries/places";
+import { listAreas, listPlaces } from "@/lib/queries/places";
 import { NO_FILTERS, type PlaceFilters } from "@/lib/validations/place-filters";
 
 const seed = buildSeed();
@@ -158,16 +158,6 @@ describe("places under review or removed", () => {
     expect(all).not.toContain(removed.name);
     expect(all).not.toContain(flagged.name);
     expect(await listAreas()).not.toContain("Negara");
-    expect(await findActivePlace(removed.id)).toBeNull();
-    expect(await findActivePlace(flagged.id)).toBeNull();
-  });
-
-  it("finds an active place by id", async () => {
-    const pepes = seed.places.find((p) => p.name === "Warung Pepes Mbok Rai");
-    expect(await findActivePlace(pepes?.id ?? "")).toMatchObject({
-      name: "Warung Pepes Mbok Rai",
-      area: "Sanur",
-    });
   });
 
   it("counts only active reviews in the rating", async () => {

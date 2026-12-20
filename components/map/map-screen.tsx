@@ -17,6 +17,7 @@ import { Toast, type ToastMessage } from "@/components/ui/toast";
 import { INTRO_COOKIE } from "@/lib/constants";
 import { distanceKm, formatDistance } from "@/lib/geo";
 import type { MapPlace } from "@/lib/queries/places";
+import { sharePlace } from "@/lib/share";
 import { ChipRow } from "./chip-row";
 import { usePlaceFilters } from "./filters-context";
 import type { MapPin, UserLocation } from "./map-canvas";
@@ -225,21 +226,10 @@ export function MapScreen({
 
   async function share() {
     if (!selected) return;
-    const url = `${window.location.origin}/places/${selected.id}`;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: selected.name, url });
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") {
-          return;
-        }
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url);
+    const outcome = await sharePlace(selected);
+    if (outcome === "copied") {
       setToast({ tone: "status", text: tPreview("linkCopied") });
-    } catch {
+    } else if (outcome === "failed") {
       setToast({ tone: "alert", text: tPreview("copyFailed") });
     }
   }

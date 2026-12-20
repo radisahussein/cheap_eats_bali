@@ -100,6 +100,33 @@ export const CUISINES = [
 ] as const;
 export type Cuisine = (typeof CUISINES)[number];
 
+/** Where a place can be located: the submit form's area list and the map's area names. */
+export const AREAS = [
+  "Amed",
+  "Bangli",
+  "Candidasa",
+  "Canggu",
+  "Denpasar",
+  "Gianyar",
+  "Jimbaran",
+  "Kerobokan",
+  "Kintamani",
+  "Klungkung",
+  "Kuta",
+  "Legian",
+  "Lovina",
+  "Negara",
+  "Nusa Dua",
+  "Pecatu",
+  "Sanur",
+  "Seminyak",
+  "Singaraja",
+  "Tabanan",
+  "Ubud",
+  "Uluwatu",
+] as const;
+export type Area = (typeof AREAS)[number];
+
 /** The minimum average ratings the map filter offers. */
 export const MIN_RATINGS = [3, 4, 4.5] as const;
 export type MinRating = (typeof MIN_RATINGS)[number];
@@ -136,3 +163,9 @@ export const MAP_MAX_ZOOM = 19;
 
 /** Opens the phone's maps app (or Google Maps on a computer) at a coordinate. */
 export const DIRECTIONS_URL = "https://www.google.com/maps/search/?api=1";
+
+export const MAX_PLACE_PHOTOS = 5;
+export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+export const PHOTO_FORMATS = ["jpg", "png", "webp"] as const;
+/** Where signed uploads for places land in Cloudinary. */
+export const CLOUDINARY_FOLDER = "cheap-eats/places";

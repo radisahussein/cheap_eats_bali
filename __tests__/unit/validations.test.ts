@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { flagSchema } from "@/lib/validations/flag";
-import { placeSchema, placeTagSchema } from "@/lib/validations/place";
+import {
+  failedFields,
+  placeSchema,
+  placeTagSchema,
+  submitPlaceSchema,
+} from "@/lib/validations/place";
 import { reactionSchema, reviewSchema } from "@/lib/validations/review";
 
 const place = {
@@ -41,6 +46,54 @@ describe("placeSchema", () => {
     expect(placeSchema.safeParse(huge).success).toBe(false);
     const blankTag = { ...place, cuisineTags: [" "] };
     expect(placeSchema.safeParse(blankTag).success).toBe(false);
+  });
+});
+
+describe("submitPlaceSchema", () => {
+  const photo = {
+    publicId: "cheap-eats/places/a",
+    url: "https://res.cloudinary.com/demo/image/upload/a.jpg",
+  };
+
+  it("accepts a known area, known cuisines and up to five photos", () => {
+    const photos = Array.from({ length: 5 }, () => photo);
+    const input = { ...place, cuisineTags: ["bali", "ayam"], photos };
+    expect(submitPlaceSchema.safeParse(input).success).toBe(true);
+    expect(
+      submitPlaceSchema.safeParse({ ...input, photos: [...photos, photo] })
+        .success,
+    ).toBe(false);
+  });
+
+  it("rejects an area or cuisine the app does not list, and a photo that is not https", () => {
+    expect(
+      submitPlaceSchema.safeParse({ ...place, area: "Jakarta" }).success,
+    ).toBe(false);
+    expect(
+      submitPlaceSchema.safeParse({ ...place, cuisineTags: ["pizza"] }).success,
+    ).toBe(false);
+    const insecure = { ...photo, url: "http://res.cloudinary.com/demo/a.jpg" };
+    expect(
+      submitPlaceSchema.safeParse({ ...place, photos: [insecure] }).success,
+    ).toBe(false);
+  });
+
+  it("names failed fields in form order, with both coordinates as one location", () => {
+    const result = submitPlaceSchema.safeParse({
+      ...place,
+      lat: 1,
+      lng: 1,
+      description: "short",
+      name: "",
+      priceRange: "free",
+    });
+    if (result.success) throw new Error("should fail");
+    expect(failedFields(result.error)).toEqual([
+      "location",
+      "name",
+      "priceRange",
+      "description",
+    ]);
   });
 });
 

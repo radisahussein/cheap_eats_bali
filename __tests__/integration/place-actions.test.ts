@@ -1,0 +1,146 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { CLOUDINARY_FOLDER, DEMO_USER_COOKIE } from "@/lib/constants";
+import { buildSeed } from "@/lib/db/seed";
+
+const jar = new Map<string, string>();
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    get: (name: string) =>
+      jar.has(name) ? { name, value: jar.get(name) } : undefined,
+  }),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+
+const member = buildSeed().users.find((u) => u.role === "user");
+if (!member) throw new Error("The seed needs a member");
+
+// The goal: a signed-in person adds a place that goes live at once, validated on the server.
+const input = {
+  name: "  Warung Nasi Ibu Made  ",
+  description: "Nasi campur dengan sambal matah, ramai saat makan siang.",
+  lat: -8.6481,
+  lng: 115.1385,
+  area: "Canggu",
+  category: "warung",
+  priceRange: "<20k",
+  priceNotes: "Nasi campur ayam 15rb\nEs teh 4rb",
+  cuisineTags: ["bali", "ayam"],
+};
+
+async function load(env: Record<string, string> = {}) {
+  vi.resetModules();
+  vi.stubEnv("__NEXT_EXPERIMENTAL_AUTH_INTERRUPTS", "true");
+  for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
+  return {
+    actions: await import("@/lib/actions/places"),
+    detail: await import("@/lib/queries/place-detail"),
+    list: await import("@/lib/queries/places"),
+    filters: await import("@/lib/validations/place-filters"),
+  };
+}
+
+beforeEach(() => {
+  jar.clear();
+  vi.unstubAllEnvs();
+});
+
+describe("submitPlace", () => {
+  it("sends a signed-out person to sign in and writes nothing", async () => {
+    const { actions, list, filters } = await load();
+    const before = (await list.listPlaces(filters.NO_FILTERS)).length;
+    await expect(actions.submitPlace(input)).rejects.toMatchObject({
+      digest: expect.stringMatching(/^NEXT_REDIRECT;.*;\/sign-in;/),
+    });
+    expect(await list.listPlaces(filters.NO_FILTERS)).toHaveLength(before);
+  });
+
+  it("writes the place live under the signed-in person, with the name trimmed", async () => {
+    jar.set(DEMO_USER_COOKIE, member.id);
+    const { actions, detail, list, filters } = await load();
+    const result = await actions.submitPlace(input);
+    if (!result.success) throw new Error(result.error);
+    const place = await detail.getPlaceDetail(result.data.id);
+    expect(place).toMatchObject({
+      name: "Warung Nasi Ibu Made",
+      status: "active",
+      priceNotes: "Nasi campur ayam 15rb\nEs teh 4rb",
+      cuisineTags: ["bali", "ayam"],
+      photos: [],
+    });
+    expect(place?.submitter?.username).toBe(member.username);
+    const onMap = await list.listPlaces(filters.NO_FILTERS);
+    expect(onMap.map((p) => p.id)).toContain(result.data.id);
+  });
+
+  it("names every invalid field and writes nothing for a pin outside Bali", async () => {
+    jar.set(DEMO_USER_COOKIE, member.id);
+    const { actions, list, filters } = await load();
+    const before = (await list.listPlaces(filters.NO_FILTERS)).length;
+    const result = await actions.submitPlace({
+      ...input,
+      lat: -6.2,
+      lng: 106.8,
+      name: "x",
+      description: "short",
+      area: "Jakarta",
+    });
+    expect(result).toMatchObject({
+      success: false,
+      fields: ["location", "name", "area", "description"],
+    });
+    expect(await list.listPlaces(filters.NO_FILTERS)).toHaveLength(before);
+  });
+
+  it("refuses photos when Cloudinary is not set up or the address is not from this app's upload", async () => {
+    jar.set(DEMO_USER_COOKIE, member.id);
+    const photo = {
+      publicId: `${CLOUDINARY_FOLDER}/abc`,
+      url: "https://res.cloudinary.com/demo/image/upload/abc.jpg",
+    };
+    const off = await load();
+    expect(
+      await off.actions.submitPlace({ ...input, photos: [photo] }),
+    ).toMatchObject({ success: false });
+
+    const on = await load({
+      NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: "demo",
+      CLOUDINARY_API_KEY: "123456",
+      CLOUDINARY_API_SECRET: "secret",
+    });
+    const foreign = { ...photo, url: "https://evil.example/abc.jpg" };
+    expect(
+      await on.actions.submitPlace({ ...input, photos: [foreign] }),
+    ).toMatchObject({ success: false });
+    const saved = await on.actions.submitPlace({ ...input, photos: [photo] });
+    if (!saved.success) throw new Error(saved.error);
+    const place = await on.detail.getPlaceDetail(saved.data.id);
+    expect(place?.photos.map((p) => p.url)).toEqual([photo.url]);
+  });
+});
+
+describe("signPhotoUpload", () => {
+  it("signs for a signed-in person only when Cloudinary is set up", async () => {
+    jar.set(DEMO_USER_COOKIE, member.id);
+    const off = await load();
+    expect(await off.actions.signPhotoUpload()).toMatchObject({
+      success: false,
+    });
+    const on = await load({
+      NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: "demo",
+      CLOUDINARY_API_KEY: "123456",
+      CLOUDINARY_API_SECRET: "secret",
+    });
+    const result = await on.actions.signPhotoUpload();
+    if (!result.success) throw new Error(result.error);
+    expect(result.data).toMatchObject({
+      cloudName: "demo",
+      apiKey: "123456",
+      folder: CLOUDINARY_FOLDER,
+    });
+    expect(result.data.signature).toMatch(/^[0-9a-f]{40}$/);
+    jar.clear();
+    await expect(on.actions.signPhotoUpload()).rejects.toMatchObject({
+      digest: expect.stringMatching(/^NEXT_REDIRECT/),
+    });
+  });
+});
