@@ -34,30 +34,21 @@ export function MapControls({
         <LocateIcon aria-hidden="true" className="size-5" />
       </button>
       <div className="absolute right-4 bottom-10 z-[1000] flex flex-col gap-2 max-lg:hidden">
-        <button
-          type="button"
-          onClick={onLocate}
-          aria-label={t("locate")}
-          className={square}
-        >
-          <LocateIcon aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          onClick={onZoomIn}
-          aria-label={t("zoomIn")}
-          className={square}
-        >
-          <Plus aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          onClick={onZoomOut}
-          aria-label={t("zoomOut")}
-          className={square}
-        >
-          <Minus aria-hidden="true" />
-        </button>
+        {[
+          { label: t("locate"), onPress: onLocate, Icon: LocateIcon },
+          { label: t("zoomIn"), onPress: onZoomIn, Icon: Plus },
+          { label: t("zoomOut"), onPress: onZoomOut, Icon: Minus },
+        ].map(({ label, onPress, Icon }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={onPress}
+            aria-label={label}
+            className={square}
+          >
+            <Icon aria-hidden="true" />
+          </button>
+        ))}
       </div>
     </>
   );

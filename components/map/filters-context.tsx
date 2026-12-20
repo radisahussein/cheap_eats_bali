@@ -8,6 +8,7 @@ import {
   useCallback,
   useMemo,
   useOptimistic,
+  useState,
   useTransition,
 } from "react";
 import {
@@ -24,6 +25,9 @@ interface FiltersState {
   /** True while the server ranks the places for the newest filters. */
   pending: boolean;
   apply: (next: PlaceFilters) => void;
+  /** Counts searches the visitor sent with Enter, which ask to see the results. */
+  searchesSent: number;
+  sendSearch: (q: string) => void;
 }
 
 const FiltersContext = createContext<FiltersState | null>(null);
@@ -38,6 +42,7 @@ export function PlaceFiltersProvider({ children }: { children: ReactNode }) {
   const committed = useMemo(() => parsePlaceFilters(params), [params]);
   const [filters, setOptimistic] = useOptimistic(committed);
   const [pending, startTransition] = useTransition();
+  const [searchesSent, setSearchesSent] = useState(0);
 
   const apply = useCallback(
     (next: PlaceFilters) =>
@@ -50,9 +55,17 @@ export function PlaceFiltersProvider({ children }: { children: ReactNode }) {
     [router, setOptimistic],
   );
 
+  const sendSearch = useCallback(
+    (q: string) => {
+      if (q !== filters.q) apply({ ...filters, q });
+      setSearchesSent((count) => count + 1);
+    },
+    [filters, apply],
+  );
+
   const value = useMemo(
-    () => ({ committed, filters, pending, apply }),
-    [committed, filters, pending, apply],
+    () => ({ committed, filters, pending, apply, searchesSent, sendSearch }),
+    [committed, filters, pending, apply, searchesSent, sendSearch],
   );
   return <FiltersContext value={value}>{children}</FiltersContext>;
 }

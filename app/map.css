@@ -6,11 +6,15 @@
 
 /*
  * Leaflet blends tiles with plus-lighter, which in Chromium adds two tiles together where they meet at
- * the quarter-step zooms (zoomSnap 0.25) and draws light lines across the map. Normal blending leaves
- * no visible seam at those zooms.
+ * the quarter-step zooms (zoomSnap 0.25) and draws light lines across the map; normal blending does
+ * not. Tiles also sit at fractional positions there and while zooming, and on 2x screens the rounding
+ * can leave a hairline of the ground between two tiles. Growing each 256px tile by half a pixel to the
+ * right and down covers it; Leaflet sets the tile's size and transform inline, but not its scale.
  */
 .leaflet-container img.leaflet-tile {
   mix-blend-mode: normal;
+  scale: calc(256.5 / 256);
+  transform-origin: 0 0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,14 +26,17 @@
 
 .leaflet-container .leaflet-control-attribution {
   margin: 0;
-  padding: 2px 8px;
+  padding: 0 8px;
   font-size: var(--text-xs);
   line-height: var(--text-xs--line-height);
   color: var(--text-muted);
   background: color-mix(in srgb, var(--surface) 85%, transparent);
 }
 
+/* Each link is a 24px tall target, the WCAG minimum, without making the bar taller. */
 .leaflet-control-attribution a {
+  display: inline-block;
+  padding-block: 4px;
   color: var(--brand-text);
 }
 

@@ -28,19 +28,22 @@
     "placesInView": "{count, plural, one {# place in view} other {# places in view}}",
     "sortShort": "Sort: most recommended first",
     "sort": "Most recommended first",
+    "sortNearShort": "Sort: nearest first",
+    "sortNear": "Nearest first",
     "add": "Add",
     "missingPlace": "Your regular warung isn't here yet? Add it.",
     "emptyTitle": "No places here yet.",
     "emptyBody": "Know a good, cheap warung? Be the first to add it.",
     "searchResults": "{count, plural, one {# result} other {# results}} for “{query}”",
+    "showResults": "Show {count, plural, one {# result} other {# results}} for “{query}”",
     "showMap": "Map",
     "loadingPlaces": "Loading places...",
     "skipToList": "Skip to the list of places",
     "noMatchTitle": "No places match.",
     "removeFilter": "Remove filter: {name}",
     "clearAllFilters": "Clear all filters",
-    "noSearchTitle": "No “{query}” on the map yet.",
-    "noSearchBody": "Try another dish or area, or add the place."
+    "noSearchBody": "Search looks across all of Bali. Try one of these:",
+    "noSearchAdd": "Know the place? Add it to the map."
   },
   "signIn": {
     "headline": "Good food, warung prices.",
@@ -131,6 +134,7 @@
     "offline": "The map can't load. Are you offline?",
     "locationDenied": "Location access is blocked. Turn it on in your browser settings, or move the map yourself.",
     "locationFailed": "Your location couldn't be found. Move the map yourself.",
+    "outsideBali": "You're outside Bali, so the map shows all places.",
     "miniMap": "Map showing where this place is"
   },
   "filters": {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { distanceKm, formatDistance } from "@/lib/geo";
+import { distanceKm, formatDistance, nearestFirst } from "@/lib/geo";
 
 // Design direction: list rows and the preview show the distance once the visitor's location is known.
 describe("distanceKm", () => {
@@ -28,5 +28,27 @@ describe("formatDistance", () => {
 
   it("shows whole kilometres from 10 km", () => {
     expect(formatDistance(23.6, "en")).toBe("24 km");
+  });
+});
+
+// Design critique, Near me: while the visitor's location is known the list reads nearest first,
+// and the map shows them with the nearest places.
+describe("nearestFirst", () => {
+  it("orders sample places from a spot in Canggu by how far they are", () => {
+    const canggu = { lat: -8.6478, lng: 115.1385 };
+    const places = [
+      { name: "Pecel Lele Lampu Kuning", lat: -8.54, lng: 115.125 },
+      { name: "Dapur Ikan Pantai Barat", lat: -8.682, lng: 115.164 },
+      { name: "Kedai Kopi Sawah Pagi", lat: -8.647, lng: 115.146 },
+      { name: "Warung Nasi Sambal Kebun", lat: -8.643, lng: 115.142 },
+      { name: "Bakso Gerobak Pak Darto", lat: -8.636, lng: 115.15 },
+    ];
+    expect(nearestFirst(canggu, places).map((place) => place.name)).toEqual([
+      "Warung Nasi Sambal Kebun",
+      "Kedai Kopi Sawah Pagi",
+      "Bakso Gerobak Pak Darto",
+      "Dapur Ikan Pantai Barat",
+      "Pecel Lele Lampu Kuning",
+    ]);
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef } from "react";
+import { type RefObject, useCallback, useEffect, useRef } from "react";
 import type { MapPlace } from "@/lib/queries/places";
 
 const PARAM = "place";
@@ -18,7 +18,6 @@ export function usePlaceSelection(places: MapPlace[]) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const pushed = useRef(false);
   const opener = useRef<HTMLElement | null>(null);
-  const shown = useRef<string | null>(null);
 
   const select = useCallback((next: string) => {
     const url = new URL(window.location.href);
@@ -47,6 +46,22 @@ export function usePlaceSelection(places: MapPlace[]) {
   }, []);
 
   const selectedId = selected?.id ?? null;
+  useFocusFollows(selectedId, headingRef, opener);
+  // Once closed, a later close must not step back out of the map.
+  useEffect(() => {
+    if (!selectedId) pushed.current = false;
+  }, [selectedId]);
+
+  return { selected, select, close, headingRef };
+}
+
+/** Focus moves to the place's heading on open, and back to the pin or row that opened it on close. */
+function useFocusFollows(
+  selectedId: string | null,
+  headingRef: RefObject<HTMLHeadingElement | null>,
+  opener: RefObject<HTMLElement | null>,
+) {
+  const shown = useRef<string | null>(null);
   useEffect(() => {
     const previous = shown.current;
     shown.current = selectedId;
@@ -54,7 +69,6 @@ export function usePlaceSelection(places: MapPlace[]) {
       headingRef.current?.focus({ preventScroll: true });
     }
     if (selectedId || !previous) return;
-    pushed.current = false;
     // A pin is rebuilt when it is selected, so the pin that opened the place may be gone; find it by id.
     const back = opener.current?.isConnected
       ? opener.current
@@ -63,7 +77,5 @@ export function usePlaceSelection(places: MapPlace[]) {
         );
     opener.current = null;
     if (back && back !== document.body) back.focus({ preventScroll: true });
-  }, [selectedId]);
-
-  return { selected, select, close, headingRef };
+  }, [selectedId, headingRef, opener]);
 }

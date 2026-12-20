@@ -2,7 +2,7 @@
 
 import { CircleAlert, CircleCheck, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useExit } from "./use-exit";
 
 export interface ToastMessage {
@@ -65,6 +65,16 @@ function useSwipeUp(onDismiss: () => void) {
   };
 }
 
+/** A screen's toast: show() replaces the current one, and view renders it. */
+export function useToast() {
+  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const dismiss = useCallback(() => setToast(null), []);
+  return {
+    show: setToast as (toast: ToastMessage) => void,
+    view: <Toast toast={toast} onDismiss={dismiss} />,
+  };
+}
+
 /** One toast at a time, top-centre under the band; a new one replaces the current one. */
 export function Toast({
   toast,
@@ -74,7 +84,7 @@ export function Toast({
   onDismiss: () => void;
 }) {
   const t = useTranslations("toast");
-  const { shown, leaving, done } = useExit(toast);
+  const { shown, leaving, onTransitionEnd } = useExit(toast);
   const bandBottom = useBandBottom(shown !== null);
   const swipe = useSwipeUp(onDismiss);
 
@@ -100,9 +110,7 @@ export function Toast({
       {...swipe.handlers}
       data-leaving={leaving || undefined}
       data-dragging={swipe.offset < 0 || undefined}
-      onTransitionEnd={(event) => {
-        if (leaving && event.propertyName === "opacity") done();
-      }}
+      onTransitionEnd={onTransitionEnd}
       style={swipe.offset ? { translate: `0 ${swipe.offset}px` } : undefined}
       className="pointer-events-auto flex max-w-[400px] touch-none items-center gap-3 rounded-md border border-raised-border bg-surface-raised py-2 pr-2 pl-4 text-base shadow-2 transition-[opacity,translate] duration-(--dur-toast-in) ease-(--ease-out) starting:opacity-0 motion-safe:starting:-translate-y-full data-leaving:pointer-events-none data-leaving:opacity-0 data-leaving:duration-(--dur-toast-out) motion-safe:data-leaving:-translate-y-full motion-reduce:duration-(--dur-fast) data-dragging:transition-none"
     >

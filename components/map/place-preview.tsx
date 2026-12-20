@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowLeft, Navigation, Share2, X } from "lucide-react";
-import Link from "next/link";
+import { ArrowLeft, LoaderCircle, Navigation, Share2, X } from "lucide-react";
+import Link, { useLinkStatus } from "next/link";
 import { useTranslations } from "next-intl";
 import type { Ref } from "react";
 import { PriceBoardRows } from "@/components/place/price-board-rows";
@@ -15,33 +15,56 @@ import type { MapPlace } from "@/lib/queries/places";
 
 const BOARD_ROWS = 3;
 
-/** The selected place on the map: what it costs, how it rates, and the way to the full page. */
-export function PlacePreview({
-  place,
-  distance,
-  headingRef,
-  onClose,
-  onShare,
-}: {
+interface PlacePreviewProps {
   place: MapPlace;
   distance: string | null;
   headingRef?: Ref<HTMLHeadingElement>;
   onClose: () => void;
   onShare: () => void;
-}) {
-  const t = useTranslations("preview");
-  const text = usePlaceText();
-  const board = priceBoard(place.priceNotes);
-  const meta = [text.category(place.category), place.area, distance]
-    .filter(Boolean)
-    .join(" · ");
-  const directions = `${DIRECTIONS_URL}&query=${place.lat},${place.lng}`;
+}
 
+/** The selected place on the map: what it costs, how it rates, and the way to the full page. */
+export function PlacePreview(props: PlacePreviewProps) {
+  const { place } = props;
+  const text = usePlaceText();
   return (
     <article
       aria-labelledby={`place-${place.id}`}
       className="px-4 pb-4 lg:px-5"
     >
+      <PreviewHeading {...props} />
+      <PreviewPrices place={place} />
+      {place.topTags.length > 0 && (
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {place.topTags.map((tag) => (
+            <li
+              key={tag}
+              className="flex h-7 items-center rounded-full border border-line bg-bg px-3 text-sm"
+            >
+              {text.tag(tag)}
+            </li>
+          ))}
+        </ul>
+      )}
+      <PreviewActions place={place} onShare={props.onShare} />
+    </article>
+  );
+}
+
+/** The place's name with the ways out of the preview, then what kind of place it is and where. */
+function PreviewHeading({
+  place,
+  distance,
+  headingRef,
+  onClose,
+}: PlacePreviewProps) {
+  const t = useTranslations("preview");
+  const text = usePlaceText();
+  const meta = [text.category(place.category), place.area, distance]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <>
       <button
         type="button"
         onClick={onClose}
@@ -69,6 +92,17 @@ export function PlacePreview({
         </button>
       </div>
       <p className="mt-0.5 text-sm text-muted tabular">{meta}</p>
+    </>
+  );
+}
+
+/** The price tier and rating, then the first lines of the price list. */
+function PreviewPrices({ place }: { place: MapPlace }) {
+  const t = useTranslations("preview");
+  const text = usePlaceText();
+  const board = priceBoard(place.priceNotes);
+  return (
+    <>
       <div className="mt-3 flex items-center gap-3">
         <PriceTag
           range={place.priceRange}
@@ -76,7 +110,6 @@ export function PlacePreview({
         />
         <Rating rating={place.rating} reviewCount={place.reviewCount} />
       </div>
-
       {board.length > 0 ? (
         <div className="mt-4">
           <PriceBoardRows rows={board.slice(0, BOARD_ROWS)} />
@@ -92,45 +125,63 @@ export function PlacePreview({
           {t("more", { count: board.length - BOARD_ROWS })}
         </Link>
       )}
+    </>
+  );
+}
 
-      {place.topTags.length > 0 && (
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {place.topTags.map((tag) => (
-            <li
-              key={tag}
-              className="flex h-7 items-center rounded-full border border-line bg-bg px-3 text-sm"
-            >
-              {text.tag(tag)}
-            </li>
-          ))}
-        </ul>
+function PreviewActions({
+  place,
+  onShare,
+}: {
+  place: MapPlace;
+  onShare: () => void;
+}) {
+  const t = useTranslations("preview");
+  return (
+    <div className="mt-5 flex gap-2">
+      <Link
+        href={`/places/${place.id}`}
+        className={`${buttonStyles.primary} flex-1`}
+      >
+        <ViewPlaceLabel />
+      </Link>
+      <a
+        href={`${DIRECTIONS_URL}&query=${place.lat},${place.lng}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={buttonStyles.secondary}
+      >
+        <Navigation aria-hidden="true" />
+        {t("directions")}
+      </a>
+      <button
+        type="button"
+        onClick={onShare}
+        aria-label={t("share")}
+        className={`${buttonStyles.secondary} w-12 px-0 lg:w-11`}
+      >
+        <Share2 aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+/**
+ * View place, with a spinner while the page loads, so a slow network never looks like a dead
+ * button. The spinner fades in after a moment, so a fast page never flashes it.
+ */
+function ViewPlaceLabel() {
+  const t = useTranslations("preview");
+  const { pending } = useLinkStatus();
+  return (
+    <>
+      {pending && (
+        <LoaderCircle
+          aria-hidden="true"
+          className="animate-spin transition-opacity delay-100 duration-(--dur-fast) starting:opacity-0 motion-reduce:animate-[spin_2s_linear_infinite]"
+        />
       )}
-
-      <div className="mt-5 flex gap-2">
-        <Link
-          href={`/places/${place.id}`}
-          className={`${buttonStyles.primary} flex-1`}
-        >
-          {t("view")}
-        </Link>
-        <a
-          href={directions}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={buttonStyles.secondary}
-        >
-          <Navigation aria-hidden="true" />
-          {t("directions")}
-        </a>
-        <button
-          type="button"
-          onClick={onShare}
-          aria-label={t("share")}
-          className={`${buttonStyles.secondary} w-12 px-0 lg:w-11`}
-        >
-          <Share2 aria-hidden="true" />
-        </button>
-      </div>
-    </article>
+      {t("view")}
+    </>
   );
 }

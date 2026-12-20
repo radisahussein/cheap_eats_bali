@@ -34,7 +34,7 @@ function SearchField() {
   const t = useTranslations("search");
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
-  const { filters, apply } = usePlaceFilters();
+  const { filters, apply, sendSearch } = usePlaceFilters();
   const [text, setText] = useState(filters.q);
   // The last query this field sent; any other change (Back, a shared link) replaces what is typed.
   const sent = useRef(filters.q);
@@ -67,7 +67,10 @@ function SearchField() {
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          search(text.trim());
+          sent.current = text.trim();
+          sendSearch(text.trim());
+          // Closing the phone's keyboard uncovers the results the search opens.
+          input.current?.blur();
         }}
       >
         <label htmlFor={id} className="sr-only">

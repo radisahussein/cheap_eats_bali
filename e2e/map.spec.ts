@@ -1,18 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
-import { INTRO_COOKIE } from "../lib/constants";
+import { byProject, quietMap } from "./helpers";
 
-// A transparent 1x1 PNG served for every tile, so no test depends on the tile server.
-const BLANK_TILE = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
-  "base64",
-);
-
+// Returning visitors: the first-visit opening has its own test.
 test.beforeEach(async ({ context, baseURL }) => {
-  await context.route("https://tile.openstreetmap.org/**", (route) =>
-    route.fulfill({ contentType: "image/png", body: BLANK_TILE }),
-  );
-  // Returning visitors: the first-visit opening has its own test.
-  await context.addCookies([{ name: INTRO_COOKIE, value: "1", url: baseURL }]);
+  await quietMap(context, baseURL);
 });
 
 const map = (page: Page) =>
@@ -98,14 +89,16 @@ test("Clear all filters returns to the whole map", async ({ page }) => {
 
 test("searching by dish finds places across Bali, and clearing the search restores the map", async ({
   page,
-}) => {
+}, testInfo) => {
   await page.goto("/");
   await page
     .getByRole("searchbox", { name: "Search places" })
     .fill("babi guling");
   await expect(page).toHaveURL("/?q=babi+guling");
+  // On phones the closed list's heading invites a tap that opens it.
+  const found = "3 results for “babi guling”";
   await expect(
-    resultsHeading(page, "3 results for “babi guling”"),
+    resultsHeading(page, byProject(testInfo, found, `Show ${found}`)),
   ).toBeVisible();
   expect(await placesOnMap(page)).toBe(3);
 
@@ -194,3 +187,120 @@ test("first-time visitors see the opening once", async ({ page, context }) => {
   await expect(resultsHeading(page)).toBeVisible();
   await expect(opening).toHaveCount(0);
 });
+
+// Design critique, Near me: the list reads nearest first and the map shows the visitor with the
+// nearest places. The spot is in Canggu, about 650 m from Warung Nasi Sambal Kebun.
+test("Near me lists the nearest places first", async ({
+  page,
+  context,
+}, testInfo) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: -8.6478, longitude: 115.1385 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Show my location" }).click();
+  await expect(
+    page.getByText(
+      byProject(testInfo, "Nearest first", "Sort: nearest first"),
+      { exact: true },
+    ),
+  ).toBeVisible();
+
+  await openList(page);
+  const rows = page
+    .getByRole("list", { name: /places in view$/ })
+    .getByRole("button");
+  await expect(rows.nth(0)).toHaveAccessibleName(/^Warung Nasi Sambal Kebun/);
+  await expect(rows.nth(1)).toHaveAccessibleName(/^Kedai Kopi Sawah Pagi/);
+  await expect(rows.nth(2)).toHaveAccessibleName(/^Bakso Gerobak Pak Darto/);
+});
+
+// Design critique, Near me: outside Bali the map stays on the island and says why.
+test("Near me outside Bali says so and keeps every place on the map", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["geolocation"]);
+  // Central Jakarta.
+  await context.setGeolocation({ latitude: -6.1754, longitude: 106.8272 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Show my location" }).click();
+  await expect(
+    page.getByText("You're outside Bali, so the map shows all places."),
+  ).toBeVisible();
+  await expect(resultsHeading(page, "30 places in view")).toBeVisible();
+  await expect(page.getByText(/nearest first$/i)).toHaveCount(0);
+});
+
+// Design critique, offline notice: when every tile fails, the map says it cannot load.
+test("the map says it can't load when its tiles keep failing", async ({
+  page,
+}) => {
+  await page.route("https://tile.openstreetmap.org/**", (route) =>
+    route.abort("internetdisconnected"),
+  );
+  await page.goto("/");
+  await expect(
+    page.getByRole("status").filter({
+      hasText: "The map can't load. Are you offline?",
+    }),
+  ).toBeVisible();
+});
+
+// Design critique, filters move the map: a filter fits the map to the places it keeps, as a
+// search does. Searching for one Canggu warung and clearing the search leaves the map close in
+// on Canggu, where neither 100K+ place is.
+test("a filter moves the map to show every place it keeps", async ({
+  page,
+}) => {
+  await page.goto("/?q=bakso+gerobak");
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(resultsHeading(page, /^[0-9] places? in view$/)).toBeVisible();
+
+  await chip(page, "100K+").click();
+  await expect(page).toHaveURL("/?price=gt100k");
+  await expect(resultsHeading(page, "2 places in view")).toBeVisible();
+});
+
+// Design critique, typed search on phones: sending the search opens the list it found.
+test("sending a search from the phone's keyboard opens its results", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    byProject(testInfo, true, false),
+    "The list is always open on desktop.",
+  );
+  await page.goto("/");
+  const search = page.getByRole("searchbox", { name: "Search places" });
+  await search.fill("babi guling");
+  await search.press("Enter");
+  await expect(
+    page.getByRole("button", { name: "3 results for “babi guling”" }),
+  ).toHaveAttribute("aria-expanded", "true");
+  await expect(search).not.toBeFocused();
+  await expect(
+    page.getByRole("button", { name: /^Warung Babi Guling Bli Gede/ }),
+  ).toBeVisible();
+});
+
+// Design critique, empty search: one message, then cuisines to try instead.
+test("a search that finds nothing offers cuisines to try instead", async ({
+  page,
+}) => {
+  await page.goto("/?q=pizza");
+  await expect(page.getByText("No “pizza”")).toHaveCount(0);
+  await page.getByRole("button", { name: "Balinese", exact: true }).click();
+  await expect(page).toHaveURL("/?cuisine=bali");
+  await expect(
+    page.getByRole("searchbox", { name: "Search places" }),
+  ).toHaveValue("");
+});
+
+/** Opens the phone's results list; on desktop the list is always open. */
+async function openList(page: Page) {
+  const toggle = page.locator("#results-heading button");
+  if (await toggle.isVisible()) {
+    if ((await toggle.getAttribute("aria-expanded")) === "false")
+      await toggle.click();
+  }
+}

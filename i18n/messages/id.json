@@ -28,19 +28,22 @@
     "placesInView": "{count} tempat di area ini",
     "sortShort": "Urut: paling direkomendasikan",
     "sort": "Paling direkomendasikan",
+    "sortNearShort": "Urut: terdekat dulu",
+    "sortNear": "Terdekat dulu",
     "add": "Tambah",
     "missingPlace": "Warung langgananmu belum ada? Tambahkan.",
     "emptyTitle": "Belum ada tempat di sini.",
     "emptyBody": "Tahu warung enak yang murah? Jadi yang pertama menambahkannya.",
     "searchResults": "{count} hasil untuk “{query}”",
+    "showResults": "Lihat {count} hasil untuk “{query}”",
     "showMap": "Peta",
     "loadingPlaces": "Memuat tempat...",
     "skipToList": "Langsung ke daftar tempat",
     "noMatchTitle": "Tidak ada tempat yang cocok.",
     "removeFilter": "Hapus filter: {name}",
     "clearAllFilters": "Hapus semua filter",
-    "noSearchTitle": "Belum ada “{query}” di peta.",
-    "noSearchBody": "Coba nama menu atau area lain, atau tambahkan tempatnya."
+    "noSearchBody": "Pencarian mencakup seluruh Bali. Coba salah satu ini:",
+    "noSearchAdd": "Tahu tempatnya? Tambahkan ke peta."
   },
   "signIn": {
     "headline": "Makan enak, harga warung.",
@@ -131,6 +134,7 @@
     "offline": "Peta tidak bisa dimuat. Kamu sedang offline?",
     "locationDenied": "Izin lokasi ditolak. Aktifkan di pengaturan browser, atau geser peta sendiri.",
     "locationFailed": "Lokasimu tidak bisa ditemukan. Geser peta sendiri.",
+    "outsideBali": "Kamu sedang di luar Bali, jadi peta menampilkan semua tempat.",
     "miniMap": "Peta letak tempat ini"
   },
   "filters": {

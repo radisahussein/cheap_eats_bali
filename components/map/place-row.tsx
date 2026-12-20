@@ -1,27 +1,34 @@
 "use client";
 
+import { useState } from "react";
 import { PriceTag } from "@/components/place/price-tag";
 import { Rating } from "@/components/place/rating";
 import { usePlaceText } from "@/components/place/use-place-text";
 import { priceBoard } from "@/lib/price-board";
 import type { MapPlace } from "@/lib/queries/places";
 
-/** One result in the list: the whole row selects the place, like pressing its pin. */
-export function PlaceRow({
-  place,
-  distance,
-  selected,
-  highlighted,
-  onSelect,
-  onHighlight,
-}: {
+/** The place a pointer rests on, lit on both the map and the list. */
+export interface Highlight {
+  id: string | null;
+  set: (id: string | null) => void;
+}
+
+export function useHighlight(): Highlight {
+  const [id, set] = useState<string | null>(null);
+  return { id, set };
+}
+
+interface PlaceRowProps {
   place: MapPlace;
   distance: string | null;
   selected: boolean;
   highlighted: boolean;
   onSelect: (id: string) => void;
   onHighlight: (id: string | null) => void;
-}) {
+}
+
+/** One result in the list: the whole row selects the place, like pressing its pin. */
+export function PlaceRow({ place, distance, ...row }: PlaceRowProps) {
   const text = usePlaceText();
   const meta = [text.category(place.category), place.area, distance]
     .filter(Boolean)
@@ -35,11 +42,11 @@ export function PlaceRow({
     <li className="border-b border-line">
       <button
         type="button"
-        aria-current={selected || undefined}
-        data-highlighted={highlighted || undefined}
-        onClick={() => onSelect(place.id)}
-        onMouseEnter={() => onHighlight(place.id)}
-        onMouseLeave={() => onHighlight(null)}
+        aria-current={row.selected || undefined}
+        data-highlighted={row.highlighted || undefined}
+        onClick={() => row.onSelect(place.id)}
+        onMouseEnter={() => row.onHighlight(place.id)}
+        onMouseLeave={() => row.onHighlight(null)}
         className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors duration-(--dur-fast) hover:bg-bg data-highlighted:bg-bg aria-[current]:bg-brand-tint aria-[current]:shadow-[inset_0_0_0_2px_var(--brand)] lg:px-5"
       >
         <span className="min-w-0 flex-1">

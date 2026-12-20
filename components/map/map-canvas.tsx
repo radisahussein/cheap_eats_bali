@@ -7,6 +7,7 @@ import { MAP_MAX_ZOOM, type PriceRange } from "@/lib/constants";
 import { ISLAND, LIMIT } from "./bounds";
 import { Markers, UserDot } from "./map-markers";
 import { prefersReducedMotion } from "./motion";
+import { PHONE_LAYOUT } from "./use-sheet-drag";
 
 export interface MapPin {
   id: string;
@@ -46,7 +47,6 @@ export interface MapCanvasProps {
 const ISLAND_PADDING = 16;
 // A few failed tiles happen on any flaky connection; more than this means the map is not loading.
 const FAILED_TILE_LIMIT = 3;
-const PHONE_LAYOUT = "(width < 64rem)";
 
 export default function MapCanvas(props: MapCanvasProps) {
   const [reduced] = useState(prefersReducedMotion);
@@ -76,14 +76,16 @@ function Tiles({ tileUrl, attribution, onTilesFailing }: MapCanvasProps) {
   const failed = useRef(0);
   const handlers = useMemo(
     () => ({
+      // Each new batch of tiles counts its own failures. "load" also fires when every tile of a
+      // batch has failed, so only a tile that arrives says the map is loading again.
+      loading: () => {
+        failed.current = 0;
+      },
       tileerror: () => {
         failed.current += 1;
         if (failed.current > FAILED_TILE_LIMIT) onTilesFailing(true);
       },
-      load: () => {
-        failed.current = 0;
-        onTilesFailing(false);
-      },
+      tileload: () => onTilesFailing(false),
     }),
     [onTilesFailing],
   );

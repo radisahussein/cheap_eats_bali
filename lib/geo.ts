@@ -18,6 +18,17 @@ export function distanceKm(a: LatLng, b: LatLng): number {
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(h));
 }
 
+/** A copy of the items, nearest to the point first. */
+export function nearestFirst<T extends LatLng>(
+  from: LatLng,
+  items: readonly T[],
+): T[] {
+  return items
+    .map((item) => ({ item, km: distanceKm(from, item) }))
+    .sort((a, b) => a.km - b.km)
+    .map(({ item }) => item);
+}
+
 /** "350 m" under 1 km, one decimal under 10 km, whole kilometres above, in the reader's locale. */
 export function formatDistance(km: number, locale: string): string {
   if (km < 1) {

@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChipRow } from "@/components/map/chip-row";
 import { PlaceFiltersProvider } from "@/components/map/filters-context";
@@ -22,24 +21,12 @@ afterEach(() => {
 // Areas as the sample data names them.
 const AREAS = ["Canggu", "Seminyak", "Ubud"];
 
-function FilterBar({ resultCount }: { resultCount: number }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <ChipRow
-      areas={AREAS}
-      resultCount={resultCount}
-      open={open}
-      onOpenChange={setOpen}
-    />
-  );
-}
-
 /** Renders the chips over a page whose address holds the given filters. */
 function renderAt(query: string, resultCount = 30) {
   search = new URLSearchParams(query);
   renderWithIntl(
     <PlaceFiltersProvider>
-      <FilterBar resultCount={resultCount} />
+      <ChipRow areas={AREAS} resultCount={resultCount} />
     </PlaceFiltersProvider>,
   );
   return userEvent.setup();
