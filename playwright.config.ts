@@ -19,6 +19,14 @@ const zeroConfig = {
   DEMO_MODE: "true",
 };
 
+const SUBMIT = "**/submit.spec.ts";
+const PHONE = {
+  browserName: "chromium",
+  viewport: { width: 390, height: 844 },
+  isMobile: true,
+  hasTouch: true,
+} as const;
+
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
@@ -29,19 +37,30 @@ export default defineConfig({
     locale: "en-US",
     trace: "retain-on-failure",
   },
+  // Submitting adds places to the shared sample database, and other tests count its places,
+  // so the submit tests run in projects of their own, after everything else has finished.
   projects: [
     {
       name: "desktop",
+      testIgnore: SUBMIT,
       use: { browserName: "chromium", viewport: { width: 1280, height: 800 } },
     },
     {
       name: "phone",
-      use: {
-        browserName: "chromium",
-        viewport: { width: 390, height: 844 },
-        isMobile: true,
-        hasTouch: true,
-      },
+      testIgnore: SUBMIT,
+      use: PHONE,
+    },
+    {
+      name: "submit-desktop",
+      testMatch: SUBMIT,
+      dependencies: ["desktop", "phone"],
+      use: { browserName: "chromium", viewport: { width: 1280, height: 800 } },
+    },
+    {
+      name: "submit-phone",
+      testMatch: SUBMIT,
+      dependencies: ["desktop", "phone"],
+      use: PHONE,
     },
   ],
   webServer: {
