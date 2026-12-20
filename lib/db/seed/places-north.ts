@@ -92,8 +92,8 @@ export const NORTH_PLACES: SeedPlace[] = [
     area: "Amed",
     category: "warung",
     priceRange: "20-50k",
-    lat: -8.34,
-    lng: 115.654,
+    lat: -8.3358,
+    lng: 115.6448,
     description:
       "Ikan bakar dengan garam laut dari petani garam di desa ini. Mejanya menghadap jalan pesisir.",
     priceNotes: "Ikan bakar 35rb\nNasi goreng 25rb\nEs kelapa 15rb",
