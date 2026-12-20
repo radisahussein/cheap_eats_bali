@@ -44,6 +44,7 @@ export function RowMenu({
       <button
         ref={menu.trigger}
         type="button"
+        disabled={!menu.ready}
         aria-expanded={menu.open}
         aria-controls={panelId}
         aria-label={label}

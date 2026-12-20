@@ -213,6 +213,8 @@ test("the admin edits a place's details and spot, then removes and restores it",
     .getByRole("searchbox", { name: "Search places by name" })
     .fill(place.name);
   await page.keyboard.press("Enter");
+  // The search loads a new page; the same row's menu on the page before it would close as it goes.
+  await expect(page).toHaveURL(/[?&]q=/);
   await page.getByRole("button", { name: `Actions for ${place.name}` }).click();
   await page.getByRole("link", { name: `Edit ${place.name}` }).click();
 

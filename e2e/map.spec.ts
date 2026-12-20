@@ -253,6 +253,8 @@ test("a filter moves the map to show every place it keeps", async ({
   page,
 }) => {
   await page.goto("/?q=bakso+gerobak");
+  // The pin stands alone only once the map has loaded and closed in on the search.
+  await expect(placePin(page, "Bakso Gerobak Pak Darto")).toBeVisible();
   await page.getByRole("button", { name: "Clear search" }).click();
   await expect(page).toHaveURL("/");
   await expect(resultsHeading(page, /^[0-9] places? in view$/)).toBeVisible();

@@ -1,16 +1,31 @@
 "use client";
 
-import { type MouseEvent, useEffect, useRef, useState } from "react";
+import {
+  type MouseEvent,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+
+const never = () => () => {};
 
 /**
  * A button's panel as a disclosure, not an ARIA menu: Escape closes it and returns focus to the button, and a
- * press outside closes it. Opening and closing from the keyboard are never animated.
+ * press outside closes it. Opening and closing from the keyboard are never animated. Its button is disabled until
+ * `ready`.
  */
 export function usePopover() {
   const [open, setOpen] = useState(false);
   const [instant, setInstant] = useState(false);
   const wrapper = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  // False in the server's HTML and true once React runs here; a press before then would be lost, so the button waits.
+  const ready = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
@@ -41,6 +56,7 @@ export function usePopover() {
   return {
     open,
     instant,
+    ready,
     wrapper,
     trigger,
     toggle,
