@@ -448,20 +448,3 @@ body:has([data-fills-viewport]) {
     transition: none;
   }
 }
-
-/* A pressed reaction's emoji pops once; with reduced motion it just changes state. */
-@keyframes reaction-pop {
-  50% {
-    transform: scale(1.25);
-  }
-}
-
-.reaction-pop {
-  animation: reaction-pop 260ms var(--ease-out);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reaction-pop {
-    animation: none;
-  }
-}

@@ -1,10 +1,14 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toggleReaction } from "@/lib/actions/reactions";
 import { EMOJI_REACTIONS, type EmojiReaction } from "@/lib/constants";
 import { useSaveToast } from "./use-save-toast";
+
+// The press pop takes 260 ms on the app's --ease-out curve.
+const POP = { duration: 0.26, ease: [0.23, 1, 0.32, 1] } as const;
 
 interface State {
   counts: Record<string, number>;
@@ -69,15 +73,16 @@ export function ReactionsBar({
             onClick={() => press(emoji)}
             className="pressable flex h-10 min-w-[52px] items-center justify-center gap-1.5 rounded-full border-[1.5px] border-line-strong px-3 text-base text-text not-aria-pressed:hover:bg-bg aria-pressed:border-brand aria-pressed:bg-brand-tint aria-pressed:text-brand-tint-text"
           >
-            <span
+            {/* A pressed reaction pops once; MotionConfig skips the scale for reduced motion. */}
+            <motion.span
               aria-hidden="true"
-              className={
-                popped === emoji ? "inline-block reaction-pop" : undefined
-              }
-              onAnimationEnd={() => setPopped(null)}
+              className="inline-block"
+              animate={{ scale: popped === emoji ? [1, 1.25, 1] : 1 }}
+              transition={POP}
+              onAnimationComplete={() => setPopped(null)}
             >
               {emoji}
-            </span>
+            </motion.span>
             <span
               aria-hidden="true"
               className={`text-sm tabular ${pressed ? "font-semibold" : ""}`}

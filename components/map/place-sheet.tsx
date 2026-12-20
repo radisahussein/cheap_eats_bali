@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import type { Ref } from "react";
 import type { MapPlace } from "@/lib/queries/places";
 import { PlacePreview } from "./place-preview";
@@ -14,18 +15,23 @@ export function PlaceSheet({
   place,
   distance,
   headingRef,
+  leaving,
   onResize,
   onClose,
+  onLeft,
   onShare,
 }: {
   place: MapPlace;
   distance: string | null;
   headingRef: Ref<HTMLHeadingElement>;
+  /** True while the closed sheet slides away; `onLeft` fires once it has gone. */
+  leaving: boolean;
   onResize: (height: number) => void;
   onClose: () => void;
+  onLeft: () => void;
   onShare: () => void;
 }) {
-  const { sheet, handle } = useSheetDrag<HTMLDivElement>(
+  const { sheet, y, handle } = useSheetDrag<HTMLDivElement>(
     (height) => height,
     ({ offset, velocity, height }) => {
       if (velocity > FLICK_SPEED || offset > height * CLOSE_SHARE) onClose();
@@ -34,9 +40,20 @@ export function PlaceSheet({
   useReportHeight(sheet, onResize);
 
   return (
-    <div
+    <motion.div
       ref={sheet}
-      className="absolute inset-x-0 bottom-0 z-[1150] flex max-h-[75dvh] flex-col rounded-t-lg bg-surface shadow-sheet transition-[translate,opacity] duration-(--dur-sheet-in) ease-(--ease-drawer) motion-reduce:duration-(--dur-fast) motion-reduce:starting:opacity-0 max-lg:motion-safe:starting:translate-y-full lg:relative lg:z-10 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:max-h-none lg:rounded-none lg:border-r lg:border-line lg:shadow-none"
+      style={{ y }}
+      inert={leaving}
+      data-leaving={leaving || undefined}
+      onTransitionEnd={(event) => {
+        if (
+          leaving &&
+          event.target === event.currentTarget &&
+          event.propertyName === "opacity"
+        )
+          onLeft();
+      }}
+      className="absolute inset-x-0 bottom-0 z-[1150] flex max-h-[75dvh] flex-col rounded-t-lg bg-surface shadow-sheet transition-[translate,opacity] duration-(--dur-sheet-in) ease-(--ease-drawer) data-leaving:pointer-events-none data-leaving:opacity-0 data-leaving:duration-(--dur-sheet-out) data-leaving:ease-(--ease-out) motion-reduce:duration-(--dur-fast) motion-reduce:starting:opacity-0 max-lg:motion-safe:starting:translate-y-full max-lg:motion-safe:data-leaving:translate-y-full lg:relative lg:z-10 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:max-h-none lg:rounded-none lg:border-r lg:border-line lg:shadow-none"
     >
       <div {...handle} className="shrink-0 touch-none py-2 lg:hidden">
         <div
@@ -57,6 +74,6 @@ export function PlaceSheet({
           onShare={onShare}
         />
       </div>
-    </div>
+    </motion.div>
   );
 }

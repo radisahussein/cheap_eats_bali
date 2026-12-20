@@ -1,5 +1,6 @@
 "use client";
 
+import { animate, useMotionValue, useReducedMotion } from "motion/react";
 import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
@@ -12,7 +13,9 @@ export const FLICK_SPEED = 0.11;
 const TAP_SLOP = 6;
 // Past either end the sheet follows the finger at this fraction, so the edge feels soft.
 const EDGE_DAMPING = 0.3;
-const PHONE_LAYOUT = "(width < 64rem)";
+export const PHONE_LAYOUT = "(width < 64rem)";
+// The snap back runs beside the sheet's CSS translate change, so it keeps --dur-sheet-in and --ease-drawer.
+const SNAP = { duration: 0.32, ease: [0.32, 0.72, 0, 1] } as const;
 
 export interface DragRelease {
   /** Where the sheet's top was dragged to, in pixels below its resting top. */
@@ -23,16 +26,20 @@ export interface DragRelease {
 }
 
 /**
- * Drags a phone sheet by its handle. The sheet follows the finger, then the caller picks the snap
- * point; the sheet's own CSS transition animates the snap (and skips it with reduced motion).
+ * Drags a phone sheet by its handle. The sheet's CSS translate holds its snap point and the drag
+ * moves it by the Motion value `y` on top. On release the caller picks the next snap point, the CSS
+ * transition moves the translate there and `y` eases back to zero alongside it.
  */
 export function useSheetDrag<T extends HTMLElement>(
   maxOffset: (height: number) => number,
   onRelease: (release: DragRelease) => void,
 ) {
   const sheet = useRef<T>(null);
+  const y = useMotionValue(0);
+  const reduced = useReducedMotion();
   const drag = useRef<{
     startY: number;
+    snap: number;
     base: number;
     offset: number;
     lastY: number;
@@ -46,9 +53,14 @@ export function useSheetDrag<T extends HTMLElement>(
     const element = sheet.current;
     if (!element || event.button !== 0) return;
     if (!window.matchMedia(PHONE_LAYOUT).matches) return;
-    const base = new DOMMatrix(getComputedStyle(element).transform).m42;
+    y.stop();
+    // Computed translate reads "<x> <y>", or "none" at rest.
+    const snap =
+      Number.parseFloat(getComputedStyle(element).translate.split(" ")[1]) || 0;
+    const base = snap + y.get();
     drag.current = {
       startY: event.clientY,
+      snap,
       base,
       offset: base,
       lastY: event.clientY,
@@ -78,8 +90,7 @@ export function useSheetDrag<T extends HTMLElement>(
     if (elapsed > 0) state.velocity = (event.clientY - state.lastY) / elapsed;
     state.lastY = event.clientY;
     state.lastTime = event.timeStamp;
-    element.style.transition = "none";
-    element.style.transform = `translateY(${state.offset}px)`;
+    y.set(state.offset - state.snap);
   }
 
   function onPointerUp() {
@@ -88,13 +99,12 @@ export function useSheetDrag<T extends HTMLElement>(
     drag.current = null;
     if (!state?.moved || !element) return;
     dragged.current = true;
-    element.style.transition = "";
-    element.style.transform = "";
     onRelease({
       offset: state.offset,
       velocity: state.velocity,
       height: element.offsetHeight,
     });
+    animate(y, 0, reduced ? { duration: 0 } : SNAP);
   }
 
   // A drag that started on a button must not also press it.
@@ -107,6 +117,7 @@ export function useSheetDrag<T extends HTMLElement>(
 
   return {
     sheet,
+    y,
     handle: {
       onPointerDown,
       onPointerMove,

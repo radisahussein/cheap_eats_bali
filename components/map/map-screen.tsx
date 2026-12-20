@@ -14,6 +14,7 @@ import {
 } from "react";
 import { usePlaceText } from "@/components/place/use-place-text";
 import { Toast, type ToastMessage } from "@/components/ui/toast";
+import { useExit } from "@/components/ui/use-exit";
 import { INTRO_COOKIE } from "@/lib/constants";
 import { distanceKm, formatDistance } from "@/lib/geo";
 import { pinMove } from "@/lib/map/pin-move";
@@ -72,6 +73,7 @@ export function MapScreen({
   const [map, setMap] = useState<LeafletMap | null>(null);
   const [bounds, setBounds] = useState<LatLngBounds | null>(null);
   const [mode, setMode] = useState<SheetMode>("peek");
+  const [instant, setInstant] = useState(false);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [user, setUser] = useState<UserLocation | null>(null);
   const [locationDenied, setLocationDenied] = useState(false);
@@ -84,6 +86,8 @@ export function MapScreen({
 
   const { selected, select, close, headingRef } = usePlaceSelection(places);
   const introOpen = params.has("intro") || (firstVisit && !introDismissed);
+  const sheet = useExit(selected);
+  const intro = useExit(introOpen || null);
   const searching = committed.q !== "";
   // What covers the bottom of the map on phones: the open place, the opening, or the peek sheet.
   const sheetHeight = selected ? placeHeight : introOpen ? introHeight : null;
@@ -209,12 +213,18 @@ export function MapScreen({
     const onKey = (event: KeyboardEvent) => {
       // The filter panel handles its own Escape.
       if (event.key !== "Escape" || filterOpen) return;
-      if (selected) close();
-      else setMode("peek");
+      // Escape skips the exit slide: the sheet goes at once.
+      if (selected) {
+        close();
+        sheet.done();
+      } else {
+        setInstant(true);
+        setMode("peek");
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [filterOpen, selected, close]);
+  }, [filterOpen, selected, close, sheet.done]);
 
   const dismissToast = useCallback(() => setToast(null), []);
 
@@ -284,8 +294,10 @@ export function MapScreen({
       }
       className="relative min-h-0 flex-1 [--sheet-h:calc(88px+env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)] lg:[--sheet-h:0px] xl:grid-cols-[400px_minmax(0,1fr)]"
     >
-      {introOpen && (
+      {intro.shown && (
         <Opening
+          leaving={intro.leaving}
+          onLeft={intro.done}
           onResize={setIntroHeight}
           onNearMe={() => {
             locate();
@@ -337,22 +349,28 @@ export function MapScreen({
         places={listed}
         resultCount={places.length}
         mode={mode}
+        instant={instant}
         covered={selected !== null}
         selectedId={selected?.id ?? null}
         highlightedId={highlightedId}
         distanceOf={distanceOf}
-        onModeChange={setMode}
+        onModeChange={(next) => {
+          setInstant(false);
+          setMode(next);
+        }}
         onSelect={select}
         onHighlight={setHighlightedId}
       />
 
-      {selected && (
+      {sheet.shown && (
         <PlaceSheet
-          place={selected}
-          distance={distanceOf(selected)}
+          place={sheet.shown}
+          distance={distanceOf(sheet.shown)}
           headingRef={headingRef}
+          leaving={sheet.leaving}
           onResize={setPlaceHeight}
           onClose={close}
+          onLeft={sheet.done}
           onShare={share}
         />
       )}

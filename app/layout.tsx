@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { Analytics } from "@/components/analytics";
 import { PlaceFiltersProvider } from "@/components/map/filters-context";
 import { Band } from "@/components/shell/band";
+import { MotionRoot } from "@/components/ui/motion-root";
 import { authMode, env } from "@/lib/env";
 import "./globals.css";
 
@@ -59,10 +60,12 @@ export default async function RootLayout({
           {t("skipToContent")}
         </a>
         <NextIntlClientProvider>
-          <PlaceFiltersProvider>
-            <Band />
-            {children}
-          </PlaceFiltersProvider>
+          <MotionRoot>
+            <PlaceFiltersProvider>
+              <Band />
+              {children}
+            </PlaceFiltersProvider>
+          </MotionRoot>
         </NextIntlClientProvider>
         <Analytics
           apiKey={env.NEXT_PUBLIC_POSTHOG_KEY}

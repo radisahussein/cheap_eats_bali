@@ -1,6 +1,7 @@
 "use client";
 
 import { LoaderCircle, Map as MapIcon, Plus, X } from "lucide-react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { usePlaceText } from "@/components/place/use-place-text";
@@ -24,6 +25,7 @@ export function ResultsPanel({
   places,
   resultCount,
   mode,
+  instant,
   covered,
   selectedId,
   highlightedId,
@@ -37,6 +39,8 @@ export function ResultsPanel({
   /** Every place that matches the filters, in view or not. */
   resultCount: number;
   mode: SheetMode;
+  /** True when the last mode change should skip its slide, as Escape does. */
+  instant: boolean;
   /** True while a place is open on top of the list. */
   covered: boolean;
   selectedId: string | null;
@@ -49,7 +53,7 @@ export function ResultsPanel({
   const t = useTranslations("home");
   // The heading and empty state describe the places on screen, so they follow the address.
   const { committed, pending } = usePlaceFilters();
-  const { sheet, handle } = useSheetDrag<HTMLElement>(
+  const { sheet, y, handle } = useSheetDrag<HTMLElement>(
     (height) => height - PEEK_HEIGHT,
     ({ offset, velocity, height }) => {
       const flick = Math.abs(velocity) > FLICK_SPEED;
@@ -63,13 +67,15 @@ export function ResultsPanel({
     : t("placesInView", { count: places.length });
 
   return (
-    <section
+    <motion.section
       ref={sheet}
+      style={{ y }}
       aria-labelledby="results-heading"
       aria-busy={pending}
       inert={covered}
       data-mode={covered ? "hidden" : mode}
-      className="group absolute inset-x-0 top-[60px] bottom-0 z-[1100] flex flex-col rounded-t-lg bg-surface shadow-sheet transition-transform duration-(--dur-sheet-in) ease-(--ease-drawer) motion-reduce:transition-none max-lg:data-[mode=hidden]:translate-y-full max-lg:data-[mode=peek]:translate-y-[calc(100%-88px-env(safe-area-inset-bottom))] lg:static lg:z-auto lg:col-start-1 lg:row-start-2 lg:min-h-0 lg:rounded-none lg:border-r lg:border-line lg:shadow-none"
+      data-instant={instant || undefined}
+      className="group absolute inset-x-0 top-[60px] bottom-0 z-[1100] flex flex-col rounded-t-lg bg-surface shadow-sheet transition-[translate] duration-(--dur-sheet-in) ease-(--ease-drawer) data-instant:transition-none motion-reduce:transition-none max-lg:data-[mode=hidden]:translate-y-full max-lg:data-[mode=peek]:translate-y-[calc(100%-88px-env(safe-area-inset-bottom))] lg:static lg:z-auto lg:col-start-1 lg:row-start-2 lg:min-h-0 lg:rounded-none lg:border-r lg:border-line lg:shadow-none"
     >
       <div {...handle} className="shrink-0 max-lg:touch-none">
         <div
@@ -134,7 +140,7 @@ export function ResultsPanel({
 
       <div
         id="results-list"
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-line transition-[visibility] duration-(--dur-sheet-in) max-lg:group-data-[mode=hidden]:invisible max-lg:group-data-[mode=peek]:invisible"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-line transition-[visibility] duration-(--dur-sheet-in) group-data-instant:transition-none max-lg:group-data-[mode=hidden]:invisible max-lg:group-data-[mode=peek]:invisible"
       >
         {resultCount === 0 ? (
           <EmptyState filters={committed} />
@@ -162,7 +168,7 @@ export function ResultsPanel({
           </ul>
         )}
       </div>
-    </section>
+    </motion.section>
   );
 }
 

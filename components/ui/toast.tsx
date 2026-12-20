@@ -3,6 +3,7 @@
 import { CircleAlert, CircleCheck, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { useExit } from "./use-exit";
 
 export interface ToastMessage {
   /** Success and info toasts leave after a few seconds; errors stay until dismissed. */
@@ -73,10 +74,7 @@ export function Toast({
   onDismiss: () => void;
 }) {
   const t = useTranslations("toast");
-  // The last toast stays on screen while it leaves.
-  const [shown, setShown] = useState(toast);
-  if (toast && toast !== shown) setShown(toast);
-  const leaving = !toast && shown !== null;
+  const { shown, leaving, done } = useExit(toast);
   const bandBottom = useBandBottom(shown !== null);
   const swipe = useSwipeUp(onDismiss);
 
@@ -103,7 +101,7 @@ export function Toast({
       data-leaving={leaving || undefined}
       data-dragging={swipe.offset < 0 || undefined}
       onTransitionEnd={(event) => {
-        if (leaving && event.propertyName === "opacity") setShown(null);
+        if (leaving && event.propertyName === "opacity") done();
       }}
       style={swipe.offset ? { translate: `0 ${swipe.offset}px` } : undefined}
       className="pointer-events-auto flex max-w-[400px] touch-none items-center gap-3 rounded-md border border-raised-border bg-surface-raised py-2 pr-2 pl-4 text-base shadow-2 transition-[opacity,translate] duration-(--dur-toast-in) ease-(--ease-out) starting:opacity-0 motion-safe:starting:-translate-y-full data-leaving:pointer-events-none data-leaving:opacity-0 data-leaving:duration-(--dur-toast-out) motion-safe:data-leaving:-translate-y-full motion-reduce:duration-(--dur-fast) data-dragging:transition-none"
