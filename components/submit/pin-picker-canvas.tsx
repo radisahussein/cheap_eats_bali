@@ -5,11 +5,16 @@ import { useEffect } from "react";
 import { MapContainer, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { ISLAND, LIMIT } from "@/components/map/bounds";
 import { prefersReducedMotion } from "@/components/map/motion";
-import { MAP_MAX_ZOOM } from "@/lib/constants";
+import { MAP_MAX_ZOOM, PIN_ZOOM } from "@/lib/constants";
 import type { LatLng } from "@/lib/geo";
 
-const START_ZOOM = 16;
 const ISLAND_PADDING = 16;
+
+/** Where the map rests: its centre is the spot the pin points at. */
+export interface PinView {
+  center: LatLng;
+  zoom: number;
+}
 
 interface PinPickerCanvasProps {
   /** Where the map opens; the whole island when null. */
@@ -19,7 +24,7 @@ interface PinPickerCanvasProps {
   label: string;
   onReady: (map: LeafletMap) => void;
   onMoving: (moving: boolean) => void;
-  onCenter: (center: LatLng) => void;
+  onRest: (view: PinView) => void;
 }
 
 /** A map with no pins of its own: the spot is wherever its centre is. */
@@ -29,7 +34,7 @@ export default function PinPickerCanvas(props: PinPickerCanvasProps) {
   return (
     <MapContainer
       {...(start
-        ? { center: [start.lat, start.lng], zoom: START_ZOOM }
+        ? { center: [start.lat, start.lng], zoom: PIN_ZOOM }
         : {
             bounds: ISLAND,
             boundsOptions: { padding: [ISLAND_PADDING, ISLAND_PADDING] },
@@ -53,13 +58,18 @@ export default function PinPickerCanvas(props: PinPickerCanvasProps) {
   );
 }
 
-function Watch({ label, onReady, onMoving, onCenter }: PinPickerCanvasProps) {
+function viewOf(map: LeafletMap): PinView {
+  const { lat, lng } = map.getCenter();
+  return { center: { lat, lng }, zoom: map.getZoom() };
+}
+
+function Watch({ label, onReady, onMoving, onRest }: PinPickerCanvasProps) {
   const map = useMap();
   useMapEvents({
     movestart: () => onMoving(true),
     moveend: () => {
       onMoving(false);
-      onCenter(map.getCenter());
+      onRest(viewOf(map));
     },
   });
   useEffect(() => {
@@ -70,8 +80,8 @@ function Watch({ label, onReady, onMoving, onCenter }: PinPickerCanvasProps) {
     const resize = new ResizeObserver(() => map.invalidateSize());
     resize.observe(container);
     onReady(map);
-    onCenter(map.getCenter());
+    onRest(viewOf(map));
     return () => resize.disconnect();
-  }, [map, label, onReady, onCenter]);
+  }, [map, label, onReady, onRest]);
   return null;
 }

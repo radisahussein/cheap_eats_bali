@@ -1,3 +1,5 @@
+import { AREA_CENTERS, AREAS, type Area } from "./constants";
+
 export interface LatLng {
   lat: number;
   lng: number;
@@ -27,6 +29,15 @@ export function nearestFirst<T extends LatLng>(
     .map((item) => ({ item, km: distanceKm(from, item) }))
     .sort((a, b) => a.km - b.km)
     .map(({ item }) => item);
+}
+
+/** The area whose centre is closest to a spot. */
+export function nearestArea(point: LatLng): Area {
+  const [nearest] = nearestFirst(
+    point,
+    AREAS.map((area) => ({ area, ...AREA_CENTERS[area] })),
+  );
+  return nearest.area;
 }
 
 /** "350 m" under 1 km, one decimal under 10 km, whole kilometres above, in the reader's locale. */

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { FieldNotes } from "./field";
+import { FieldError, FieldHint, notesOf, RequiredMark } from "./field";
 
 export function ChipGroup({
   id,
@@ -19,18 +19,14 @@ export function ChipGroup({
   children: ReactNode;
 }) {
   return (
-    <fieldset id={id} className="mt-5" aria-describedby={`${id}-note`}>
+    <fieldset id={id} className="mt-5" aria-describedby={notesOf(id)}>
       <legend className="mb-2 text-sm font-medium">
         {legend}
-        {required && (
-          <>
-            <span aria-hidden="true"> *</span>
-            <span className="sr-only"> ({requiredText})</span>
-          </>
-        )}
+        {required && <RequiredMark text={requiredText} />}
       </legend>
+      <FieldHint id={id} hint={hint} />
       <div className="flex flex-wrap gap-2">{children}</div>
-      <FieldNotes id={id} hint={hint} error={error} />
+      <FieldError id={id} error={error} />
     </fieldset>
   );
 }

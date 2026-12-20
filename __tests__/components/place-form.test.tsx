@@ -37,7 +37,6 @@ function renderForm(photosEnabled = false) {
 async function fillIn(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/Place name/), "Warung Nasi Ibu Made");
   await user.click(screen.getByRole("button", { name: "Warung" }));
-  await user.selectOptions(screen.getByLabelText(/Area/), "Canggu");
   await user.click(screen.getByRole("button", { name: "Under Rp20K" }));
   await user.type(
     screen.getByLabelText("Price list"),
@@ -66,7 +65,6 @@ describe("PlaceForm", () => {
     expect(links).toEqual([
       ["Enter the place's name, 2 to 100 characters.", "#field-name"],
       ["Choose a type.", "#field-category"],
-      ["Choose an area.", "#field-area"],
       ["Choose a price per person.", "#field-priceRange"],
       ["Write 10 to 1000 characters about the place.", "#field-description"],
     ]);
@@ -125,6 +123,60 @@ describe("PlaceForm", () => {
     expect(screen.getByLabelText(/Area/).getAttribute("aria-invalid")).toBe(
       "true",
     );
+  });
+
+  // The first round's final check: a field's message stayed until the next submit, even once the field was fixed.
+  it("drops a field's message as soon as its answer is valid, and keeps it while it is not", async () => {
+    const user = renderForm();
+    await user.click(screen.getByRole("button", { name: "Add this place" }));
+    const summary = screen.getByRole("alert");
+    const name = screen.getByLabelText<HTMLInputElement>(/Place name/);
+
+    await user.type(name, "W");
+    expect(summary.textContent).toContain("Enter the place's name");
+    expect(name.getAttribute("aria-invalid")).toBe("true");
+    await user.type(name, "arung Nasi Ibu Made");
+    expect(summary.textContent).not.toContain("Enter the place's name");
+    expect(name.getAttribute("aria-invalid")).toBe("false");
+
+    await user.click(screen.getByRole("button", { name: "Warung" }));
+    expect(summary.textContent).not.toContain("Choose a type.");
+    expect(summary.textContent).toContain("Choose a price per person.");
+  });
+
+  // Design critique: the pin already says where the place is, so the area starts as the one nearest it.
+  it("starts on the area nearest the pin, follows a moved pin, and keeps the person's own pick", async () => {
+    const ubud = { lat: -8.5069, lng: 115.2625 };
+    const sanur = { lat: -8.6879, lng: 115.2607 };
+    const form = (point: typeof canggu) => (
+      <PlaceForm
+        point={point}
+        tileUrl="https://tile.example/{z}/{x}/{y}.png"
+        attribution=""
+        photosEnabled={false}
+        onChangePoint={vi.fn()}
+      />
+    );
+    const { rerender } = renderWithIntl(form(canggu));
+    const area = () => screen.getByLabelText<HTMLSelectElement>(/Area/).value;
+    expect(area()).toBe("Canggu");
+    rerender(form(ubud));
+    expect(area()).toBe("Ubud");
+    await userEvent
+      .setup()
+      .selectOptions(screen.getByLabelText(/Area/), "Gianyar");
+    rerender(form(sanur));
+    expect(area()).toBe("Gianyar");
+  });
+
+  // The first round's final check: the counters read "57/1000" here and "35 of 2000" on reviews.
+  it("counts the description as the review form does", async () => {
+    const user = renderForm();
+    await user.type(
+      screen.getByLabelText(/Description/),
+      "Nasi campur rumahan dengan sambal matah yang diulek tiap pagi.",
+    );
+    expect(screen.getByText("62 of 1000")).toBeTruthy();
   });
 
   it("allows five cuisines at most", async () => {

@@ -1,10 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ReportQueue } from "@/components/admin/report-queue";
-import en from "@/i18n/messages/en.json";
 import type { ReportItem } from "@/lib/queries/admin";
 import { renderWithIntl } from "./render";
 
@@ -42,11 +40,7 @@ describe("ReportQueue", () => {
     const view = renderWithIntl(<ReportQueue items={[lastReport]} />);
     await user.click(screen.getByRole("button", { name: "Remove" }));
     // The server action revalidates /admin, so the page sends the queue again without the handled report.
-    view.rerender(
-      <NextIntlClientProvider locale="en" messages={en}>
-        <ReportQueue items={[]} />
-      </NextIntlClientProvider>,
-    );
+    view.rerender(<ReportQueue items={[]} />);
 
     expect(screen.getByText("No reports. All clear.")).toBeTruthy();
     expect(await screen.findByText("Removed.")).toBeTruthy();

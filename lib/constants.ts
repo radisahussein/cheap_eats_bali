@@ -124,6 +124,36 @@ export const AREAS = [
   "Ubud",
   "Uluwatu",
 ] as const;
+export type Area = (typeof AREAS)[number];
+
+/**
+ * Roughly the middle of what people call each area, used to suggest one from a pin. These are not administrative
+ * centres: Uluwatu sits on the west coast of the Bukit, inside Pecatu village, so Pecatu's point is its inland part.
+ */
+export const AREA_CENTERS: Record<Area, { lat: number; lng: number }> = {
+  Amed: { lat: -8.3399, lng: 115.6556 },
+  Bangli: { lat: -8.4544, lng: 115.3549 },
+  Candidasa: { lat: -8.5094, lng: 115.5679 },
+  Canggu: { lat: -8.6478, lng: 115.1385 },
+  Denpasar: { lat: -8.6705, lng: 115.2126 },
+  Gianyar: { lat: -8.5441, lng: 115.3254 },
+  Jimbaran: { lat: -8.7908, lng: 115.1606 },
+  Kerobokan: { lat: -8.66, lng: 115.165 },
+  Kintamani: { lat: -8.2496, lng: 115.3437 },
+  Klungkung: { lat: -8.5357, lng: 115.4044 },
+  Kuta: { lat: -8.7179, lng: 115.1686 },
+  Legian: { lat: -8.7046, lng: 115.1708 },
+  Lovina: { lat: -8.1597, lng: 115.0251 },
+  Negara: { lat: -8.357, lng: 114.6175 },
+  "Nusa Dua": { lat: -8.8007, lng: 115.2307 },
+  Pecatu: { lat: -8.795, lng: 115.135 },
+  Sanur: { lat: -8.6879, lng: 115.2607 },
+  Seminyak: { lat: -8.6911, lng: 115.1683 },
+  Singaraja: { lat: -8.112, lng: 115.0882 },
+  Tabanan: { lat: -8.541, lng: 115.125 },
+  Ubud: { lat: -8.5069, lng: 115.2625 },
+  Uluwatu: { lat: -8.812, lng: 115.106 },
+};
 
 /** The minimum average ratings the map filter offers. */
 export const MIN_RATINGS = [3, 4, 4.5] as const;
@@ -167,6 +197,9 @@ export const BALI_BOUNDS = {
 
 /** The tile server's deepest zoom level. The shallowest is whatever fits the whole island on screen. */
 export const MAP_MAX_ZOOM = 19;
+
+/** The zoom Add a place needs before it takes the pin: a pixel is then about 2 m on Bali, so the pin lands on the right building. */
+export const PIN_ZOOM = 16;
 
 /** Opens the phone's maps app (or Google Maps on a computer) at a coordinate. */
 export const DIRECTIONS_URL = "https://www.google.com/maps/search/?api=1";

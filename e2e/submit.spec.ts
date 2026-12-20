@@ -30,13 +30,17 @@ test("submitting a place: sign-in, address search, pin, details, then the new pl
   await expect(
     page.getByRole("region", { name: "Map to choose the place's spot" }),
   ).toBeVisible();
+  // Design critique: at island zoom the pin could land kilometres away, so the point waits for a closer look.
+  const usePoint = page.getByRole("button", { name: "Use this point" });
+  await expect(usePoint).toBeDisabled();
+  await expect(page.getByText("Zoom in to place the pin.")).toBeVisible();
   await geocoderAnswers(page, "nominatim-pasar-badung.json");
   await page
     .getByRole("searchbox", { name: "Search an address or place" })
     .fill("Pasar Badung");
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: /^Pasar Badung/ }).click();
-  await page.getByRole("button", { name: "Use this point" }).click();
+  await usePoint.click();
 
   // Validation runs on submit and moves focus to the summary of what to fix.
   await page.getByRole("button", { name: "Add this place" }).click();
@@ -48,16 +52,18 @@ test("submitting a place: sign-in, address search, pin, details, then the new pl
 
   await page.getByLabel(/Place name/).fill(name);
   await page.getByRole("button", { name: "Warung", exact: true }).click();
-  await page.getByLabel(/Area/).selectOption("Denpasar");
+  // A fixed answer drops its message at once, and the area starts as the one around the pin.
+  await expect(
+    summary.getByRole("link", { name: "Choose a type." }),
+  ).toHaveCount(0);
+  await expect(page.getByLabel(/Area/)).toHaveValue("Denpasar");
   await page.getByRole("button", { name: "Under Rp20K" }).click();
   await page.getByLabel("Price list").fill("Nasi campur ayam 15rb\nEs teh 4rb");
   await page.getByRole("button", { name: "Balinese" }).click();
   await page
     .getByLabel(/Description/)
     .fill("Nasi campur dengan sambal matah, ramai saat makan siang.");
-  await expect(
-    page.getByText("Photo upload isn't set up on this copy."),
-  ).toBeVisible();
+  await expect(page.getByRole("group", { name: "Photos" })).toHaveCount(0);
   await page.getByRole("button", { name: "Add this place" }).click();
 
   await expect(page).toHaveURL(/\/places\/[0-9a-f-]{36}/);

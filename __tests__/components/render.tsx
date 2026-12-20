@@ -6,11 +6,13 @@ import id from "@/i18n/messages/id.json";
 
 const MESSAGES = { en, id };
 
-/** Renders UI the way the app does: inside next-intl with the real message files. */
+/** Renders UI the way the app does: inside next-intl with the real message files, which a rerender keeps. */
 export function renderWithIntl(ui: ReactNode, locale: "en" | "id" = "en") {
-  return render(
-    <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]}>
-      {ui}
-    </NextIntlClientProvider>,
-  );
+  return render(ui, {
+    wrapper: ({ children }) => (
+      <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]}>
+        {children}
+      </NextIntlClientProvider>
+    ),
+  });
 }

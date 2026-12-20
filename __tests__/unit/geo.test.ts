@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { distanceKm, formatDistance, nearestFirst } from "@/lib/geo";
+import { buildSeed } from "@/lib/db/seed";
+import {
+  distanceKm,
+  formatDistance,
+  nearestArea,
+  nearestFirst,
+} from "@/lib/geo";
 
 // Design direction: list rows and the preview show the distance once the visitor's location is known.
 describe("distanceKm", () => {
@@ -50,5 +56,17 @@ describe("nearestFirst", () => {
       "Dapur Ikan Pantai Barat",
       "Pecel Lele Lampu Kuning",
     ]);
+  });
+});
+
+// Design critique: Add a place should preselect the area nearest the pin.
+describe("nearestArea", () => {
+  it("names each sample place's own area from its spot", () => {
+    const places = buildSeed().places;
+    expect(
+      places.map((p) =>
+        nearestArea({ lat: Number(p.lat), lng: Number(p.lng) }),
+      ),
+    ).toEqual(places.map((p) => p.area));
   });
 });
