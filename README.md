@@ -16,6 +16,7 @@ Open <http://localhost:3000>. Without any environment variables the app runs in 
 - **Database:** an in-memory Postgres ([PGlite](https://pglite.dev)) with the real migrations and about 30 fictional sample places, reviews and demo users. It resets every time the server restarts. A notice under the top bar says the data is sample data.
 - **Sign-in:** a demo sign-in at `/sign-in` where you pick one of the demo accounts. `admin_demo` is an admin and can open `/admin`.
 - **Rate limiting, bot protection and analytics** are off.
+- **Map:** OpenStreetMap's standard tiles, which suit development and light use. Set `NEXT_PUBLIC_MAP_TILE_URL` and `NEXT_PUBLIC_MAP_ATTRIBUTION` to use another tile provider.
 
 Each service switches on when its variables are set in `.env.local`; see [`.env.example`](.env.example). The demo sign-in is never available when Clerk keys are set, and a production build only offers it with `DEMO_MODE=true`.
 

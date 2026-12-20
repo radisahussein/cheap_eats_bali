@@ -61,12 +61,41 @@
 
 ---
 
-## Phase 2: Map & Discovery 🔜 NEXT
+## Phase 2: Map & Discovery ✅ COMPLETE
 
-**Before starting Phase 2:**
-1. Merge `phase/1-foundation` → `stage`
-2. Create `phase/2-map` branch off `stage`
-3. Tasks: Place queries, Bali map component, search and filters (the nav and shell are done)
+**Date:** 2026-12-20
+
+### What was done
+
+- Place queries (`lib/queries/places.ts`): active places only, filtered by area, category, price tier, minimum rating, cuisine and place tags (categories, tiers and cuisines match any chosen value; tags must all be present). Every search word must appear in the name, area, description or price list. Places come ranked by the Bayesian score, then review count and name, with their average rating, review count and three most-used tags.
+- Filters live in the address (`lib/validations/place-filters.ts`), so a filtered view can be shared and survives Back: `/?q=babi+guling&price=lt20k,20-50k&cat=warung&area=Ubud&min=4&cuisine=bali&tag=open_late`. Unknown values are dropped, so old or edited links still open.
+- Home map (`components/map/`): a full-screen Leaflet and OpenStreetMap map, loaded in the browser only, 2D and held to Bali. Pins are price-tag pills (the two cheaper tiers filled), stacked by score and grouped into clusters. The band's search box, a Filter panel (bottom sheet on phones, popover on desktop) and four price chips filter the map. Phones get a bottom sheet with peek, list and place modes; desktop gets a left panel. Picking a pin or row opens a place preview that links to `/places/[id]` (a stub until Phase 3). First visits see an opening, remembered in the `ceb_intro` cookie. The locate button asks for location only when pressed.
+- The list shows the same results for keyboard and screen-reader users and small screens; a skip link leads to it, and Escape takes focus back to the pin or row that opened a place.
+- `NEXT_PUBLIC_MAP_TILE_URL` and `NEXT_PUBLIC_MAP_ATTRIBUTION` switch the tile provider; unset, the map uses OpenStreetMap's standard tiles.
+
+### What was verified
+
+- `bun run lint`, `bun run type-check`, `bun run test` and `bun run test:e2e` pass; `bun run build` works with no environment variables.
+- Playwright covers the map on desktop and phone: every place shows as a pin or in a cluster, price chips and the Filter panel filter the map and list and stay in the address, no-match filters can be removed one by one or all at once, search and clearing it, pin to preview to place page, Back closing the preview, keyboard and skip-link journeys, and the first-visit opening.
+- Screens checked at 360×640, 390×844 and 1280×800 in light and dark, in English and Indonesian, and with reduced motion.
+
+### Design deviations
+
+- Pins show the price tier instead of being sized or coloured by score (design direction 12.1); the score decides which pin sits on top.
+- The farthest zoom is whatever fits all of Bali on screen rather than a fixed 9, and zoom moves in whole steps so tiles meet without seams.
+- Not built: the sheet for several places on one spot, swiping a toast away, and exit animations. Motion uses CSS transitions and a small pointer-drag hook instead of the Motion library.
+
+### Left for later parts
+
+- `/places/[id]` is a stub; Phase 3 builds the place page.
+- Cuisines in `placeSchema` are not yet checked against `CUISINES` (Phase 3, submission).
+- OpenStreetMap's public tile server is for light use; choose a tile provider before a public launch.
+
+---
+
+## Phase 3: Place Submission & Detail 🔜 NEXT
+
+- Place detail page at `/places/[id]` (the map preview already links there), place submission flow.
 
 ---
 
@@ -74,7 +103,6 @@
 
 | Phase | Focus | Status |
 |-------|-------|--------|
-| 2 | Map & Discovery (Nav, Queries, Leaflet map) | Pending |
 | 3 | Place Submission & Detail | Pending |
 | 4 | Reviews, Reactions, Tags & Votes | Pending |
 | 5 | User Profiles | Pending |
