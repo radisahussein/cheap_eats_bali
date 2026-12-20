@@ -38,7 +38,11 @@ export function Tabs({
 
   return (
     <div>
-      <div role="tablist" className="flex border-b border-line">
+      {/* An inset line, not a border, so the scroll box does not clip the active tab's underline. */}
+      <div
+        role="tablist"
+        className="flex overflow-x-auto shadow-[inset_0_-1px_0_var(--line)]"
+      >
         {tabs.map((tab, index) => (
           <button
             key={tab.id}
@@ -53,7 +57,7 @@ export function Tabs({
             tabIndex={active === tab.id ? 0 : -1}
             onClick={() => setActive(tab.id)}
             onKeyDown={(event) => onKeyDown(event, index)}
-            className={`-mb-px h-12 border-b-2 px-4 text-base font-medium tabular ${
+            className={`h-12 shrink-0 border-b-2 px-3 text-base font-medium whitespace-nowrap tabular lg:px-4 ${
               active === tab.id
                 ? "border-brand text-text"
                 : "border-transparent text-muted hover:text-text"

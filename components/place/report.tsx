@@ -60,8 +60,8 @@ export function ReportButton({
           </button>
         </Dialog.Trigger>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-[1300] bg-text/70" />
-          <Dialog.Content className="fixed top-1/2 left-1/2 z-[1300] max-h-[90dvh] w-[calc(100%-32px)] max-w-[440px] -translate-1/2 overflow-y-auto rounded-lg border border-raised-border bg-surface-raised p-5 shadow-2">
+          <Dialog.Overlay className="fixed inset-0 z-[1300] bg-black/40 transition-opacity duration-(--dur-base) starting:opacity-0" />
+          <Dialog.Content className="fixed top-1/2 left-1/2 z-[1300] max-h-[90dvh] w-[calc(100%-32px)] max-w-[440px] -translate-1/2 overflow-y-auto rounded-lg border border-raised-border bg-surface-raised p-5 shadow-2 transition-[opacity,scale] duration-(--dur-base) ease-(--ease-out) starting:opacity-0 motion-safe:starting:scale-96">
             <Dialog.Title className="text-lg font-semibold">
               {t("reportTitle")}
             </Dialog.Title>

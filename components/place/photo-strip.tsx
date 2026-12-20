@@ -49,7 +49,7 @@ export function PhotoStrip({
         ))}
       </ul>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[1300] bg-text/70" />
+        <Dialog.Overlay className="fixed inset-0 z-[1300] bg-black/80" />
         <Dialog.Content className="fixed inset-4 z-[1300] flex items-center justify-center focus:outline-none">
           <Dialog.Title className="sr-only">
             {t("photoViewer", { name })}
