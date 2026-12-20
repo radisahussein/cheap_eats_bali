@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { actAs } from "./helpers";
 
 // The goal: /profile/me is yours and sends signed-out visitors to sign in; /profile/[username] is public.
 test("signed-out visitors to my profile sign in and land back on it", async ({
@@ -41,6 +42,22 @@ test("anyone can read a profile: stats, places and reviews tabs", async ({
     .click();
   await expect(page).toHaveURL(/\/places\//);
   await expect(page.getByRole("link", { name: /^@/ }).first()).toBeVisible();
+});
+
+// The design critique: my empty Reviews tab was one line with no next step.
+test("my profile with no reviews leads to the map to find a place to review", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await actAs(context, baseURL, "admin_demo");
+  await page.goto("/profile/me");
+  await page.getByRole("tab", { name: /^Reviews/ }).click();
+  await page
+    .getByRole("tabpanel", { name: /^Reviews/ })
+    .getByRole("link", { name: "Find a place to review" })
+    .click();
+  await expect(page).toHaveURL("/");
 });
 
 test("an unknown username shows the not-found page", async ({ page }) => {
