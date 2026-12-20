@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { RatingInput } from "@/components/place/rating-input";
 import { ReactionsBar } from "@/components/place/reactions-bar";
 import { ReportButton } from "@/components/place/report";
+import { TagSection } from "@/components/place/tag-section";
 import { renderWithIntl } from "./render";
 
 const toggleReaction = vi.fn();
@@ -17,10 +18,16 @@ vi.mock("@/lib/actions/flags", () => ({
   submitFlag: (input: unknown) => submitFlag(input),
 }));
 
+const toggleTag = vi.fn();
+vi.mock("@/lib/actions/tags", () => ({
+  toggleTag: (input: unknown) => toggleTag(input),
+}));
+
 afterEach(() => {
   cleanup();
   toggleReaction.mockReset();
   submitFlag.mockReset();
+  toggleTag.mockReset();
 });
 
 const placeId = "5eed0002-0000-4000-8000-000000000001";
@@ -140,5 +147,39 @@ describe("ReportButton", () => {
       targetId: placeId,
       reason: "Not cheap anymore",
     });
+  });
+});
+
+// The design critique: the tag editor's Done sat above the 25 toggles, out of reach once they scrolled past.
+describe("TagSection", () => {
+  it("puts Done after the last toggle, and Done closes the editor and returns to Add tag", async () => {
+    toggleTag.mockResolvedValue({ success: true });
+    const user = userEvent.setup();
+    renderWithIntl(
+      <TagSection
+        placeId={placeId}
+        counts={[
+          { tag: "cash_only", count: 3 },
+          { tag: "takeaway", count: 1 },
+        ]}
+        mine={["cash_only"]}
+        signedIn
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Add tag" }));
+    const fastWifi = screen.getByRole("button", { name: "Fast Wi-Fi" });
+    expect(document.activeElement).toBe(fastWifi);
+    const slowService = screen.getByRole("button", { name: "Slow service" });
+    const done = screen.getByRole("button", { name: "Done" });
+    expect(
+      slowService.compareDocumentPosition(done) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    await user.click(done);
+    expect(screen.queryByRole("button", { name: "Fast Wi-Fi" })).toBeNull();
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Add tag" }),
+    );
   });
 });

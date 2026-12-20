@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 /**
  * Sign-in and sign-up: the tarp band runs down from the top band (a split on desktop),
- * and the form card overlaps its edge.
+ * and the form card overlaps its edge. On phones the band is only as tall as its line, so the accounts start in view.
  */
 export function AuthLayout({
   headline,
@@ -15,7 +15,7 @@ export function AuthLayout({
 }) {
   return (
     <main id="main" className="flex flex-1 flex-col lg:grid lg:grid-cols-2">
-      <section className="band flex min-h-[calc(40dvh-56px)] flex-col justify-end bg-band px-4 pb-14 text-on-band lg:min-h-0 lg:justify-center lg:px-16 lg:pb-16">
+      <section className="band flex flex-col bg-band px-4 pt-8 pb-14 text-on-band lg:justify-center lg:px-16 lg:pt-0 lg:pb-16">
         <h1 className="max-w-[16ch] font-display text-display-lg font-bold tracking-[0.01em] uppercase max-lg:sr-only">
           {headline}
         </h1>

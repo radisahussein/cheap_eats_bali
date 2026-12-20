@@ -27,10 +27,12 @@ test("anyone can read a profile: stats, places and reviews tabs", async ({
   await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
 
   await page.getByRole("tab", { name: /^Reviews/ }).click();
+  // Every review here is komang's, so each one is headed by the place it reviews, linking to it.
   const panel = page.getByRole("tabpanel", { name: /^Reviews/ });
+  await expect(panel.getByRole("link", { name: /^@/ })).toHaveCount(0);
   await expect(
-    panel.getByRole("link", { name: /^Review of / }).first(),
-  ).toBeVisible();
+    panel.getByRole("listitem").first().getByRole("link").first(),
+  ).toHaveAttribute("href", /^\/places\//);
   await page.getByRole("tab", { name: /^Places/ }).click();
   await page
     .getByRole("tabpanel", { name: /^Places/ })
@@ -44,4 +46,15 @@ test("anyone can read a profile: stats, places and reviews tabs", async ({
 test("an unknown username shows the not-found page", async ({ page }) => {
   const response = await page.goto("/profile/nobody_here");
   expect(response?.status()).toBe(404);
+});
+
+// The design critique: an address cut off inside a character answered with a bare "Internal Server Error".
+test("an address that does not decode shows the not-found page", async ({
+  page,
+}) => {
+  const response = await page.goto("/profile/%E0%A4%A");
+  expect(response?.status()).toBe(404);
+  await expect(
+    page.getByRole("heading", { name: "This page wasn't found." }),
+  ).toBeVisible();
 });

@@ -42,7 +42,7 @@ function useEscape(onEscape: () => void) {
 /** The home screen: the map, the results list or sheet, the open place and the first-visit opening. */
 export function MapScreen(props: MapScreenProps) {
   const [map, setMap] = useState<LeafletMap | null>(null);
-  const toast = useToast();
+  const toast = useToast("top");
   const highlight = useHighlight();
   const place = useOpenPlace(props.places);
   const opening = useOpening(props.firstVisit);

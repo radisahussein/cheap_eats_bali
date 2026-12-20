@@ -84,7 +84,7 @@ export function PinStep({
   onChosen: (point: LatLng) => void;
 }) {
   const t = useTranslations("submit");
-  const toast = useToast();
+  const toast = useToast("top");
   const pin = usePinView();
   const jump = useJump(pin, toast.show);
 

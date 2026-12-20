@@ -61,6 +61,7 @@
   "admin": {
     "title": "Admin",
     "places": "{count, plural, one {# place} other {# places}}",
+    "removedPlaces": "({count} removed)",
     "reviews": "{count, plural, one {# review} other {# reviews}}",
     "users": "{count, plural, one {# user} other {# users}}",
     "reports": "{count, plural, one {# open report} other {# open reports}}",
@@ -105,6 +106,7 @@
     "undoFailed": "Not restored. Try again.",
     "edit": "Edit",
     "editPlace": "Edit {name}",
+    "actionsFor": "Actions for {name}",
     "saved": "Changes saved."
   },
   "status": {
@@ -398,7 +400,7 @@
     "ownNoReviews": "You haven't written any reviews yet. Try one for a place you know.",
     "otherNoReviews": "@{username} hasn't written any reviews yet.",
     "addPlace": "Add a place",
-    "manageAccount": "Manage account",
-    "reviewOf": "Review of {name}"
+    "findPlace": "Find a place to review",
+    "manageAccount": "Manage account"
   }
 }

@@ -61,6 +61,7 @@
   "admin": {
     "title": "Admin",
     "places": "{count} tempat",
+    "removedPlaces": "({count} dihapus)",
     "reviews": "{count} ulasan",
     "users": "{count} pengguna",
     "reports": "{count} laporan aktif",
@@ -105,6 +106,7 @@
     "undoFailed": "Belum dipulihkan. Coba lagi.",
     "edit": "Ubah",
     "editPlace": "Ubah {name}",
+    "actionsFor": "Tindakan untuk {name}",
     "saved": "Perubahan disimpan."
   },
   "status": {
@@ -398,7 +400,7 @@
     "ownNoReviews": "Kamu belum menulis ulasan. Mulai dari tempat yang sudah kamu kenal.",
     "otherNoReviews": "@{username} belum menulis ulasan.",
     "addPlace": "Tambah tempat",
-    "manageAccount": "Kelola akun",
-    "reviewOf": "Ulasan untuk {name}"
+    "findPlace": "Cari tempat untuk diulas",
+    "manageAccount": "Kelola akun"
   }
 }

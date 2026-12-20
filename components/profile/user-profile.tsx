@@ -10,13 +10,19 @@ import type { Profile } from "@/lib/queries/profile";
 import { AccountActions } from "./account-actions";
 import { ProfilePlaceRow } from "./profile-place-row";
 
-function Empty({ text, action }: { text: string; action?: string }) {
+function Empty({
+  text,
+  action,
+}: {
+  text: string;
+  action?: { label: string; href: string };
+}) {
   return (
     <div className="py-6">
       <p className="text-base text-muted">{text}</p>
       {action && (
-        <Link href="/submit" className={`${buttonStyles.primary} mt-4`}>
-          {action}
+        <Link href={action.href} className={`${buttonStyles.primary} mt-4`}>
+          {action.label}
         </Link>
       )}
     </div>
@@ -31,6 +37,37 @@ export async function UserProfile({
   profile: Profile;
   own?: boolean;
 }) {
+  const t = await getTranslations("profile");
+  return (
+    <main
+      id="main"
+      className="mx-auto w-full max-w-[640px] px-4 pt-8 pb-16 lg:max-w-[720px] lg:px-8"
+    >
+      <ProfileHeader profile={profile} />
+      {own && <AccountActions via={authMode === "clerk" ? "clerk" : "demo"} />}
+      <div className="mt-6">
+        <Tabs
+          tabs={[
+            {
+              id: "places",
+              label: t("placesTab"),
+              count: profile.places.length,
+              content: <PlacesTab profile={profile} own={own} />,
+            },
+            {
+              id: "reviews",
+              label: t("reviewsTab"),
+              count: profile.reviews.length,
+              content: <ReviewsTab profile={profile} own={own} />,
+            },
+          ]}
+        />
+      </div>
+    </main>
+  );
+}
+
+async function ProfileHeader({ profile }: { profile: Profile }) {
   const [t, format] = await Promise.all([
     getTranslations("profile"),
     getFormatter(),
@@ -48,13 +85,8 @@ export async function UserProfile({
   ]
     .filter(Boolean)
     .join(" · ");
-  const who = { username: profile.username };
-
   return (
-    <main
-      id="main"
-      className="mx-auto w-full max-w-[640px] px-4 pt-8 pb-16 lg:max-w-[720px] lg:px-8"
-    >
+    <>
       <header className="flex items-center gap-4">
         <Avatar
           large
@@ -76,56 +108,62 @@ export async function UserProfile({
         </div>
       </header>
       <p className="mt-4 text-base tabular">{stats}</p>
-      {own && <AccountActions via={authMode === "clerk" ? "clerk" : "demo"} />}
-      <div className="mt-6">
-        <Tabs
-          tabs={[
-            {
-              id: "places",
-              label: t("placesTab"),
-              count: profile.places.length,
-              content: profile.places.length ? (
-                <ul>
-                  {profile.places.map((place) => (
-                    <ProfilePlaceRow key={place.id} place={place} />
-                  ))}
-                </ul>
-              ) : (
-                <Empty
-                  text={own ? t("ownNoPlaces") : t("otherNoPlaces", who)}
-                  action={own ? t("addPlace") : undefined}
-                />
-              ),
-            },
-            {
-              id: "reviews",
-              label: t("reviewsTab"),
-              count: profile.reviews.length,
-              content: profile.reviews.length ? (
-                <ul>
-                  {profile.reviews.map((review) => (
-                    <ReviewCard key={review.id} review={review}>
-                      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4">
-                        <Link
-                          href={`/places/${review.place.id}`}
-                          className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-text underline underline-offset-[3px]"
-                        >
-                          {t("reviewOf", { name: review.place.name })}
-                        </Link>
-                        {own && <DeleteReviewButton reviewId={review.id} />}
-                      </div>
-                    </ReviewCard>
-                  ))}
-                </ul>
-              ) : (
-                <Empty
-                  text={own ? t("ownNoReviews") : t("otherNoReviews", who)}
-                />
-              ),
-            },
-          ]}
-        />
-      </div>
-    </main>
+    </>
+  );
+}
+
+async function PlacesTab({ profile, own }: { profile: Profile; own: boolean }) {
+  const t = await getTranslations("profile");
+  if (profile.places.length === 0)
+    return (
+      <Empty
+        text={
+          own
+            ? t("ownNoPlaces")
+            : t("otherNoPlaces", { username: profile.username })
+        }
+        action={own ? { label: t("addPlace"), href: "/submit" } : undefined}
+      />
+    );
+  return (
+    <ul>
+      {profile.places.map((place) => (
+        <ProfilePlaceRow key={place.id} place={place} />
+      ))}
+    </ul>
+  );
+}
+
+async function ReviewsTab({
+  profile,
+  own,
+}: {
+  profile: Profile;
+  own: boolean;
+}) {
+  const t = await getTranslations("profile");
+  if (profile.reviews.length === 0)
+    return (
+      <Empty
+        text={
+          own
+            ? t("ownNoReviews")
+            : t("otherNoReviews", { username: profile.username })
+        }
+        action={own ? { label: t("findPlace"), href: "/" } : undefined}
+      />
+    );
+  return (
+    <ul>
+      {profile.reviews.map((review) => (
+        <ReviewCard key={review.id} review={review} place={review.place}>
+          {own && (
+            <div className="mt-2 flex justify-end">
+              <DeleteReviewButton reviewId={review.id} />
+            </div>
+          )}
+        </ReviewCard>
+      ))}
+    </ul>
   );
 }

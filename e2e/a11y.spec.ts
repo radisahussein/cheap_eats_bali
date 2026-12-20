@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { actAs, quietMap, seededPlace } from "./helpers";
+import { actAs, geocoderAnswers, quietMap, seededPlace } from "./helpers";
 
 // The goal: every screen works on a phone, with a keyboard and with a screen reader. axe checks the
 // part a machine can judge against WCAG 2.2 A and AA: names, roles, labels, contrast and landmarks.
@@ -67,6 +67,13 @@ const SCREENS: Screen[] = [
     path: "/submit",
     as: "putu_demo",
     open: async (page) => {
+      // Use this point waits for a close look at the map, which a found address gives.
+      await geocoderAnswers(page, "nominatim-pasar-badung.json");
+      await page
+        .getByRole("searchbox", { name: "Search an address or place" })
+        .fill("Pasar Badung");
+      await page.keyboard.press("Enter");
+      await page.getByRole("button", { name: /^Pasar Badung/ }).click();
       await page.getByRole("button", { name: "Use this point" }).click();
       await expect(page.getByLabel("Name")).toBeVisible();
     },

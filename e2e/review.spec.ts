@@ -124,7 +124,7 @@ test("reviewing a place: sign in, rate, post, then react and tag", async ({
   ).toBeVisible();
 });
 
-// The design direction: a toast shows top-centre under the band on every screen, so one raised far down a long page is still in view.
+// A toast stays fixed on screen (top-centre under the band, or at the bottom of a phone), so one raised far down a long page is still in view.
 test("a toast raised at the bottom of the place page shows in view", async ({
   page,
   context,
@@ -198,7 +198,7 @@ test("a member deletes their own review, from the place page or their profile, a
   await tab.click();
   const row = page
     .getByRole("listitem")
-    .filter({ hasText: `Review of ${onProfile}` });
+    .filter({ has: page.getByRole("link", { name: onProfile }) });
   await row.getByRole("button", { name: "Delete" }).click();
   await dialog.getByRole("button", { name: "Delete review" }).click();
   await expect(page.getByText("Review deleted.")).toBeVisible();

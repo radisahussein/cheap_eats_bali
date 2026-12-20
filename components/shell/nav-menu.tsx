@@ -15,7 +15,8 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
+import { useId } from "react";
+import { usePopover } from "@/components/ui/use-popover";
 import { demoSignOut } from "@/lib/actions/auth";
 import { Avatar } from "./avatar";
 import { LanguageSwitch } from "./language-switch";
@@ -72,10 +73,7 @@ function SignOutRow({ via }: { via: "clerk" | "demo" }) {
   );
 }
 
-/**
- * The menu behind the avatar (or the Menu button on phones): a disclosure, not an ARIA menu.
- * Escape closes it and returns focus to the button.
- */
+/** The menu behind the avatar (or the Menu button on phones). */
 export function NavMenu({
   user,
   signOutVia,
@@ -86,51 +84,20 @@ export function NavMenu({
   className?: string;
 }) {
   const t = useTranslations("nav");
-  const [open, setOpen] = useState(false);
-  // Keyboard-initiated opening and closing are never animated.
-  const [instant, setInstant] = useState(false);
+  const menu = usePopover();
   const panelId = useId();
-  const wrapper = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setInstant(true);
-      setOpen(false);
-      trigger.current?.focus();
-    };
-    const onPointer = (event: PointerEvent) => {
-      if (!wrapper.current?.contains(event.target as Node)) {
-        setInstant(false);
-        setOpen(false);
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPointer);
-    };
-  }, [open]);
-
-  function toggle(event: MouseEvent) {
-    // detail is 0 when Enter or Space pressed the button.
-    setInstant(event.detail === 0);
-    setOpen((value) => !value);
-  }
 
   return (
-    <div ref={wrapper} className={`lg:relative ${className}`}>
+    <div ref={menu.wrapper} className={`lg:relative ${className}`}>
       <button
-        ref={trigger}
+        ref={menu.trigger}
         type="button"
-        aria-expanded={open}
+        aria-expanded={menu.open}
         aria-controls={panelId}
         aria-label={
           user ? t("accountMenu", { username: user.username }) : t("menu")
         }
-        onClick={toggle}
+        onClick={menu.toggle}
         className="pressable flex size-11 items-center justify-center rounded-full text-on-band hover:bg-band-hover"
       >
         {user ? (
@@ -143,15 +110,15 @@ export function NavMenu({
       <nav
         id={panelId}
         onClick={(event) => {
-          if ((event.target as Element).closest("a")) setOpen(false);
+          if ((event.target as Element).closest("a")) menu.close();
         }}
         aria-label={t("menu")}
-        inert={!open}
+        inert={!menu.open}
         className={`absolute inset-x-0 top-full z-[1200] border-raised-border bg-surface-raised py-2 text-text shadow-2 ease-(--ease-out) max-lg:rounded-b-lg max-lg:border-b lg:top-[calc(100%+8px)] lg:right-0 lg:left-auto lg:w-[280px] lg:rounded-lg lg:border ${
-          open
+          menu.open
             ? "visible translate-y-0 opacity-100 duration-(--dur-base)"
             : "invisible -translate-y-2 opacity-0 duration-(--dur-fast)"
-        } ${instant ? "transition-none" : "transition-[opacity,translate,visibility]"} motion-reduce:translate-y-0 motion-reduce:duration-(--dur-fast)`}
+        } ${menu.instant ? "transition-none" : "transition-[opacity,translate,visibility]"} motion-reduce:translate-y-0 motion-reduce:duration-(--dur-fast)`}
       >
         <ul>
           <NavLink href="/" icon={MapIcon} label={t("map")} />

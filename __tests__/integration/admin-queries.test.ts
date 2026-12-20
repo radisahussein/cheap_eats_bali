@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { flags, places, reviews } from "@/lib/db/schema";
 import { buildSeed } from "@/lib/db/seed";
-import { getAdminStats } from "@/lib/queries/admin";
+import { getAdminPlaces, getAdminStats } from "@/lib/queries/admin";
 
 const seed = buildSeed();
 
@@ -11,13 +11,14 @@ describe("admin counts on the seeded local database", () => {
   it("counts the seeded places, reviews and users with no open reports", async () => {
     expect(await getAdminStats()).toEqual({
       places: seed.places.length,
+      removedPlaces: 0,
       reviews: seed.reviews.length,
       users: seed.users.length,
       reports: 0,
     });
   });
 
-  it("leaves removed places out, counts flagged ones, and counts open reports", async () => {
+  it("counts removed places apart from the rest, counts flagged ones, and counts open reports", async () => {
     const [removed, flagged] = seed.places;
     await db
       .update(places)
@@ -43,10 +44,16 @@ describe("admin counts on the seeded local database", () => {
       },
     ]);
 
-    expect(await getAdminStats()).toMatchObject({
+    const stats = await getAdminStats();
+    expect(stats).toMatchObject({
       places: seed.places.length - 1,
+      removedPlaces: 1,
       reviews: seed.reviews.length - 1,
       reports: 1,
     });
+    // The design critique: the stats line said 30 places while the Places tab, which lists removed ones too, said 31.
+    expect(stats.places + stats.removedPlaces).toBe(
+      (await getAdminPlaces()).length,
+    );
   });
 });

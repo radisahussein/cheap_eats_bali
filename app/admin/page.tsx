@@ -36,14 +36,7 @@ export default async function AdminPage({
       <h1 className="text-xl font-semibold tracking-[-0.005em]">
         {t("title")}
       </h1>
-      <p className="mt-2 text-base text-muted tabular">
-        {t("places", { count: stats.places })} ·{" "}
-        {t("reviews", { count: stats.reviews })} ·{" "}
-        {t("users", { count: stats.users })} ·{" "}
-        <span className={stats.reports > 0 ? "font-semibold text-danger" : ""}>
-          {t("reports", { count: stats.reports })}
-        </span>
-      </p>
+      <StatsLine stats={stats} />
       <div className="mt-6">
         <Tabs
           initial={q ? "places" : "reports"}
@@ -70,5 +63,26 @@ export default async function AdminPage({
         />
       </div>
     </main>
+  );
+}
+
+/** Live places, with removed ones named apart so the line adds up to the Places tab, then reviews, users and open reports. */
+async function StatsLine({
+  stats,
+}: {
+  stats: Awaited<ReturnType<typeof getAdminStats>>;
+}) {
+  const t = await getTranslations("admin");
+  return (
+    <p className="mt-2 text-base text-muted tabular">
+      {t("places", { count: stats.places })}
+      {stats.removedPlaces > 0 &&
+        ` ${t("removedPlaces", { count: stats.removedPlaces })}`}{" "}
+      · {t("reviews", { count: stats.reviews })} ·{" "}
+      {t("users", { count: stats.users })} ·{" "}
+      <span className={stats.reports > 0 ? "font-semibold text-danger" : ""}>
+        {t("reports", { count: stats.reports })}
+      </span>
+    </p>
   );
 }

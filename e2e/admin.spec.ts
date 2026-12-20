@@ -33,7 +33,7 @@ test("the admin page opens on reports, and a place search with no match says so"
 });
 
 // The goal: admins make members admins and back, and suspend and reinstate them; never themselves.
-test("the admin makes a member an admin and back, then suspends and reinstates them", async ({
+test("the admin makes a member an admin and back, suspends and reinstates them, and can undo a suspension", async ({
   page,
   browser,
   baseURL,
@@ -45,33 +45,48 @@ test("the admin makes a member an admin and back, then suspends and reinstates t
   await signInAs(page, "admin_demo", "Admin");
   await page.goto("/admin");
   await page.getByRole("tab", { name: /^Users/ }).click();
-  const row = page.getByRole("listitem").filter({ hasText: `@${member}` });
   const own = page.getByRole("listitem").filter({ hasText: "@admin_demo" });
   await expect(own.getByRole("button")).toHaveCount(0);
+  const choose = rowAction(page, `@${member}`);
 
   const other = await browser.newContext({ baseURL });
   const memberPage = await other.newPage();
   await signInAs(memberPage, member, "Member");
 
-  await row.getByRole("button", { name: "Make admin" }).click();
+  await choose("Make admin");
   await expect(page.getByText(`@${member} is now an admin.`)).toBeVisible();
   expect((await memberPage.goto("/admin"))?.status()).toBe(200);
 
-  await row.getByRole("button", { name: "Make member" }).click();
+  await choose("Make member");
   await expect(
     page.getByText(`@${member} is no longer an admin.`),
   ).toBeVisible();
   expect((await memberPage.goto("/admin"))?.status()).toBe(403);
 
-  await row.getByRole("button", { name: "Suspend" }).click();
+  await choose("Suspend");
   await expect(page.getByText(`@${member} is suspended.`)).toBeVisible();
   expect((await memberPage.goto("/submit"))?.status()).toBe(403);
 
-  await row.getByRole("button", { name: "Reinstate" }).click();
+  await choose("Reinstate");
+  await expect(page.getByText(`@${member} is reinstated.`)).toBeVisible();
+  expect((await memberPage.goto("/submit"))?.status()).toBe(200);
+
+  // The design critique: Suspend took one press; it now sits in the row's menu and its toast offers Undo.
+  await choose("Suspend");
+  await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByText(`@${member} is reinstated.`)).toBeVisible();
   expect((await memberPage.goto("/submit"))?.status()).toBe(200);
   await other.close();
 });
+
+/** Presses one action in the menu of the admin row named `name`. */
+const rowAction = (page: Page, name: string) => async (action: string) => {
+  const row = page
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("button", { name: `Actions for ${name}` }) });
+  await row.getByRole("button", { name: `Actions for ${name}` }).click();
+  await row.getByRole("button", { name: action, exact: true }).click();
+};
 
 /** A signed-in member's browser, apart from the test's own page. */
 async function memberPage(
@@ -198,6 +213,7 @@ test("the admin edits a place's details and spot, then removes and restores it",
     .getByRole("searchbox", { name: "Search places by name" })
     .fill(place.name);
   await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: `Actions for ${place.name}` }).click();
   await page.getByRole("link", { name: `Edit ${place.name}` }).click();
 
   await expect(
@@ -232,12 +248,12 @@ test("the admin edits a place's details and spot, then removes and restores it",
   // Penestanan's point in the saved Nominatim answer.
   await expectDirectionsTo(visitor, { lat: -8.5046941, lng: 115.2539781 });
 
-  const row = page.getByRole("listitem").filter({ hasText: renamed });
-  await row.getByRole("button", { name: "Remove" }).click();
+  const choose = rowAction(page, renamed);
+  await choose("Remove");
   await expect(page.getByText("Removed.")).toBeVisible();
   await visitor.reload();
   await expect(visitor.getByText("This place wasn't found.")).toBeVisible();
-  await row.getByRole("button", { name: "Restore" }).click();
+  await choose("Restore");
   await expect(page.getByText("Restored.")).toBeVisible();
   await visitor.reload();
   await expect(

@@ -8,8 +8,20 @@ import { authMode } from "@/lib/env";
 // themselves with requireUser() and requireAdmin().
 const SIGNED_IN_ONLY = /^\/(submit|profile\/me|admin)(\/|$)/;
 
+/**
+ * A path that does not decode, such as one cut off inside a character (%E0%A4%A), names no page, but Next answers it
+ * with a bare 500. Rewriting it to a path no route matches shows the not-found page with its 404 instead.
+ */
+function notFoundIfUndecodable(req: NextRequest) {
+  try {
+    decodeURIComponent(req.nextUrl.pathname);
+  } catch {
+    return NextResponse.rewrite(new URL("/404", req.url));
+  }
+}
+
 async function localProxy(req: NextRequest) {
-  const blocked = await protectMutation(req);
+  const blocked = notFoundIfUndecodable(req) ?? (await protectMutation(req));
   if (blocked) return blocked;
   if (
     SIGNED_IN_ONLY.test(req.nextUrl.pathname) &&
@@ -29,7 +41,8 @@ async function localProxy(req: NextRequest) {
 export default authMode === "clerk"
   ? clerkMiddleware(
       async (auth, req) => {
-        const blocked = await protectMutation(req);
+        const blocked =
+          notFoundIfUndecodable(req) ?? (await protectMutation(req));
         if (blocked) return blocked;
         if (SIGNED_IN_ONLY.test(req.nextUrl.pathname)) await auth.protect();
       },
