@@ -38,37 +38,50 @@ export function DeleteReviewButton({ reviewId }: { reviewId: string }) {
           <Trash2 aria-hidden="true" className="size-4" />
           {t("deleteReview")}
         </Dialog.Trigger>
-        <Dialog.Portal>
-          <Dialog.Overlay className={dialogStyles.overlay} />
-          <Dialog.Content className={dialogStyles.panel}>
-            <Dialog.Title className="text-lg font-semibold">
-              {t("deleteReviewTitle")}
-            </Dialog.Title>
-            <Dialog.Description className="mt-2 text-base">
-              {t("deleteReviewText")}
-            </Dialog.Description>
-            <div className="mt-5 flex flex-wrap justify-end gap-3">
-              <Dialog.Close className={buttonStyles.secondary}>
-                {t("keepReview")}
-              </Dialog.Close>
-              <button
-                type="button"
-                onClick={remove}
-                aria-busy={busy}
-                className={buttonStyles.danger}
-              >
-                {busy ? (
-                  <LoaderCircle aria-hidden="true" className="animate-spin" />
-                ) : (
-                  <Trash2 aria-hidden="true" />
-                )}
-                {busy ? t("deleting") : t("deleteReviewConfirm")}
-              </button>
-            </div>
-          </Dialog.Content>
-        </Dialog.Portal>
+        <ConfirmDelete busy={busy} onConfirm={remove} />
       </Dialog.Root>
       {toast}
     </>
+  );
+}
+
+function ConfirmDelete({
+  busy,
+  onConfirm,
+}: {
+  busy: boolean;
+  onConfirm: () => void;
+}) {
+  const t = useTranslations("community");
+  return (
+    <Dialog.Portal>
+      <Dialog.Overlay className={dialogStyles.overlay} />
+      <Dialog.Content className={dialogStyles.panel}>
+        <Dialog.Title className="text-lg font-semibold">
+          {t("deleteReviewTitle")}
+        </Dialog.Title>
+        <Dialog.Description className="mt-2 text-base">
+          {t("deleteReviewText")}
+        </Dialog.Description>
+        <div className="mt-5 flex flex-wrap justify-end gap-3">
+          <Dialog.Close className={buttonStyles.secondary}>
+            {t("keepReview")}
+          </Dialog.Close>
+          <button
+            type="button"
+            onClick={onConfirm}
+            aria-busy={busy}
+            className={buttonStyles.danger}
+          >
+            {busy ? (
+              <LoaderCircle aria-hidden="true" className="animate-spin" />
+            ) : (
+              <Trash2 aria-hidden="true" />
+            )}
+            {busy ? t("deleting") : t("deleteReviewConfirm")}
+          </button>
+        </div>
+      </Dialog.Content>
+    </Dialog.Portal>
   );
 }

@@ -21,7 +21,6 @@ export function AddressSearch({
   geocoderUrl: string;
   onPick: (point: LatLng) => void;
 }) {
-  const t = useTranslations("submit");
   const locale = useLocale();
   const [query, setQuery] = useState("");
   const [state, setState] = useState<State>({ status: "idle" });
@@ -47,40 +46,79 @@ export function AddressSearch({
 
   return (
     <search className="absolute inset-x-4 top-4 z-[1100] lg:right-auto lg:left-6 lg:w-[400px]">
-      <form
-        onSubmit={search}
-        onKeyDown={(event) =>
-          event.key === "Escape" && setState({ status: "idle" })
-        }
-        className="relative rounded-md shadow-2"
+      <SearchBox
+        query={query}
+        onQuery={setQuery}
+        searching={searching}
+        onSearch={search}
+        onEscape={() => setState({ status: "idle" })}
+      />
+      <AddressAnswer state={state} onPick={pick} />
+    </search>
+  );
+}
+
+function SearchBox({
+  query,
+  onQuery,
+  searching,
+  onSearch,
+  onEscape,
+}: {
+  query: string;
+  onQuery: (query: string) => void;
+  searching: boolean;
+  onSearch: (event: FormEvent) => void;
+  onEscape: () => void;
+}) {
+  const t = useTranslations("submit");
+  return (
+    <form
+      onSubmit={onSearch}
+      onKeyDown={(event) => event.key === "Escape" && onEscape()}
+      className="relative rounded-md shadow-2"
+    >
+      <label htmlFor="address-search" className="sr-only">
+        {t("addressSearch")}
+      </label>
+      <input
+        id="address-search"
+        type="search"
+        value={query}
+        onChange={(event) => onQuery(event.target.value)}
+        placeholder={t("addressSearch")}
+        enterKeyHint="search"
+        autoComplete="off"
+        maxLength={200}
+        className="h-12 w-full rounded-md bg-surface pr-12 pl-3 text-base text-text placeholder:text-placeholder [&::-webkit-search-cancel-button]:appearance-none"
+      />
+      <button
+        type="submit"
+        aria-label={t("addressSearchButton")}
+        aria-busy={searching}
+        className="pressable absolute top-0 right-0 flex size-12 items-center justify-center rounded-md text-brand-text hover:bg-brand-tint"
       >
-        <label htmlFor="address-search" className="sr-only">
-          {t("addressSearch")}
-        </label>
-        <input
-          id="address-search"
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t("addressSearch")}
-          enterKeyHint="search"
-          autoComplete="off"
-          maxLength={200}
-          className="h-12 w-full rounded-md bg-surface pr-12 pl-3 text-base text-text placeholder:text-placeholder [&::-webkit-search-cancel-button]:appearance-none"
-        />
-        <button
-          type="submit"
-          aria-label={t("addressSearchButton")}
-          aria-busy={searching}
-          className="pressable absolute top-0 right-0 flex size-12 items-center justify-center rounded-md text-brand-text hover:bg-brand-tint"
-        >
-          {searching ? (
-            <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
-          ) : (
-            <Search aria-hidden="true" className="size-5" />
-          )}
-        </button>
-      </form>
+        {searching ? (
+          <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
+        ) : (
+          <Search aria-hidden="true" className="size-5" />
+        )}
+      </button>
+    </form>
+  );
+}
+
+/** What the last search found, said once to screen readers; nothing while idle or searching. */
+function AddressAnswer({
+  state,
+  onPick,
+}: {
+  state: State;
+  onPick: (result: AddressResult) => void;
+}) {
+  const t = useTranslations("submit");
+  return (
+    <>
       <p role="status" className="sr-only">
         {state.status === "done" &&
           t("addressResults", { count: state.results.length })}
@@ -92,7 +130,7 @@ export function AddressSearch({
               <li key={`${result.lat},${result.lng}`}>
                 <button
                   type="button"
-                  onClick={() => pick(result)}
+                  onClick={() => onPick(result)}
                   className="flex min-h-12 w-full flex-col justify-center px-3 py-2 text-left hover:bg-brand-tint focus-visible:bg-brand-tint"
                 >
                   <span className="text-base font-semibold">{result.name}</span>
@@ -117,6 +155,6 @@ export function AddressSearch({
           {t("addressFailed")}
         </p>
       )}
-    </search>
+    </>
   );
 }
