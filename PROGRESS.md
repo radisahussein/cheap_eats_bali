@@ -230,6 +230,43 @@
 
 ---
 
+## Design fixes round ✅ DONE
+
+**Date:** 2026-12-21
+
+### What was done
+
+Fixes from a design critique of the phone and desktop screens, most harmful first:
+
+- Map: Near me lists the places in view nearest first and fits the map to the visitor and the five nearest places; outside Bali it shows the whole island and says why. The offline notice now shows when tiles keep failing. A filter moves the map to the places it keeps. Sending a search from the phone's keyboard opens the results; an empty search offers cuisines. The map shows a quiet placeholder while it loads, and tiles overlap by half a pixel so no hairline shows on 2x screens.
+- Touch and motion: chips, list buttons, attribution links and the Add a place back arrow get 44 px targets; the filter sheet slides away and drags down like the results sheet, which also drags from the top of its list; the reaction pop is a spring; dismissing the desktop opening folds it up; View place shows a spinner while the page loads.
+- Place page: on phones the price list comes right under the title, then Write a review and Directions, then reactions in one row that hides unused counts; a Map link returns to the place on the map. "Prices as of" follows an admin's price edit (new nullable `prices_updated_at` column and migration).
+- Forms: the report dialog starts with no reason and Send waits for one; a review without stars says so under the stars and moves focus there; both forms count characters as "35 of 2000"; the photo field is left out when uploads are not set up; hints sit between label and field; a fixed field drops its message at once.
+- Add a place: Use this point waits for the map and for a close enough zoom ("Zoom in to place the pin."); the area starts as the one nearest the pin; the pin is one colour on both steps.
+- Toasts: on phones, pages that scroll show them at the bottom, so "Review posted." and "Place added." no longer cover the title.
+- Tags: Done follows the last group and returns focus to Add tag.
+- Profiles: reviews are headed by the place they review; an empty Reviews tab on my profile links to the map.
+- Sign-in: the phone band is only as tall as its line, and the demo rows lose their chevrons.
+- Admin: each row's actions sit in a menu; ratings carry a star; Suspend offers Undo like Make admin; the stats line counts removed places apart so it adds up to the Places tab, and breaks only between counts.
+- An address that cannot be decoded, such as `/profile/%E0%A4%A`, gets the not-found page instead of a bare server error.
+- Every function in the app and the browser journeys is within CLAUDE.md's 50 lines, split by job. The address search in browser tests is one shared step (`pinByAddress`).
+
+### What was verified
+
+- `bun run lint`, `type-check`, `dead-code`, `test` (253 tests) and `build` with no environment variables pass.
+- `bun run test:e2e` passes (151 tests, 2 skipped by design for one screen size), with new journeys for Near me, the offline notice, filters moving the map, phone search, empty search, the phone place page, an undecodable address, an empty profile and undoing a suspension.
+- Each new test, and each edited test whose expectations changed, failed against the code from before the round; tests edited only to follow a changed control passed there, as expected. The new and edited browser tests passed ten runs in a row on fresh servers.
+- Before and after screenshots of each changed screen were compared at phone and desktop sizes.
+
+### Known and left
+
+- Opening hours and "open now" (critique item 8) need a product decision and new data; not built.
+- The 🍽️ reaction looked faint in the test browser only; changing it would rename a stored reaction value, so it waits for a check on a real phone.
+- No `loading.tsx` for the place page: Next.js would then answer a missing place with 200 instead of 404. View place shows a spinner instead.
+- The Vitest `describe` blocks are longer than 50 lines; each test inside is shorter, and splitting the groups would only shorten wrappers.
+
+---
+
 ## Phases
 
 | Phase | Focus | Status |
@@ -242,3 +279,4 @@
 | 6 | Admin Dashboard | Done |
 | 7 | CI + E2E Tests + presentation | Done |
 | — | User stories round | Done |
+| — | Design fixes round | Done |

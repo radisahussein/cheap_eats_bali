@@ -62,12 +62,17 @@ Acceptance criteria:
 3. Pins show the price tier as text; the two cheaper tiers are filled, the pricier ones outlined.
 4. Places with many good reviews rank above a place with one perfect review; the rank decides which pin sits on top.
 5. A first visit opens with a short introduction once; it does not come back after a reload.
+6. Near me lists the places in view nearest first and fits the map to the visitor and the nearest places;
+   outside Bali the map shows the whole island and says why.
+7. When the map's tiles keep failing, a notice says the map can't load.
 
 Proved by:
 
 - `e2e/shell.spec.ts` › "the home page shows the layout shell, the place count and the sample-data notice"
 - `e2e/map.spec.ts` › "the map shows every listed place, as a price pin or inside a cluster"
 - `e2e/map.spec.ts` › "first-time visitors see the opening once"
+- `e2e/map.spec.ts` › "Near me lists the nearest places first", "Near me outside Bali says so and keeps every place on the map", "the map says it can't load when its tiles keep failing"
+- `__tests__/unit/geo.test.ts` › "orders sample places from a spot in Canggu by how far they are"
 - `__tests__/unit/markers.test.ts` › "fills the two cheaper tiers and outlines the pricier ones", "grow at 10 and at 50 places"
 - `__tests__/unit/ranking.test.ts` › "ranks forty reviews averaging 4.8 above a single 5-star review", "lets a low rating pull a place below an unreviewed one"
 - `__tests__/integration/place-queries.test.ts` › "returns every place once, ranked by Bayesian score, then by review count and name"
@@ -89,6 +94,9 @@ Acceptance criteria:
 4. Searching a dish or a name finds places whose name, area, description or price list holds every word, in
    any order and case.
 5. When nothing matches, the page says so; removing one filter, or Clear all filters, brings places back.
+   A search that finds nothing offers cuisines to try instead.
+6. A filter moves the map to show every place it keeps, as a search does.
+7. Sending a search from the phone's keyboard opens the results list.
 
 Proved by:
 
@@ -96,6 +104,7 @@ Proved by:
 - `e2e/map.spec.ts` › "filters that match nothing say so, and removing one brings places back"
 - `e2e/map.spec.ts` › "Clear all filters returns to the whole map"
 - `e2e/map.spec.ts` › "searching by dish finds places across Bali, and clearing the search restores the map"
+- `e2e/map.spec.ts` › "a filter moves the map to show every place it keeps", "sending a search from the phone's keyboard opens its results", "a search that finds nothing offers cuisines to try instead"
 - `__tests__/components/filter-bar.test.tsx` › "writes each choice in the panel to the address", "counts the matching places on the button that closes the panel", "clears the panel's filters but keeps the search and the price chips"
 - `__tests__/integration/place-queries.test.ts` › "filters by area", "matches any chosen category and any chosen price tier, and both together", "keeps places whose average rating reaches the minimum, 4.5 included", "matches any chosen cuisine", "needs every chosen place tag", "searches names, descriptions and price lists, ignoring case and word order", "treats % and _ in a search as plain characters", "returns nothing when the filters match no place"
 
@@ -139,11 +148,15 @@ Acceptance criteria:
 5. Photos show in upload order; pressing one opens it full size, and Escape or Close ends it.
 6. A place that does not exist, or was removed, shows a not-found page; a place hidden by reports says it is
    being reviewed.
+7. On a phone the price list comes right under the title, and a Map link opens the place on the map again.
+8. "Prices as of" shows when an admin last changed the price range or list, or else the day the place was added.
 
 Proved by:
 
 - `e2e/submit.spec.ts` › "the place page shows the price board, tags by count and reviews"
 - `e2e/submit.spec.ts` › "a place that does not exist shows the not-found page"
+- `e2e/map.spec.ts` › "on a phone the place page leads with its prices and links back to the map"
+- `__tests__/integration/place-edit.test.ts` › "dates the price list to an admin's price edit, and keeps the date through other edits"
 - `e2e/admin.spec.ts` › "three members' reports hide a place until the admin keeps it" (the "being reviewed" page)
 - `__tests__/integration/place-detail.test.ts` › "returns the place with its submitter, rating, review count and tags most-used first", "sorts reviews by upvotes, then newest, and hides the name of an anonymous review", "returns place photos in upload order", "returns a flagged place, but nothing for a removed or unknown one"
 - `__tests__/integration/place-queries.test.ts` › "counts only active reviews in the rating"
@@ -160,7 +173,8 @@ one tap.
 
 Acceptance criteria:
 
-1. The place page offers six reactions: Fire, Worth it, Good, Not good, Meh and Big portions.
+1. The place page offers six reactions: Fire, Worth it, Good, Not good, Meh and Big portions. A reaction shows
+   its count only once someone has used it.
 2. Pressing one raises its count at once and marks it pressed; pressing it again takes it back.
 3. After a reload the reaction is still the visitor's own.
 4. If saving fails, the old count comes back and a message says so.
@@ -170,7 +184,7 @@ Acceptance criteria:
 Proved by:
 
 - `e2e/review.spec.ts` › "a visitor without an account reacts with an emoji, and it is still theirs after a reload"
-- `__tests__/components/community.test.tsx` › "shows the new count at once and keeps it when the save works", "puts the old count back and says so when the save fails"
+- `__tests__/components/community.test.tsx` › "shows the new count at once and keeps it when the save works", "puts the old count back and says so when the save fails", "shows no count on a reaction nobody has used until it is pressed"
 - `__tests__/integration/community-actions.test.ts` › "lets a signed-out visitor react once per emoji and toggles it off the second time", "stores a salted hash, never the address, and tells two addresses apart", "ignores an address the visitor put first in X-Forwarded-For", "dedupes a signed-in person by account, wherever they connect from", "rejects an emoji outside the set"
 
 Status: resolved.
@@ -182,7 +196,8 @@ As a visitor, I want to report a place or review that is wrong or abusive, so th
 Acceptance criteria:
 
 1. "Report this place" on the place page, and Report on each review, open a dialog with a reason and an
-   optional note. Anyone can send it, signed in or not. A member's own review offers Delete instead.
+   optional note. Anyone can send it, signed in or not. A member's own review offers Delete instead. The
+   dialog starts with no reason chosen, and Send waits for one.
 2. Three open reports from different signed-in members hide the place or review until an admin decides.
    Visitors then see "This place is being reviewed."; a hidden review leaves the place's rating.
 3. One person's repeated reports count once. Reports from signed-out visitors, from suspended members and
@@ -194,6 +209,7 @@ Proved by:
 - `e2e/admin.spec.ts` › "three members' reports hide a place until the admin keeps it"
 - `e2e/review.spec.ts` › "reviewing a place: sign in, rate, post, then react and tag" (reports a review)
 - `e2e/a11y.spec.ts` › "the report dialog passes the accessibility checks and fits the screen" (opened by a signed-out visitor)
+- `__tests__/components/community.test.tsx` › "sends nothing until a reason is chosen, then sends that reason"
 - `__tests__/integration/flag-actions.test.ts` › "hides a place at the third unresolved report from different people, and not before", "counts one person's repeat reports once", "takes reports from signed-out visitors", "never hides anything on signed-out reports alone, however many arrive", "ignores resolved reports when counting", "does not count a suspended member's report toward hiding", "hides a review at three reports and it leaves the place's rating", "rejects a reason that is too short and a target that does not exist"
 
 Status: resolved.
@@ -233,6 +249,7 @@ Acceptance criteria:
 3. Keyboard users reach the list by a skip link, open places from pins, close menus and dialogs with Escape
    and get focus back where they were; star ratings move with the arrow keys.
 4. A form with mistakes lists each one as a link to its field and moves focus to that list.
+5. On a phone, a confirmation raised far down a long page shows at the bottom of the screen, clear of the title.
 
 Proved by:
 
@@ -240,6 +257,7 @@ Proved by:
 - the `phone` and `submit-phone` projects in `playwright.config.ts`, which run every journey in `e2e/`
 - `e2e/map.spec.ts` › "keyboard users open a place from its pin, and Escape takes them back to it", "the skip link leads to the list, whose rows open the same places"
 - `e2e/shell.spec.ts` › "Escape closes the menu and puts focus back on its button"
+- `e2e/review.spec.ts` › "a toast raised at the bottom of the place page shows in view"
 - `__tests__/components/community.test.tsx` › "marks the chosen star and moves the choice with the arrow keys"
 - `__tests__/components/place-form.test.tsx` › "lists every missing field, links to it, focuses the summary and sends nothing"
 - `__tests__/unit/markers.test.ts` › "hides its text from screen readers; the marker carries the full name"
@@ -254,13 +272,13 @@ Acceptance criteria:
 
 1. Usernames on places and reviews link to `/profile/<username>`.
 2. A profile shows the avatar, username, join date, a stats line with places, reviews and the average rating
-   given, and Places and Reviews tabs.
+   given, and Places and Reviews tabs. Each review there is headed by the place it reviews, linking to it.
 3. Anonymous and removed reviews, and removed places, never appear; the average follows what is listed.
-4. An unknown username shows the not-found page.
+4. An unknown username, or an address that cannot be read, shows the not-found page.
 
 Proved by:
 
-- `e2e/profile.spec.ts` › "anyone can read a profile: stats, places and reviews tabs", "an unknown username shows the not-found page"
+- `e2e/profile.spec.ts` › "anyone can read a profile: stats, places and reviews tabs", "an unknown username shows the not-found page", "an address that does not decode shows the not-found page"
 - `__tests__/integration/profile.test.ts` › "lists the places a person added and the average of their reviews", "is null for a username nobody has", "leaves out anonymous and removed reviews, and the average follows what is listed"
 
 Status: resolved.
@@ -324,11 +342,14 @@ Acceptance criteria:
 1. Add a place asks a signed-out visitor to sign in first and returns to the form.
 2. The spot is chosen by moving the map under a fixed pin, by the current location, or by searching an
    address or landmark in Bali and picking a result. Search runs on Enter or the search button only, and
-   says when nothing matches or the search fails. Use this point waits until the map has stopped moving.
+   says when nothing matches or the search fails. Use this point waits until the map has loaded, stopped
+   moving and is close enough in to place the pin; until then it says to zoom in.
 3. The details form takes name, category, area, price range, price list, up to five cuisines and a
-   description; every missing or wrong field is named next to it, and a spot outside Bali is refused.
+   description; every missing or wrong field is named next to it, its message goes as soon as the answer is
+   fixed, and a spot outside Bali is refused. The area starts as the one nearest the pin and follows a moved
+   pin until the member picks one.
 4. With Cloudinary set, up to five JPG, PNG or WebP photos of up to 5 MB each upload through signed uploads.
-   Without it, the photo field says upload is not set up.
+   Without it, the photo field is left out.
 5. The place goes live at once, opens on its own page with a confirmation, and appears on the member's profile.
 
 Proved by:
@@ -336,7 +357,8 @@ Proved by:
 - `e2e/submit.spec.ts` › "submitting a place: sign-in, address search, pin, details, then the new place page"
 - `__tests__/components/address-search.test.tsx` › "lists what it finds and moves the map to the one picked", "says when nothing in Bali matches, in the visitor's language", "tells people to move the map themselves when the geocoder fails"
 - `__tests__/unit/geocode.test.ts` › "asks for at most five results inside Bali, in the visitor's language", "leaves out a result outside Bali", "refuses an answer that is not a list of places"
-- `__tests__/components/place-form.test.tsx` › "lists every missing field, links to it, focuses the summary and sends nothing", "sends the trimmed place with its spot and opens the new page", "puts a field error the server found next to its field", "allows five cuisines at most", "hides the photo upload with a note when Cloudinary is not set up, and offers it when it is"
+- `__tests__/components/place-form.test.tsx` › "lists every missing field, links to it, focuses the summary and sends nothing", "sends the trimmed place with its spot and opens the new page", "puts a field error the server found next to its field", "allows five cuisines at most", "leaves the photo field out when Cloudinary is not set up, and offers it when it is", "drops a field's message as soon as its answer is valid, and keeps it while it is not", "starts on the area nearest the pin, follows a moved pin, and keeps the person's own pick", "counts the description as the review form does"
+- `__tests__/unit/geo.test.ts` › "names each sample place's own area from its spot"
 - `__tests__/integration/place-actions.test.ts` › "sends a signed-out person to sign in and writes nothing", "writes the place live under the signed-in person, with the name trimmed", "names every invalid field and writes nothing for a pin outside Bali", "builds photo addresses on the server and refuses ids this app did not sign", "signs for a signed-in person only when Cloudinary is set up"
 - `__tests__/unit/upload-photo.test.ts` › "posts the file with the signed fields and resolves with the stored photo", "accepts JPG, PNG and WebP up to 5 MB only"
 - `__tests__/unit/validations.test.ts` › "rejects coordinates far from Bali", "rejects Banyuwangi in East Java, just across the strait"
@@ -352,7 +374,8 @@ Acceptance criteria:
 
 1. Write a review asks a signed-out visitor to sign in and returns to the place.
 2. Stars (1 to 5) are required; up to three emoji, text and photos are optional, and "Post without my name"
-   posts it as Anonymous.
+   posts it as Anonymous. Posting without stars says so under the stars and moves focus to them. Without
+   Cloudinary the photo field is left out.
 3. Posting adds the review at once, raises the review count, moves the place's rating and rank, and says
    "Review posted."; Write a review then disappears, since each member reviews a place once.
 4. Review photos show as tiles under the text and open full size.
@@ -361,7 +384,7 @@ Acceptance criteria:
 Proved by:
 
 - `e2e/review.spec.ts` › "reviewing a place: sign in, rate, post, then react and tag"
-- `__tests__/components/review-form.test.tsx` › "keeps three emoji at most, and a fourth press changes nothing", "uploads a chosen photo and posts it with the review", "says photo upload is not set up when this copy has no Cloudinary"
+- `__tests__/components/review-form.test.tsx` › "keeps three emoji at most, and a fourth press changes nothing", "uploads a chosen photo and posts it with the review", "leaves the photo field out when this copy has no Cloudinary", "says a rating is missing under the stars, moves focus to them, and drops the message once one is chosen"
 - `__tests__/components/community.test.tsx` › "chooses a star by click"
 - `__tests__/components/photos.test.tsx` › "opens a review's photo full size, and the close button ends it"
 - `__tests__/integration/community-actions.test.ts` › "sends a signed-out person to sign in", "saves the review and moves the place's rating and rank on the map", "refuses a second review of the same place and keeps the first", "refuses a place that is being reviewed"
@@ -376,7 +399,8 @@ As a member, I want to tag a place with what it offers, so that people can filte
 
 Acceptance criteria:
 
-1. Add tag opens the tags in three groups: Amenities, Vibe and Practical.
+1. Add tag opens the tags in three groups: Amenities, Vibe and Practical. Done follows the last group and
+   puts focus back on Add tag.
 2. Pressing a tag adds it to the place in its group; pressing it again takes it back. Each member counts once
    per tag, and only listed tags are accepted.
 3. Signed-out visitors are asked to sign in.
@@ -386,6 +410,7 @@ Proved by:
 - `e2e/review.spec.ts` › "reviewing a place: sign in, rate, post, then react and tag"
 - `__tests__/integration/community-actions.test.ts` › "sends a signed-out person to sign in", "adds a tag once per person, counts several people, and removes it on the next press", "rejects a tag that is not in the list"
 - `__tests__/unit/place-tags.test.ts` › "keeps the spec's order for tags with the same count"
+- `__tests__/components/community.test.tsx` › "puts Done after the last toggle, and Done closes the editor and returns to Add tag"
 
 Status: resolved.
 
@@ -421,10 +446,11 @@ Acceptance criteria:
    Delete review, the review, its photos, helpful marks and reports are gone, a confirmation shows, and I can
    write a new review of that place.
 4. A member cannot delete another member's review, nor one an admin removed.
+5. With no reviews yet, my Reviews tab links to the map to find a place to review.
 
 Proved by:
 
-- `e2e/profile.spec.ts` › "signed-out visitors to my profile sign in and land back on it"
+- `e2e/profile.spec.ts` › "signed-out visitors to my profile sign in and land back on it", "my profile with no reviews leads to the map to find a place to review"
 - `e2e/review.spec.ts` › "a member deletes their own review, from the place page or their profile, and may review again"
 - `__tests__/integration/profile.test.ts` › "lists your own anonymous reviews to you, without your name on them"
 - `__tests__/integration/review-delete.test.ts` › "takes back the writer's review with its helpful marks and reports, so they can write a new one", "refuses another member's review and sends a signed-out visitor to sign in", "leaves a review an admin removed, so the writer cannot wipe it and post again"
@@ -467,7 +493,8 @@ As the admin, I want to correct or take down any place, so that wrong details do
 
 Acceptance criteria:
 
-1. The Places tab lists every place with its status and searches by name.
+1. The Places tab lists every place with its status and searches by name. Each row's actions (Edit, and
+   Remove or Restore) sit in its menu.
 2. Edit opens the place's details and spot in the same form members use; the spot can be moved or searched.
    Save changes returns to the list with "Changes saved.", and the place page shows the new details and spot
    while keeping who added it.
@@ -493,10 +520,11 @@ Acceptance criteria:
    own row offers neither, and an admin is never suspended.
 3. Suspend stops a member adding places, reviewing, tagging, voting and opening account pages, while they can
    still read and sign out; their reports stop counting. Reinstate gives it all back.
+4. Make admin and Suspend each offer Undo in their confirmation. Each row's actions sit in its menu.
 
 Proved by:
 
-- `e2e/admin.spec.ts` › "the admin makes a member an admin and back, then suspends and reinstates them"
+- `e2e/admin.spec.ts` › "the admin makes a member an admin and back, suspends and reinstates them, and can undo a suspension"
 - `__tests__/integration/admin-actions.test.ts` › "promotes a member to admin, who can then open admin pages", "demotes an admin back to member, but never yourself", "suspends a member, who is then refused account pages, and reinstates them", "never suspends an admin"
 - `__tests__/integration/flag-actions.test.ts` › "does not count a suspended member's report toward hiding"
 
@@ -508,13 +536,13 @@ As the admin, I want the size of the site and the open work at a glance.
 
 Acceptance criteria:
 
-1. The admin page heading shows places (without removed ones), reviews, users and open reports; open reports
-   stand out when there are any.
+1. The admin page heading shows places, with removed ones counted apart so the line adds up to the Places
+   tab, then reviews, users and open reports; open reports stand out when there are any.
 2. The users list counts each person's places and reviews without removed ones.
 
 Proved by:
 
-- `__tests__/integration/admin-queries.test.ts` › "counts the seeded places, reviews and users with no open reports", "leaves removed places out, counts flagged ones, and counts open reports"
+- `__tests__/integration/admin-queries.test.ts` › "counts the seeded places, reviews and users with no open reports", "counts removed places apart from the rest, counts flagged ones, and counts open reports"
 - `__tests__/integration/admin-actions.test.ts` › "counts each user's places and reviews without removed ones"
 
 Status: resolved.
