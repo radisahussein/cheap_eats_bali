@@ -156,9 +156,14 @@ function ReportDetails({ item }: { item: ReportItem }) {
           href={`/places/${item.placeId}`}
           className="underline underline-offset-[3px]"
         >
-          {item.label}
+          {item.placeName}
         </Link>
       </p>
+      {item.excerpt && (
+        <p className="mt-1 max-w-[65ch] text-base">
+          <q>{item.excerpt}</q>
+        </p>
+      )}
       <ul className="mt-1 text-sm text-muted">
         {item.reports.map((r) => (
           <li key={`${r.createdAt.toISOString()}-${r.reason}`}>

@@ -177,9 +177,10 @@ test("the admin removes a reported review, and Undo brings it back", async ({
 
   await signInAs(page, "admin_demo", "Admin");
   await page.goto("/admin");
+  // A reported review is known by the place it is on.
   const item = page
     .getByRole("listitem")
-    .filter({ has: page.locator(`a[href="/places/${place.id}"]`) });
+    .filter({ has: page.getByRole("link", { name: place.name }) });
   await expect(item).toContainText("Review");
   await expect(item).toContainText("Spam or offensive");
   await item.getByRole("button", { name: "Remove" }).click();

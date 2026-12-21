@@ -38,8 +38,10 @@ export async function getAdminStats() {
 export interface ReportItem {
   targetType: "place" | "review";
   targetId: string;
-  /** The place's name, or the start of the review's text. */
-  label: string;
+  /** The reported place, or the place the reported review is on. */
+  placeName: string;
+  /** The start of the reported review's text; empty for a place or a review without text. */
+  excerpt: string;
   placeId: string;
   /** Hidden automatically once enough people reported it. */
   hidden: boolean;
@@ -51,25 +53,33 @@ const EXCERPT_CHARS = 120;
 
 /** The reported place, or the reported review with its place; undefined when it is gone. */
 async function reportTarget(targetType: "place" | "review", targetId: string) {
-  const [target] =
-    targetType === "place"
-      ? await db
-          .select({
-            label: places.name,
-            placeId: places.id,
-            status: places.status,
-          })
-          .from(places)
-          .where(eq(places.id, targetId))
-      : await db
-          .select({
-            label: reviews.body,
-            placeId: reviews.placeId,
-            status: reviews.status,
-          })
-          .from(reviews)
-          .where(eq(reviews.id, targetId));
-  return target;
+  if (targetType === "place") {
+    const [place] = await db
+      .select({
+        placeName: places.name,
+        placeId: places.id,
+        status: places.status,
+      })
+      .from(places)
+      .where(eq(places.id, targetId));
+    return place && { ...place, excerpt: "" };
+  }
+  const [review] = await db
+    .select({
+      placeName: places.name,
+      placeId: reviews.placeId,
+      status: reviews.status,
+      body: reviews.body,
+    })
+    .from(reviews)
+    .innerJoin(places, eq(places.id, reviews.placeId))
+    .where(eq(reviews.id, targetId));
+  return (
+    review && {
+      ...review,
+      excerpt: (review.body ?? "").slice(0, EXCERPT_CHARS),
+    }
+  );
 }
 
 /** Open reports grouped by what was reported, newest first. */
@@ -96,7 +106,8 @@ export async function getReportQueue(): Promise<ReportItem[]> {
       return {
         targetType,
         targetId,
-        label: (target.label ?? "").slice(0, EXCERPT_CHARS),
+        placeName: target.placeName,
+        excerpt: target.excerpt,
         placeId: target.placeId,
         hidden: target.status === "flagged",
         reports: rows.map(({ reason, reporter, createdAt }) => ({

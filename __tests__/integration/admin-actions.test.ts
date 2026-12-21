@@ -121,7 +121,7 @@ describe("moderate", () => {
     expect(await statusOf(ctx, place.id)).toBe("flagged");
     expect(
       (await ctx.queries.getReportQueue()).find((i) => i.targetId === place.id),
-    ).toMatchObject({ hidden: true, label: "Warung Dijaga" });
+    ).toMatchObject({ hidden: true, placeName: "Warung Dijaga", excerpt: "" });
 
     signIn(admin);
     const result = await ctx.actions.moderate({
@@ -189,6 +189,10 @@ describe("moderate", () => {
       targetId: review.id,
       reason: "Spam atau tidak pantas",
     });
+    // The queue names the place the review is on, so a review is known even without its text.
+    expect(await ctx.queries.getReportQueue()).toMatchObject([
+      { targetId: review.id, placeName: place.name, excerpt: "Spam" },
+    ]);
 
     signIn(admin);
     const target = { targetType: "review", targetId: review.id } as const;

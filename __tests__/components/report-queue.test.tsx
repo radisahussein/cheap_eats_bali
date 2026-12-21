@@ -19,7 +19,8 @@ afterEach(() => {
 const lastReport: ReportItem = {
   targetType: "place",
   targetId: "5eed0002-0000-4000-8000-000000000007",
-  label: "Lapak Senja Gianyar",
+  placeName: "Lapak Senja Gianyar",
+  excerpt: "",
   placeId: "5eed0002-0000-4000-8000-000000000007",
   hidden: false,
   reports: [
@@ -50,6 +51,39 @@ describe("ReportQueue", () => {
       targetId: lastReport.targetId,
       decision: "restore",
     });
+  });
+
+  // Story 17: a review is known by its place and its words; one posted without words still names its place.
+  it("names the place of each reported review and quotes the review's text when it has any", () => {
+    const review = {
+      ...lastReport,
+      targetType: "review" as const,
+      placeName: "Warung Lawar Pak Ketut Sudi",
+      placeId: "5eed0002-0000-4000-8000-000000000011",
+    };
+    renderWithIntl(
+      <ReportQueue
+        items={[
+          {
+            ...review,
+            targetId: "5eed0003-0000-4000-8000-000000000001",
+            excerpt: "Promo kupon, klik tautan di profil saya!",
+          },
+          { ...review, targetId: "5eed0003-0000-4000-8000-000000000002" },
+        ]}
+      />,
+    );
+
+    const links = screen.getAllByRole("link", {
+      name: "Warung Lawar Pak Ketut Sudi",
+    });
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      `/places/${review.placeId}`,
+      `/places/${review.placeId}`,
+    ]);
+    expect(
+      screen.getByText("Promo kupon, klik tautan di profil saya!").tagName,
+    ).toBe("Q");
   });
 
   // Story 7: the whole app follows the chosen language. Reports keep the reason's English words, and a note is the reporter's own.
