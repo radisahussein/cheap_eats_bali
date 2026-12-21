@@ -11,8 +11,10 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite"],
   // The local database applies these migrations at runtime.
   outputFileTracingIncludes: { "/*": ["./drizzle/migrations/**/*"] },
-  // Enables forbidden() for requireAdmin.
-  experimental: { authInterrupts: true },
+  // `next dev` otherwise writes its agent instructions into AGENTS.md in every clone, beside this project's CLAUDE.md.
+  agentRules: false,
+  // authInterrupts enables forbidden() for requireAdmin.
+  experimental: { authInterrupts: true, agentUpgrade: false },
   poweredByHeader: false,
   headers: async () => [{ source: "/:path*", headers: securityHeaders(env) }],
 };
