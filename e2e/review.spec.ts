@@ -131,6 +131,23 @@ test("reviewing a place: sign in, rate, post, then react and tag", async ({
   await expect(
     page.getByText("Report sent. An admin will check it."),
   ).toBeVisible();
+
+  // The writer still finds the review on their own profile, marked Anonymous; their public profile leaves it out.
+  await page.goto("/profile/me");
+  await page.getByRole("tab", { name: /^Reviews/ }).click();
+  await expect(
+    page
+      .getByRole("tabpanel", { name: /^Reviews/ })
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("link", { name: place.name }) }),
+  ).toContainText("Anonymous");
+  await page.goto(`/profile/${username}`);
+  await page.getByRole("tab", { name: /^Reviews/ }).click();
+  await expect(
+    page
+      .getByRole("tabpanel", { name: /^Reviews/ })
+      .getByRole("link", { name: place.name }),
+  ).toHaveCount(0);
 });
 
 // A toast stays fixed on screen (top-centre under the band, or at the bottom of a phone), so one raised far down a long page is still in view.

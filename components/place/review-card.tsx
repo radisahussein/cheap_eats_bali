@@ -8,7 +8,8 @@ import { ReviewPhotos } from "./review-photos";
 
 /**
  * One review: who wrote it, the rating, the text and its photos; `children` is its footer of buttons. On a profile,
- * where every review has the same writer, `place` puts the reviewed place's name where the writer would be.
+ * where every review has the same writer, `place` puts the reviewed place's name where the writer would be, and the
+ * rating line marks a review its writer posted without their name.
  */
 export function ReviewCard({
   review,
@@ -32,7 +33,7 @@ export function ReviewCard({
               {place.name}
             </Link>
           </p>
-          <RatingLine review={review} />
+          <RatingLine review={review} markAnonymous />
         </div>
       ) : (
         <Byline review={review} />
@@ -80,8 +81,15 @@ async function Byline({ review }: { review: ReviewItem }) {
   );
 }
 
-async function RatingLine({ review }: { review: ReviewItem }) {
+async function RatingLine({
+  review,
+  markAnonymous = false,
+}: {
+  review: ReviewItem;
+  markAnonymous?: boolean;
+}) {
   const format = await getFormatter();
+  const t = await getTranslations("placePage");
   return (
     <p className="flex items-center gap-2 text-sm text-muted">
       <span role="img" aria-label={`${review.rating}/5`} className="flex">
@@ -96,6 +104,12 @@ async function RatingLine({ review }: { review: ReviewItem }) {
       <time dateTime={review.createdAt.toISOString()}>
         {format.relativeTime(review.createdAt)}
       </time>
+      {markAnonymous && !review.author && (
+        <>
+          <span aria-hidden="true">·</span>
+          <span>{t("anonymous")}</span>
+        </>
+      )}
     </p>
   );
 }
