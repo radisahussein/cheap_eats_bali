@@ -16,6 +16,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "bun scripts/seed.ts",
     "db:import-places": "bun scripts/import-places.ts",
+    "db:make-admin": "bun scripts/make-admin.ts",
     "db:studio": "drizzle-kit studio",
     "prepare": "husky"
   },

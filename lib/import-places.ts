@@ -1,16 +1,34 @@
-import { and, eq } from "drizzle-orm";
+import * as z from "zod/mini";
 import type { Db } from "./db";
 import { places } from "./db/schema";
-import { freeSlug, placeSlugBase } from "./slug";
+import { placeSlugBase } from "./slug";
 import { placeSchema } from "./validations/place";
 
 type ImportResult =
   | { ok: true; added: number; skipped: number }
   | { ok: false; problems: string[] };
 
+// Strict, so a misspelled optional key (priceNote) is reported instead of silently dropped.
+const importRowSchema = z.strictObject(placeSchema.shape);
+
+function describeProblem(error: z.core.$ZodError): string {
+  const fields = new Set<string>();
+  for (const issue of error.issues) {
+    if (issue.code === "unrecognized_keys") {
+      for (const key of issue.keys) fields.add(`${key} (not a known field)`);
+    } else if (issue.path.length === 0) {
+      fields.add("the row (it must be an object)");
+    } else {
+      fields.add(String(issue.path[0]));
+    }
+  }
+  return `check ${[...fields].join(", ")}.`;
+}
+
 /**
- * Adds real places from a JSON list, all or nothing: one bad row stops the whole import, so a half-checked file never
- * reaches the live map. A place already there (same name in the same area) is skipped, so running it twice adds nothing.
+ * Adds real places from a JSON list, all or nothing: one bad row stops the whole import, and the new places go in as
+ * one statement, so an error part-way never leaves a partial import. A place already there (same address segment) is
+ * skipped, so running it twice adds nothing.
  */
 export async function importPlaces(
   db: Db,
@@ -20,50 +38,38 @@ export async function importPlaces(
     return { ok: false, problems: ["The file must be a list of places."] };
   }
   const problems: string[] = [];
-  const rows: ReturnType<typeof placeSchema.parse>[] = [];
+  const rows: { slug: string; row: z.infer<typeof placeSchema> }[] = [];
   const seen = new Set<string>();
   input.forEach((item, i) => {
-    const parsed = placeSchema.safeParse(item);
+    const parsed = importRowSchema.safeParse(item);
     if (!parsed.success) {
-      const fields = [...new Set(parsed.error.issues.map((x) => x.path[0]))];
-      problems.push(`Place ${i + 1}: check ${fields.join(", ")}.`);
+      problems.push(`Place ${i + 1}: ${describeProblem(parsed.error)}`);
       return;
     }
-    const key = placeSlugBase(parsed.data.name, parsed.data.area);
-    if (seen.has(key)) {
+    const slug = placeSlugBase(parsed.data.name, parsed.data.area);
+    if (seen.has(slug)) {
       problems.push(`Place ${i + 1}: ${parsed.data.name} appears twice.`);
       return;
     }
-    seen.add(key);
-    rows.push(parsed.data);
+    seen.add(slug);
+    rows.push({ slug, row: parsed.data });
   });
   if (problems.length > 0) return { ok: false, problems };
 
-  let added = 0;
-  let skipped = 0;
   const taken = new Set(
     (await db.select({ slug: places.slug }).from(places)).map((r) => r.slug),
   );
-  for (const row of rows) {
-    const existing = await db
-      .select({ id: places.id })
-      .from(places)
-      .where(and(eq(places.name, row.name), eq(places.area, row.area)))
-      .limit(1);
-    if (existing.length > 0) {
-      skipped += 1;
-      continue;
-    }
-    const slug = freeSlug(placeSlugBase(row.name, row.area), taken);
-    taken.add(slug);
-    await db.insert(places).values({
-      ...row,
-      slug,
-      lat: String(row.lat),
-      lng: String(row.lng),
-      priceNotes: row.priceNotes || null,
-    });
-    added += 1;
+  const fresh = rows.filter(({ slug }) => !taken.has(slug));
+  if (fresh.length > 0) {
+    await db.insert(places).values(
+      fresh.map(({ slug, row }) => ({
+        ...row,
+        slug,
+        lat: String(row.lat),
+        lng: String(row.lng),
+        priceNotes: row.priceNotes || null,
+      })),
+    );
   }
-  return { ok: true, added, skipped };
+  return { ok: true, added: fresh.length, skipped: rows.length - fresh.length };
 }

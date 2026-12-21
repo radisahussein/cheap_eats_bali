@@ -18,7 +18,7 @@
 
 ## Zero-config mode
 - With no env vars the app runs on an in-memory PGlite database (real migrations + seed) and a cookie demo sign-in. Tests and CI use this; never require a key to run, test or build.
-- Commands: `bun run dev|build|lint|type-check|dead-code|test|test:e2e|db:generate|db:migrate|db:seed`.
+- Commands: `bun run dev|build|lint|type-check|dead-code|test|test:e2e|db:generate|db:migrate|db:seed|db:import-places|db:make-admin`.
 
 ## Git Workflow
 - Branch structure: `main` → `stage` → `phase/N-name`

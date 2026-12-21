@@ -4,7 +4,6 @@ import { db } from "@/lib/db";
 import { places } from "@/lib/db/schema";
 import { importPlaces } from "@/lib/import-places";
 
-// Source: the captain's launch plan, 40 real places on the live site with no sample places and nothing off Bali.
 const warung = {
   name: "Warung Makan Bu Mangku",
   description:
@@ -54,6 +53,29 @@ describe("importPlaces", () => {
         "Place 4: check description.",
       ],
     });
+    expect(await count0()).toBe(before);
+  });
+
+  it("names a misspelled field and a row that is not an object", async () => {
+    const result = await importPlaces(db, [
+      { ...warung, name: "Typo Warung", priceNote: "Rp 15.000" },
+      "Warung Baru",
+    ]);
+    expect(result).toEqual({
+      ok: false,
+      problems: [
+        "Place 1: check priceNote (not a known field).",
+        "Place 2: check the row (it must be an object).",
+      ],
+    });
+  });
+
+  it("skips a place already there under different capitals", async () => {
+    await importPlaces(db, [{ ...warung, name: "Warung Kopi Ubud Tua" }]);
+    const before = await count0();
+    expect(
+      await importPlaces(db, [{ ...warung, name: "WARUNG KOPI UBUD TUA" }]),
+    ).toEqual({ ok: true, added: 0, skipped: 1 });
     expect(await count0()).toBe(before);
   });
 
