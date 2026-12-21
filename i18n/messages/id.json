@@ -449,5 +449,10 @@
         "body": "Untuk menghapus akun atau sesuatu yang Anda tambahkan, laporkan di halamannya atau minta admin. Kami tidak menjual data dan tidak menampilkan iklan."
       }
     }
+  },
+  "footer": {
+    "copyright": "© 2026 {name}. Hak cipta dilindungi.",
+    "contact": "Kontak",
+    "privacy": "Privasi"
   }
 }

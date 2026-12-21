@@ -63,7 +63,7 @@ export function MapScreen(props: MapScreenProps) {
       id="main"
       data-fills-viewport
       style={sheetVars(sheetHeight, opening.open ? opening.height : null)}
-      className="relative min-h-0 flex-1 [--sheet-h:calc(88px+env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:[--sheet-h:0px] xl:grid-cols-[400px_minmax(0,1fr)]"
+      className="relative min-h-0 flex-1 overflow-hidden [--sheet-h:calc(88px+env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:[--sheet-h:0px] xl:grid-cols-[400px_minmax(0,1fr)]"
     >
       {opening.shown && <Opening opening={opening} onNearMe={here.locate} />}
       <MapArea

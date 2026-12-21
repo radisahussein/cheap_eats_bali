@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { Analytics } from "@/components/analytics";
 import { PlaceFiltersProvider } from "@/components/map/filters-context";
 import { Band } from "@/components/shell/band";
+import { SiteFooter } from "@/components/shell/site-footer";
 import { routing } from "@/i18n/routing";
 import { authMode, env, loadsSampleData } from "@/lib/env";
 import { runningExperiments } from "@/lib/experiments";
@@ -88,6 +89,7 @@ export default async function RootLayout({
           <PlaceFiltersProvider>
             <Band />
             {children}
+            <SiteFooter locale={locale} />
           </PlaceFiltersProvider>
         </NextIntlClientProvider>
         <Analytics

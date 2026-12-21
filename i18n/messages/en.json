@@ -449,5 +449,10 @@
         "body": "To remove your account or something you added, report it on its page or ask an admin. We do not sell data and we show no ads."
       }
     }
+  },
+  "footer": {
+    "copyright": "© 2026 {name}. All rights reserved.",
+    "contact": "Contact",
+    "privacy": "Privacy"
   }
 }

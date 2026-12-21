@@ -209,3 +209,11 @@ export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 export const PHOTO_FORMATS = ["jpg", "png", "webp"] as const;
 /** Where signed uploads for places and reviews land in Cloudinary. */
 export const CLOUDINARY_FOLDER = "cheap-eats/places";
+
+/** The site owner's public contact details, shown in the footer of every page. */
+export const OWNER = {
+  name: "Radisa Rachmadi",
+  email: "radisahrachmadi@gmail.com",
+  github: "https://github.com/radisahussein",
+  linkedin: "https://www.linkedin.com/in/radisarachmadi",
+} as const;
