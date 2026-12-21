@@ -215,7 +215,21 @@ test("a member deletes their own review, from the place page or their profile, a
   await expect(tab).toHaveAttribute("aria-selected", "true");
 
   // A second deletion in a row shows its confirmation again, and the one-time mark leaves the address.
-  await page.getByRole("button", { name: "Delete" }).first().click();
+  await page.getByRole("button", { name: "Dismiss" }).click();
+  await expect(page.getByText("Review deleted.")).toBeHidden();
+  await page
+    .getByRole("listitem")
+    .filter({
+      has: page.getByRole("link", {
+        name: byProject(
+          testInfo,
+          "Nasi Pedas Simpang Lima",
+          "Warung Tebing Ayam Betutu",
+        ),
+      }),
+    })
+    .getByRole("button", { name: "Delete" })
+    .click();
   await dialog.getByRole("button", { name: "Delete review" }).click();
   await expect(page.getByText("Review deleted.")).toBeVisible();
   await expect(page).not.toHaveURL(/deleted=/);
