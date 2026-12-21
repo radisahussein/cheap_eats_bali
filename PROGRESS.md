@@ -135,6 +135,23 @@
 
 ---
 
+## Growth run kit ✅ DONE
+
+Part 3 of the growth plan: the six weeks themselves. The site rounds before it (user stories, design, speed,
+security, growth changes) were already done and are not repeated. The run needs the captain and real visitors,
+so this ships the kit, not results.
+
+- `docs/growth/plan.md`: targets, channels, the weekly routine, the two tests and how to read them.
+- `docs/growth/week-1.md` to `week-6.md`: the captain's to-do, three video scripts, captions, an area-list post and a
+  WhatsApp text in Indonesian per week, and a readout section to fill in.
+- `lib/growth-readout.ts`, `scripts/growth-readout.ts`: totals the weeks against the targets, and reads a site test
+  only once each version has its size (`wait` before). Unit tests in `__tests__/unit/growth-readout.test.ts`.
+
+Known and left: with no ads the two tests may not reach their size by week 6 (said in the plan); the weekly
+readouts and the case study are written as the weeks happen.
+
+---
+
 ## Phases 5 and 6: Profiles and Admin ✅ DONE
 
 ### What was done
