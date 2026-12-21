@@ -61,10 +61,30 @@ describe("demo sign-in", () => {
 
   it("never redirects to another site", async () => {
     const { demoSignIn } = await loadAuth();
+    // Browsers drop tabs and line breaks from addresses, so "/<tab>/evil.example" opens evil.example.
+    for (const redirectTo of [
+      "//evil.example",
+      "/\\evil.example",
+      "/\t/evil.example",
+      "/\n/evil.example",
+      "https://evil.example/",
+      "https://[",
+    ]) {
+      const digest = await digestOf(() =>
+        demoSignIn(form({ userId: member.id, redirectTo })),
+      );
+      expect(digest, JSON.stringify(redirectTo)).toMatch(
+        /^NEXT_REDIRECT;.*;\/;/,
+      );
+    }
+  });
+
+  it("keeps the query of the page it returns to", async () => {
+    const { demoSignIn } = await loadAuth();
     const digest = await digestOf(() =>
-      demoSignIn(form({ userId: member.id, redirectTo: "//evil.example" })),
+      demoSignIn(form({ userId: member.id, redirectTo: "/?q=babi+guling" })),
     );
-    expect(digest).toMatch(/^NEXT_REDIRECT;.*;\/;/);
+    expect(digest).toMatch(/^NEXT_REDIRECT;.*;\/\?q=babi\+guling;/);
   });
 
   it("ignores a cookie that names someone who is not a demo user", async () => {

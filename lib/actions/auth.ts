@@ -7,12 +7,18 @@ import { DEMO_USER_COOKIE } from "../constants";
 import { authMode, env } from "../env";
 import { findDemoUser } from "../queries/users";
 
+// Any host works: it only tells a path on this site from an address that leaves it.
+const SITE = "https://site.invalid";
+
 const demoSignInSchema = z.object({
   userId: z.uuid(),
-  // Only paths on this site, so the form cannot send people elsewhere.
+  // Read the way a browser reads it, which drops tabs and line breaks, so only paths on this site get through.
   redirectTo: z
     .string()
-    .regex(/^\/(?![/\\])/)
+    .transform((path) => {
+      const url = URL.parse(path, SITE);
+      return url?.origin === SITE ? url.pathname + url.search + url.hash : "/";
+    })
     .catch("/"),
 });
 
