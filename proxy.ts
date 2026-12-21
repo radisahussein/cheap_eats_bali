@@ -51,7 +51,7 @@ export default authMode === "clerk"
   : localProxy;
 
 export const config = {
-  matcher: [
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-  ],
+  // Only Next.js's own files are skipped. Skipping paths by file extension would also skip a server action posted
+  // to /places/<id>.css, which the place page still answers, and with it Arcjet.
+  matcher: ["/((?!_next/).*)"],
 };
