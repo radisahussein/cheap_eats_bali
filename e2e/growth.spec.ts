@@ -256,3 +256,24 @@ test("the share link carries the share tag", async ({ page, context }) => {
   expect(new URL(copied).pathname).toBe(`/en/places/${place.slug}`);
   expect(new URL(copied).searchParams.get("utm_source")).toBe("share");
 });
+
+// Signing in must return to the page asked for. Next keeps the answer to a prefetch of a signed-in-only
+// page, and for a signed-out visitor that answer is a redirect to sign-in, reused after signing in.
+for (const path of ["/en", "/id", "/en/areas/seminyak"]) {
+  test(`${path} never prefetches the sign-in-only Add place page`, async ({
+    page,
+  }) => {
+    const prefetched: string[] = [];
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      if (url.searchParams.has("_rsc")) prefetched.push(url.pathname);
+    });
+    await page.goto(path);
+    await expect
+      .poll(() => prefetched.length, {
+        message: "other links are prefetched, so the wait is meaningful",
+      })
+      .toBeGreaterThan(0);
+    expect(prefetched.filter((p) => p.endsWith("/submit"))).toEqual([]);
+  });
+}
