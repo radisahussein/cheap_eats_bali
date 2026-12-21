@@ -105,6 +105,17 @@ describe("Clerk webhook", () => {
     ]);
   });
 
+  // A new account whose username another member already holds must fail loudly, not be stored as nobody.
+  it("fails, and counts no sign-up, when a new account's username is already taken", async () => {
+    await POST(clerkEvent("user.created", account("user_first", "samename")));
+    posthog.mockClear();
+    await expect(
+      POST(clerkEvent("user.created", account("user_second", "samename"))),
+    ).rejects.toThrow();
+    expect(await rowsFor("user_second")).toHaveLength(0);
+    expect(posthog).not.toHaveBeenCalled();
+  });
+
   it("applies user.updated to the username and avatar", async () => {
     await POST(clerkEvent("user.created", account("user_rename", "before")));
     await POST(clerkEvent("user.updated", account("user_rename", "after")));
