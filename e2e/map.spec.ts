@@ -180,6 +180,8 @@ test("first-time visitors see the opening once", async ({ page, context }) => {
   const opening = page.getByRole("region", {
     name: "Good food, warung prices.",
   });
+  // The map mounts only once the page has hydrated, so the press after it is not lost.
+  await expect(page.getByLabel("Map of places to eat in Bali")).toBeVisible();
   await opening.getByRole("button", { name: "Browse the map" }).click();
   await expect(opening).toBeHidden();
 
