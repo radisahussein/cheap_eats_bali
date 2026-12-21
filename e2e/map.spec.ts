@@ -280,8 +280,11 @@ test("sending a search from the phone's keyboard opens its results", async ({
     page.getByRole("button", { name: "3 results for “babi guling”" }),
   ).toHaveAttribute("aria-expanded", "true");
   await expect(search).not.toBeFocused();
+  // Once the map closes in on the results its pin matches this name too, so the row is read from the list.
   await expect(
-    page.getByRole("button", { name: /^Warung Babi Guling Bli Gede/ }),
+    page
+      .getByRole("list", { name: "3 results for “babi guling”" })
+      .getByRole("button", { name: /^Warung Babi Guling Bli Gede/ }),
   ).toBeVisible();
 });
 
