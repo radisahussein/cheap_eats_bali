@@ -41,6 +41,35 @@ export async function MapLink({
   );
 }
 
+/** The area's name, as a link to its page when the area is one of the fixed ones. */
+function AreaLink({ area }: { area: string }) {
+  const known = AREAS.find((name) => name === area);
+  if (!known) return area;
+  return (
+    <Link
+      href={`/areas/${areaSlug(known)}`}
+      className="underline underline-offset-[3px]"
+    >
+      {area}
+    </Link>
+  );
+}
+
+async function AddedBy({ username }: { username: string }) {
+  const t = await getTranslations("placePage");
+  return t.rich("addedBy", {
+    username,
+    user: (chunks) => (
+      <Link
+        href={`/profile/${encodeURIComponent(username)}`}
+        className="underline underline-offset-[3px]"
+      >
+        {chunks}
+      </Link>
+    ),
+  });
+}
+
 /** Name, kind, area, who added it, price range and rating. */
 export async function PlaceTitle({
   place,
@@ -49,44 +78,20 @@ export async function PlaceTitle({
   place: PlaceDetail;
   className: string;
 }) {
-  const [t, tPlace] = await Promise.all([
-    getTranslations("placePage"),
-    getTranslations("place"),
-  ]);
-  const { submitter } = place;
-  const area = AREAS.find((name) => name === place.area);
-  const areaPageSlug = area && areaSlug(area);
-  const addedBy =
-    submitter &&
-    t.rich("addedBy", {
-      username: submitter.username,
-      user: (chunks) => (
-        <Link
-          href={`/profile/${encodeURIComponent(submitter.username)}`}
-          className="underline underline-offset-[3px]"
-        >
-          {chunks}
-        </Link>
-      ),
-    });
+  const tPlace = await getTranslations("place");
   return (
     <div className={className}>
       <h1 className="font-display text-display-sm font-bold text-balance lg:text-display">
         {place.name}
       </h1>
       <p className="mt-2 text-sm text-muted">
-        {tPlace(`category.${place.category}`)} ·{" "}
-        {areaPageSlug ? (
-          <Link
-            href={`/areas/${areaPageSlug}`}
-            className="underline underline-offset-[3px]"
-          >
-            {place.area}
-          </Link>
-        ) : (
-          place.area
+        {tPlace(`category.${place.category}`)} · <AreaLink area={place.area} />
+        {place.submitter && (
+          <>
+            {" · "}
+            <AddedBy username={place.submitter.username} />
+          </>
         )}
-        {addedBy && <> · {addedBy}</>}
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <PriceTag

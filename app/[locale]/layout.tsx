@@ -98,15 +98,24 @@ export default async function RootLayout({
       </body>
     </html>
   );
-  // Without Clerk keys the provider is left out, so Clerk never starts its keyless mode.
-  return authMode === "clerk" ? (
+  return <WithClerk locale={locale}>{page}</WithClerk>;
+}
+
+/** Without Clerk keys the provider is left out, so Clerk never starts its keyless mode. */
+function WithClerk({
+  locale,
+  children,
+}: {
+  locale: string;
+  children: ReactNode;
+}) {
+  if (authMode !== "clerk") return children;
+  return (
     <ClerkProvider
       signInUrl={`/${locale}/sign-in`}
       signUpUrl={`/${locale}/sign-up`}
     >
-      {page}
+      {children}
     </ClerkProvider>
-  ) : (
-    page
   );
 }

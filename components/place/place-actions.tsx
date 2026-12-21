@@ -28,7 +28,6 @@ export function PlaceActions({
   siteUrl: string;
 }) {
   const t = useTranslations("preview");
-  const locale = useLocale();
   const toast = useToast();
   const share = useSharePlace(toast.show);
 
@@ -43,28 +42,7 @@ export function PlaceActions({
         {t("directions")}
       </DirectionsLink>
       {shareButton === "whatsapp" ? (
-        <a
-          href={whatsappUrl(
-            t("whatsappText", {
-              name: place.name,
-              area: place.area,
-              url: placeUrl(siteUrl, locale, place.slug),
-            }),
-          )}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() =>
-            track("share_tapped", {
-              place_id: place.id,
-              area: place.area,
-              method: "whatsapp",
-            })
-          }
-          className={`${buttonStyles.secondary} flex-1`}
-        >
-          <Share2 aria-hidden="true" />
-          {t("shareWhatsapp")}
-        </a>
+        <WhatsappShare place={place} siteUrl={siteUrl} />
       ) : (
         <button
           type="button"
@@ -77,5 +55,41 @@ export function PlaceActions({
       )}
       {toast.view}
     </div>
+  );
+}
+
+/** The labelled WhatsApp button of the share test: a message with the place's tagged link, and the tap counted. */
+function WhatsappShare({
+  place,
+  siteUrl,
+}: {
+  place: { id: string; slug: string; name: string; area: string };
+  siteUrl: string;
+}) {
+  const t = useTranslations("preview");
+  const locale = useLocale();
+  return (
+    <a
+      href={whatsappUrl(
+        t("whatsappText", {
+          name: place.name,
+          area: place.area,
+          url: placeUrl(siteUrl, locale, place.slug),
+        }),
+      )}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() =>
+        track("share_tapped", {
+          place_id: place.id,
+          area: place.area,
+          method: "whatsapp",
+        })
+      }
+      className={`${buttonStyles.secondary} flex-1`}
+    >
+      <Share2 aria-hidden="true" />
+      {t("shareWhatsapp")}
+    </a>
   );
 }

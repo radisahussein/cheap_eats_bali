@@ -16,7 +16,6 @@ interface MapPoint {
   label: string;
 }
 
-/** A map that only shows where places are, one close up or several fitted in view; the person cannot move or zoom it. */
 /** One place sits centred at a fixed zoom; several are fitted into view. */
 function startView(points: MapPoint[]) {
   if (points.length > 1) {
@@ -31,16 +30,8 @@ function startView(points: MapPoint[]) {
   };
 }
 
-export default function MiniMapCanvas({
-  points,
-  tileUrl,
-  attribution,
-}: {
-  points: MapPoint[];
-  tileUrl: string;
-  attribution: string;
-}) {
-  const icons = useMemo(
+function usePinIcons(points: MapPoint[]) {
+  return useMemo(
     () =>
       points.map((point) =>
         divIcon({
@@ -56,6 +47,19 @@ export default function MiniMapCanvas({
       ),
     [points],
   );
+}
+
+/** A map that only shows where places are, one close up or several fitted in view; the person cannot move or zoom it. */
+export default function MiniMapCanvas({
+  points,
+  tileUrl,
+  attribution,
+}: {
+  points: MapPoint[];
+  tileUrl: string;
+  attribution: string;
+}) {
+  const icons = usePinIcons(points);
   if (points.length === 0) return null;
   return (
     <MapContainer
