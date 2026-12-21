@@ -105,7 +105,7 @@ export function ResultsPanel(props: ResultsPanelProps) {
       aria-busy={pending}
       data-mode={props.covered ? "hidden" : mode.mode}
       data-instant={mode.instant || undefined}
-      className="group absolute inset-x-0 top-[60px] bottom-0 z-[1100] flex flex-col rounded-t-lg bg-surface shadow-sheet transition-[translate,visibility] duration-(--dur-sheet-in) ease-(--ease-drawer) data-instant:transition-none motion-reduce:transition-none max-lg:data-[mode=hidden]:invisible max-lg:data-[mode=hidden]:translate-y-full max-lg:data-[mode=peek]:translate-y-[calc(100%-88px-env(safe-area-inset-bottom))] lg:static lg:z-auto lg:col-start-1 lg:row-start-3 lg:min-h-0 lg:rounded-none lg:border-r lg:border-line lg:shadow-none"
+      className="group absolute inset-x-0 top-[60px] bottom-0 z-[1100] flex flex-col rounded-t-lg bg-surface shadow-sheet transition-[translate,visibility] duration-(--dur-sheet-in) ease-(--ease-drawer) data-instant:transition-none motion-reduce:transition-none max-lg:data-[mode=hidden]:invisible max-lg:data-[mode=hidden]:translate-y-full max-lg:data-[mode=peek]:translate-y-[calc(100%-88px)] lg:static lg:z-auto lg:col-start-1 lg:row-start-3 lg:min-h-0 lg:rounded-none lg:border-r lg:border-line lg:shadow-none"
     >
       <div {...handle} className="shrink-0 max-lg:touch-none">
         <div
@@ -154,7 +154,7 @@ function ResultsList({
           onHighlight={highlight.set}
         />
       ))}
-      <li className="px-4 py-3.5 pb-[calc(14px+env(safe-area-inset-bottom))] lg:px-5">
+      <li className="px-4 py-3.5 pb-3.5 lg:px-5">
         <Link
           href="/submit"
           prefetch={false}

@@ -8,7 +8,7 @@ const linkClass = "underline hover:text-text";
 export async function SiteFooter({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: "footer" });
   return (
-    <footer className="border-line border-t bg-surface px-4 py-2 text-muted text-xs">
+    <footer className="mt-auto border-line border-t bg-surface px-4 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] text-muted text-xs">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center">
         <p>{t("copyright", { name: OWNER.name })}</p>
         <nav

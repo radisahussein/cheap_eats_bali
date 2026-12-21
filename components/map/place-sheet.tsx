@@ -73,7 +73,7 @@ export function PlaceSheet({ place, open, ...props }: PlaceSheetProps) {
       <div
         // Switching places crossfades the content without moving the sheet.
         key={place.id}
-        className="min-h-0 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] transition-opacity duration-(--dur-fast) starting:opacity-0 lg:pt-3"
+        className="min-h-0 overflow-y-auto overscroll-contain transition-opacity duration-(--dur-fast) starting:opacity-0 lg:pt-3"
       >
         <PlacePreview
           place={place}

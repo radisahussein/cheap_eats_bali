@@ -161,7 +161,7 @@ function PinSheet({
   const t = useTranslations("submit");
   const farOut = rest !== null && rest.zoom < PIN_ZOOM;
   return (
-    <div className="absolute inset-x-0 bottom-0 z-[1100] rounded-t-lg bg-surface p-4 pb-[calc(16px+env(safe-area-inset-bottom))] shadow-sheet lg:inset-x-auto lg:bottom-6 lg:left-6 lg:w-[400px] lg:rounded-lg lg:pb-4">
+    <div className="absolute inset-x-0 bottom-0 z-[1100] rounded-t-lg bg-surface p-4 shadow-sheet lg:inset-x-auto lg:bottom-6 lg:left-6 lg:w-[400px] lg:rounded-lg">
       <p className="text-base">{t("instruction")}</p>
       <PinNotes farOut={farOut} outside={outside} />
       <div className="mt-4 flex gap-2">

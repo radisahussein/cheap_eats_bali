@@ -62,7 +62,7 @@ export function Opening({
       onTransitionEnd={opening.onTransitionEnd}
       className="band absolute inset-x-0 bottom-0 z-[1150] grid grid-rows-[1fr] rounded-t-lg bg-band text-on-band transition-[translate,opacity] duration-(--dur-sheet-out) ease-(--ease-out) data-leaving:pointer-events-none data-leaving:opacity-0 max-lg:motion-safe:data-leaving:translate-y-full motion-reduce:duration-(--dur-fast) lg:relative lg:z-auto lg:col-start-1 lg:row-start-1 lg:rounded-none lg:transition-[grid-template-rows,opacity] lg:duration-(--dur-base) lg:data-leaving:grid-rows-[0fr] lg:motion-reduce:transition-opacity"
     >
-      <div className="relative min-h-0 overflow-hidden px-5 pt-5 pb-[calc(32px+env(safe-area-inset-bottom))] lg:p-8">
+      <div className="relative min-h-0 overflow-hidden px-5 pt-5 pb-8 lg:p-8">
         <OpeningOffer onNearMe={onNearMe} onDismiss={opening.dismiss} />
       </div>
     </section>

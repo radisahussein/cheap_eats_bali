@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { quietMap, signInAs } from "./helpers";
 
-// Captain's ask: a copyright label with the owner's name and contact info in a footer on every page.
+test.beforeEach(async ({ context, baseURL }) => {
+  await quietMap(context, baseURL);
+});
+
 for (const path of ["/", "/privacy", "/sign-in"]) {
   test(`${path} ends with the copyright line and the owner's contact links`, async ({
     page,
@@ -18,13 +22,34 @@ for (const path of ["/", "/privacy", "/sign-in"]) {
     await expect(
       footer.getByRole("link", { name: "LinkedIn" }),
     ).toHaveAttribute("href", "https://www.linkedin.com/in/radisarachmadi");
-    await footer.scrollIntoViewIfNeeded();
-    await expect(footer).toBeInViewport();
-    await page.screenshot({
-      path: `${process.env.FOOTER_SHOTS ?? "test-results"}/footer${path.replace(/\//g, "-")}-${test.info().project.name}.png`,
-    });
   });
 }
+
+// The map and the pin step fill the screen, so the footer must show without any scrolling.
+test("the map's footer is on screen without scrolling", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("contentinfo")).toBeInViewport({ ratio: 1 });
+});
+
+test("the Add place page keeps the footer on screen at the pin step", async ({
+  page,
+}) => {
+  await signInAs(page, "komang_demo", "Member");
+  await page.goto("/submit");
+  await expect(
+    page.getByRole("region", { name: "Map to choose the place's spot" }),
+  ).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toBeInViewport({ ratio: 1 });
+});
+
+test("on a short page the footer sits at the bottom of the screen", async ({
+  page,
+}) => {
+  await page.goto("/no-such-page");
+  const box = await page.getByRole("contentinfo").boundingBox();
+  const height = page.viewportSize()?.height ?? 0;
+  expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(height);
+});
 
 test("the Indonesian page has the Indonesian footer and its own Privasi page", async ({
   page,
