@@ -5,16 +5,18 @@
 }
 
 /*
- * Leaflet blends tiles with plus-lighter, which in Chromium adds two tiles together where they meet at
- * the quarter-step zooms (zoomSnap 0.25) and draws light lines across the map; normal blending does
- * not. Tiles also sit at fractional positions there and while zooming, and on 2x screens the rounding
- * can leave a hairline of the ground between two tiles. Growing each 256px tile by half a pixel to the
- * right and down covers it; Leaflet sets the tile's size and transform inline, but not its scale.
+ * At the quarter-step zooms (zoomSnap 0.25) Leaflet scales the 256px tiles, so neighbouring tiles meet
+ * inside a screen pixel and each covers only part of it; the ground shows through as a light line.
+ * Leaflet's own fix, plus-lighter blending, adds the two tiles up to more than white in Chromium.
+ * Each tile instead grows 2px to the right and down, overlapping its neighbour: at least one screen pixel
+ * of overlap down to the smallest tile scale, 2^-0.5. Not `scale`, which also multiplies Leaflet's
+ * inline translate and spreads the tiles apart by the same amount; min sizes win over Leaflet's inline
+ * 256px width and height. Leaflet's tileSize stays at its 256px default in this app.
  */
 .leaflet-container img.leaflet-tile {
   mix-blend-mode: normal;
-  scale: calc(256.5 / 256);
-  transform-origin: 0 0;
+  min-width: 258px;
+  min-height: 258px;
 }
 
 @media (prefers-color-scheme: dark) {

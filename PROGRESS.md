@@ -450,12 +450,17 @@ First paint stays at 0.91 s on all three pages. The map pages' largest paint is 
     matched the list row's name. The test now reads the row from the list.
   - `next dev` wrote an untracked `AGENTS.md` into every clone; `agentRules: false` and
     `experimental.agentUpgrade: false` in `next.config.ts` turn that off.
+  - Light lines still ran between map tiles at most zooms. The half-pixel overlap used `scale`, which also
+    scales Leaflet's inline tile positions, so the tiles moved apart by as much as they grew. Each tile now
+    grows 2px through its minimum width and height (`app/map.css`). With solid test tiles, no line shows in
+    any of 32 zoom and screen-density states, against thousands of line pixels before
+    (`e2e/map-tiles.spec.ts`).
 
 ### What was verified
 
 - `bun run lint`, `type-check`, `dead-code`, `test` (271 tests) and `build` with no environment variables pass;
   each commit passes lint, type-check and tests.
-- `bun run test:e2e` passes: 165 tests on desktop and phone, 5 phone-only tests skipped on desktop.
+- `bun run test:e2e` passes: 167 tests on desktop and phone, 5 phone-only tests skipped on desktop.
 - Starting the app with one Clerk key, a MySQL database address, two of three Cloudinary values, demo mode
   beside Clerk keys, or a production database without `IP_HASH_SALT` stops it with the variable named.
 - A fresh clone with no `.env` file installs, starts with `bun run dev`, serves the map, a place page, a profile
