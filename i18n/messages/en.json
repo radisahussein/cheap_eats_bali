@@ -24,7 +24,8 @@
     },
     "about": "About Cheap Eats Bali",
     "privacy": "Privacy",
-    "areas": "Cheap eats by area"
+    "areas": "Cheap eats by area",
+    "aboutPage": "How it works"
   },
   "home": {
     "placesInView": "{count, plural, one {# place in view} other {# places in view}}",
@@ -454,5 +455,55 @@
     "copyright": "© 2026 {name}. All rights reserved.",
     "contact": "Contact",
     "privacy": "Privacy"
+  },
+  "about": {
+    "title": "About Cheap Eats Bali",
+    "metaDescription": "How Cheap Eats Bali works: a free map of cheap warungs and street food in Bali, ranked by what reviewers say, with no ads and no paid spots.",
+    "headline": "Cheap warungs and street food, added by the people who eat there",
+    "intro": "A free map of cheap, local places to eat in Bali, in English and Indonesian. There are no ads and no paid spots: places rank by what their reviewers say.",
+    "browse": "Browse the map",
+    "signUp": "Sign up",
+    "featuresTitle": "What you can do here",
+    "features": {
+      "map": {
+        "title": "Find food on the map",
+        "body": "Every place is a pin. Search, filter by tag or tap a pin for the price list and directions."
+      },
+      "prices": {
+        "title": "Know the price first",
+        "body": "Each pin shows its price range in rupiah, and each place lists its dishes with prices."
+      },
+      "reviews": {
+        "title": "Read real reviews",
+        "body": "People who ate there write the reviews, add tags like fast wifi, and react with emoji."
+      },
+      "languages": {
+        "title": "English and Indonesian",
+        "body": "Every page works in both languages. Switch at any time from the header."
+      }
+    },
+    "ranking": {
+      "title": "One five-star review does not beat fifty good ones",
+      "intro": "A new place starts near an average of 3.5 stars and earns its way up as reviews arrive. Slide the reviews for the new warung and watch where it ranks.",
+      "established": "Warung Lama",
+      "establishedDetail": "{count} reviews averaging {average}",
+      "establishedShort": "Warung Lama, {score}",
+      "fresh": "Warung Baru",
+      "slider": "Five-star reviews for Warung Baru: {count}",
+      "ahead": "Warung Baru now ranks above Warung Lama.",
+      "behind": "Warung Lama still ranks above Warung Baru.",
+      "chartLabel": "Line chart: the score of a new place rises from 3.5 toward 5 as five-star reviews arrive, crossing the score of an established place after four reviews.",
+      "axis": "five-star reviews",
+      "caption": "Two made-up warungs. The score is the site's own formula, starting from {mean} stars."
+    },
+    "prices": {
+      "title": "Four price ranges, readable from across the map",
+      "intro": "Every pin carries its price range in rupiah, so a filter is one tap away."
+    },
+    "start": {
+      "title": "Browse now, sign up to add a place",
+      "body": "The map needs no account. Sign up to add a place, write a review or react to one.",
+      "note": "Signing up is free."
+    }
   }
 }

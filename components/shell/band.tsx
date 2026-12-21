@@ -26,6 +26,12 @@ export async function Band() {
     <header className="band relative bg-band pt-[env(safe-area-inset-top)] text-on-band">
       <div className="flex h-14 items-center gap-2 pr-2 pl-4 lg:h-16 lg:gap-3 lg:px-8">
         <BandStart />
+        <Link
+          href="/about"
+          className="flex h-11 items-center px-3 text-base font-semibold hover:underline max-lg:hidden"
+        >
+          {t("aboutPage")}
+        </Link>
         <LanguageSwitch tone="band" className="max-lg:hidden" />
         <Link
           href="/submit"

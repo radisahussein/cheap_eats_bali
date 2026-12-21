@@ -24,7 +24,8 @@
     },
     "about": "Tentang Cheap Eats Bali",
     "privacy": "Privasi",
-    "areas": "Makan murah per area"
+    "areas": "Makan murah per area",
+    "aboutPage": "Cara kerja"
   },
   "home": {
     "placesInView": "{count} tempat di area ini",
@@ -454,5 +455,55 @@
     "copyright": "© 2026 {name}. Hak cipta dilindungi.",
     "contact": "Kontak",
     "privacy": "Privasi"
+  },
+  "about": {
+    "title": "Tentang Cheap Eats Bali",
+    "metaDescription": "Cara kerja Cheap Eats Bali: peta gratis warung murah dan jajanan di Bali, diurutkan berdasarkan ulasan, tanpa iklan dan tanpa tempat berbayar.",
+    "headline": "Warung murah dan jajanan, ditambahkan oleh orang yang makan di sana",
+    "intro": "Peta gratis tempat makan murah dan lokal di Bali, dalam bahasa Indonesia dan Inggris. Tanpa iklan dan tanpa tempat berbayar: urutan tempat mengikuti ulasan.",
+    "browse": "Lihat peta",
+    "signUp": "Daftar",
+    "featuresTitle": "Yang bisa kamu lakukan di sini",
+    "features": {
+      "map": {
+        "title": "Cari makanan di peta",
+        "body": "Setiap tempat adalah satu pin. Cari, saring dengan tag, atau ketuk pin untuk daftar harga dan petunjuk arah."
+      },
+      "prices": {
+        "title": "Tahu harganya dulu",
+        "body": "Setiap pin menampilkan kisaran harga dalam rupiah, dan setiap tempat mencantumkan menu beserta harganya."
+      },
+      "reviews": {
+        "title": "Baca ulasan asli",
+        "body": "Orang yang makan di sana menulis ulasan, menambah tag seperti wifi kencang, dan memberi reaksi emoji."
+      },
+      "languages": {
+        "title": "Bahasa Indonesia dan Inggris",
+        "body": "Setiap halaman tersedia dalam dua bahasa. Ganti kapan saja lewat header."
+      }
+    },
+    "ranking": {
+      "title": "Satu ulasan bintang lima tidak mengalahkan lima puluh ulasan bagus",
+      "intro": "Tempat baru mulai di dekat rata-rata 3,5 bintang dan naik seiring ulasan masuk. Geser jumlah ulasan untuk warung baru dan lihat peringkatnya.",
+      "established": "Warung Lama",
+      "establishedDetail": "{count} ulasan dengan rata-rata {average}",
+      "establishedShort": "Warung Lama, {score}",
+      "fresh": "Warung Baru",
+      "slider": "Ulasan bintang lima untuk Warung Baru: {count}",
+      "ahead": "Warung Baru kini berada di atas Warung Lama.",
+      "behind": "Warung Lama masih berada di atas Warung Baru.",
+      "chartLabel": "Grafik garis: skor tempat baru naik dari 3,5 menuju 5 seiring ulasan bintang lima masuk, dan melewati skor tempat lama setelah empat ulasan.",
+      "axis": "ulasan bintang lima",
+      "caption": "Dua warung rekaan. Skornya memakai rumus situs ini sendiri, dimulai dari {mean} bintang."
+    },
+    "prices": {
+      "title": "Empat kisaran harga, terbaca dari seluruh peta",
+      "intro": "Setiap pin membawa kisaran harganya dalam rupiah, jadi menyaring hanya sekali ketuk."
+    },
+    "start": {
+      "title": "Lihat dulu, daftar untuk menambah tempat",
+      "body": "Peta tidak perlu akun. Daftar untuk menambah tempat, menulis ulasan, atau memberi reaksi.",
+      "note": "Daftar itu gratis."
+    }
   }
 }

@@ -94,6 +94,7 @@ describe("NavMenu", () => {
       "en",
       "id",
       "About Cheap Eats Bali",
+      "How it works",
       "Privacy",
     ]);
     cleanup();
@@ -107,6 +108,7 @@ describe("NavMenu", () => {
       "en",
       "id",
       "About Cheap Eats Bali",
+      "How it works",
       "Privacy",
     ]);
   });
@@ -122,6 +124,7 @@ describe("NavMenu", () => {
       "en",
       "id",
       "Tentang Cheap Eats Bali",
+      "Cara kerja",
       "Privasi",
     ]);
     expect(panel().textContent).not.toContain("Keluar");

@@ -2,6 +2,7 @@
 
 import { SignOutButton } from "@clerk/nextjs";
 import {
+  BookOpen,
   Info,
   Languages,
   Lock,
@@ -133,6 +134,7 @@ function MenuRows({
         <LanguageSwitch tone="surface" />
       </li>
       <NavLink href="/?intro" icon={Info} label={t("about")} />
+      <NavLink href="/about" icon={BookOpen} label={t("aboutPage")} />
       <NavLink href="/privacy" icon={Lock} label={t("privacy")} />
       {user && <SignOutRow via={signOutVia} />}
     </ul>
