@@ -135,45 +135,6 @@
 
 ---
 
-## Growth site changes ✅ DONE
-
-Part 1 of the growth plan, on top of the finished app. Already there and left alone: the fixed area list (a
-validated enum), the Directions button, the share button, the Indonesian and English messages.
-
-### What was done
-
-- Every page lives under `/en` or `/id` (next-intl, prefix always, no locale cookie). A bare address follows the
-  browser's language and falls back to Indonesian. Each page names its translation with hreflang.
-- Place pages at `/<locale>/places/<name>-<area>` (a unique `places.slug`, backfilled by migration 0005); the old id
-  address redirects to it. Links, share URLs, the sitemap and the structured data use the slug.
-- Area pages at `/areas/<slug>`: cheapest price range first, price chips, a small map, a last-updated line, schema.org
-  `CollectionPage` data with `servesCuisine`, a generated link-preview image, and noindex below 3 places (the sitemap
-  follows the same rule). The menu links every area page. The sitemap and robots file are empty or closed on a
-  sample-data copy; a Search Console tag comes from an env var; a place without a photo gets a generated preview.
-- A labelled WhatsApp share (`wa.me`) that replaces the share icon for half the visitors while the share test is on.
-  Both share paths tag the link `utm_source=share`.
-- PostHog in cookieless `always` mode. Browser events: `place_opened`, `directions_tapped`, `share_tapped`,
-  `area_page_viewed`, `filter_used`; `page_view` is PostHog's own. Server events (a plain request to PostHog's capture
-  endpoint, no extra package): `signed_up`, `place_added`, `review_added`. A coarse region (`bali`, `indonesia`,
-  `abroad`) from the host's headers, and the language, ride on every browser event. The tests assign versions on the
-  server from a hash of address and browser (no cookie, the fallback the plan allows for cookieless flags) and send
-  them as `$feature/home-view` and `$feature/share-button`.
-- A privacy page in both languages.
-- Sample places load only outside production or with `ALLOW_SAMPLE_DATA=true`; `db:seed` refuses without it.
-
-### Known and left
-
-- Visitors behind one shared address and browser model share a test version; the two arms can drift from half and
-  half on mobile networks.
-- The area list stays at CHEB-2's 22 areas, not the plan's ten.
-- `signed_up` carries no link tags: cookieless mode keeps nothing from the visit that could reach the server after
-  sign-in. Server events use a plain request to PostHog's capture endpoint, because `posthog-node` needs a newer
-  `@posthog/core` than the lockfile holds.
-- Profile, admin and review links still use the place's id; the id address redirects to the slug.
-- Run `bun run db:migrate` (0005, which adds and fills `places.slug`) on the production database before main deploys.
-
----
-
 ## Phases 5 and 6: Profiles and Admin ✅ DONE
 
 ### What was done
@@ -512,6 +473,59 @@ First paint stays at 0.91 s on all three pages. The map pages' largest paint is 
 - An unknown `area` in a shared link is kept as a filter, so the map shows no places with a chip to remove it.
 - In development only, Escape on the map preview returns focus to the page instead of the pin; the production
   build returns it to the pin.
+
+---
+
+## Growth site changes ✅ DONE
+
+Part 1 of the growth plan, on top of the finished app. Already there and left alone: the fixed area list (a
+validated enum), the Directions button, the share button, the Indonesian and English messages.
+
+### What was done
+
+- Every page lives under `/en` or `/id` (next-intl, prefix always, no locale cookie). A bare address follows the
+  browser's language and falls back to Indonesian. Each page names its translation with hreflang.
+- Place pages at `/<locale>/places/<name>-<area>` (a unique `places.slug`, backfilled by migration 0005); the old id
+  address redirects to it. Links, share URLs, the sitemap and the structured data use the slug.
+- Area pages at `/areas/<slug>`: cheapest price range first, price chips, a small map, a last-updated line, schema.org
+  `CollectionPage` data with `servesCuisine`, a generated link-preview image, and noindex below 3 places (the sitemap
+  follows the same rule). The menu links every area page. The sitemap and robots file are empty or closed on a
+  sample-data copy; a Search Console tag comes from an env var; a place without a photo gets a generated preview.
+- A labelled WhatsApp share (`wa.me`) that replaces the share icon for half the visitors while the share test is on.
+  Both share paths tag the link `utm_source=share`.
+- PostHog in cookieless `always` mode. Browser events: `place_opened`, `directions_tapped`, `share_tapped`,
+  `area_page_viewed`, `filter_used`; `page_view` is PostHog's own. Server events (a plain request to PostHog's capture
+  endpoint, no extra package): `signed_up`, `place_added`, `review_added`. A coarse region (`bali`, `indonesia`,
+  `abroad`) from the host's headers, and the language, ride on every browser event. The tests assign versions on the
+  server from a hash of address and browser (no cookie, the fallback the plan allows for cookieless flags) and send
+  them as `$feature/home-view` and `$feature/share-button`.
+- A privacy page in both languages.
+- Sample places load only outside production or with `ALLOW_SAMPLE_DATA=true`; `db:seed` refuses without it.
+
+### What was verified
+
+- `bun run type-check`, `bunx biome check .`, `bun run dead-code` and `bun run test` (unit, integration and component
+  tests) pass; the full Playwright run (all projects, production build) passes.
+- The browser run points the site at a local stand-in for PostHog (`e2e/posthog-stand-in.mjs`) and checks that the
+  events leave the browser and the server: `place_opened` with its source (share tag, area page, direct), `$pageview`
+  with region, language and share tag, `directions_tapped`, `share_tapped`, `area_page_viewed`, `filter_used`, and
+  `review_added` sent by the server. Browser events carry `$process_person_profile: false`; the site sets no cookie
+  of its own and no local or session storage for PostHog.
+- Each new or edited test was run once against code it should reject and failed there (breaking the share tag,
+  slug rules, the area threshold, the robots key, the first-load queue, the in-app path, the conflict target and
+  others).
+- Not covered: Clerk sign-in redirects (no keys in the test run) and the real PostHog service.
+
+### Known and left
+
+- Visitors behind one shared address and browser model share a test version; the two arms can drift from half and
+  half on mobile networks.
+- The area list stays at CHEB-2's 22 areas, not the plan's ten.
+- `signed_up` carries no link tags: cookieless mode keeps nothing from the visit that could reach the server after
+  sign-in. Server events use a plain request to PostHog's capture endpoint, because `posthog-node` needs a newer
+  `@posthog/core` than the lockfile holds.
+- Profile, admin and review links still use the place's id; the id address redirects to the slug.
+- Run `bun run db:migrate` (0005, which adds and fills `places.slug`) on the production database before main deploys.
 
 ---
 
