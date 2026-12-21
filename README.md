@@ -92,6 +92,8 @@ Copy [`.env.example`](.env.example) to `.env.local` and fill in only what you us
 
 A production build without Clerk keys has no sign-in unless `DEMO_MODE=true`, which is meant for public demos only. A bad value stops `dev`, `build` and `start` with the variable named.
 
+Every page sends a Content-Security-Policy that allows each service only when its variables are set. The policy is fixed when the app is built, so rebuild (or redeploy) after setting a service's variables.
+
 ## Testing
 
 ```bash

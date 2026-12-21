@@ -358,6 +358,78 @@ First paint stays at 0.91 s on all three pages. The map pages' largest paint is 
 
 ---
 
+## Security round ✅ DONE
+
+**Date:** 2026-12-21
+
+### Findings and fixes
+
+| # | Severity | Where | Finding | Fix | Test that fails without the fix |
+|---|----------|-------|---------|-----|---------------------------------|
+| 1 | Critical | `package.json`, `bun.lock` | `bun audit` listed 64 advisories: 6 critical (Next.js remote code execution in image optimization, `next/og` and `use cache`; Vite's development server), 19 high (Next.js proxy bypass, request forgery and denial of service; Zod memory exhaustion; PostCSS file disclosure; sharp's image libraries; DOMPurify; nanoid; Browserslist; source-map-js; launch-editor), 30 moderate and 9 low. | Next.js 16.2.7 → 16.5.3, Zod 4.6.7, PostHog 1.467.2, Arcjet 1.17.0, Vitest 4.1.12, and refreshed transitive packages. Two remain, see Known and left. | `bun audit`: no high or critical advisory left; the whole suite and build pass on the new versions. |
+| 2 | Medium | `proxy.ts` | The proxy skipped every path ending in a file extension, but a server action posted to `/places/<id>.css` still ran, without Arcjet's rate limit, bot check and shield. | The proxy runs on every path except Next.js's own `/_next/` files. | `__tests__/unit/proxy.test.ts` › "runs on paths that look like files, because a dynamic page still answers them" |
+| 3 | Medium | `lib/actions/auth.ts` | Open redirect: the demo sign-in's return address accepted `/\t/evil.example`, which a browser reads as `https://evil.example/`. | The address is parsed the way a browser parses it and only a path on this site is kept; anything else returns to `/`. | `__tests__/integration/auth.test.ts` › "never redirects to another site" |
+| 4 | Medium | `next.config.ts`, `lib/security-headers.ts` | No Content-Security-Policy, framing protection or other security headers; `X-Powered-By` named the framework. | Every response sends a Content-Security-Policy built from the configured services, `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and a `Permissions-Policy`; `X-Powered-By` is off. | `e2e/security.spec.ts` › "every page answers with the security headers and without naming its framework", "a script on the page cannot send data to a site the policy does not name", "no page, not even one on this site, can show the app inside a frame"; `__tests__/unit/security-headers.test.ts` |
+| 5 | Low | `lib/actions/places.ts`, `lib/actions/reviews.ts`, `lib/cloudinary.ts` | Any id of the right shape could be attached as a photo, including another person's upload or an id this app never signed. | A photo id carries a code made with the Cloudinary secret from the uploader's account and a fresh nonce; adding a place or review checks it against the person adding it. | `__tests__/integration/place-actions.test.ts` › "refuses a photo another member uploaded" |
+| 6 | Low | `app/api/webhooks/clerk/route.ts` | A signed `user.deleted` event's id was not validated, so it could name a demo account. | The id must be a Clerk user id (`user_…`); anything else answers 400 and changes nothing. | `__tests__/integration/clerk-webhook.test.ts` › "answers 400 and deletes nothing when a signed user.deleted names an account Clerk does not own" |
+| 7 | Low | `app/admin/page.tsx` | The admin search read `q` without validation; a repeated `q` arrived as a list and crashed the page with a 500. | Zod reads `q`; anything but one string is no search. | `e2e/security.spec.ts` › "an admin link that repeats the place search opens the admin page" |
+
+### Checked and sound
+
+- Every server action checks the session itself: admin actions call `requireAdmin()`, writes call
+  `requireUser()`, and only reactions, reports, the language switch and the demo sign-in accept signed-out
+  visitors, on purpose. The admin pages call `requireAdmin()` too; the proxy only redirects.
+- Every action input, route parameter and webhook body passes Zod; `z.object` drops fields it does not name,
+  so a request cannot set its own author, role or status.
+- Deleting a review checks its author, a helpful mark refuses your own review, and admin edits need the admin
+  role from the database. Ids are UUIDs checked by Zod.
+- The demo sign-in is off in a production build unless `DEMO_MODE=true`, and `DEMO_MODE=true` beside Clerk keys
+  stops the app (`__tests__/unit/env.test.ts`, `__tests__/integration/auth.test.ts`).
+- A production build with `DATABASE_URL` refuses to start without `IP_HASH_SALT`. Without a database, the
+  salted hashes live only in the in-memory database and never leave the process.
+- The Clerk webhook verifies Svix signatures and answers 503 while its secret is unset.
+- User text reaches the page only through React's escaping; map pins escape names with `escapeHtml`; there is
+  no `dangerouslySetInnerHTML` and no `console` call in the app.
+- No secret reaches the browser: a production build with made-up values for every key had none of the secret
+  values in `.next/static` or in the prerendered pages, while the public Clerk key was there.
+- Uploads are signed on the server for JPEG, PNG and WebP only, one fresh id per signature; a place or review
+  takes at most five photos.
+
+### Decisions
+
+- The Content-Security-Policy allows inline scripts: Next.js writes its page data as inline scripts, and a nonce
+  would need every page rendered per request. The policy is fixed when the app is built, so a deploy picks up a
+  newly set service key. Development adds `'unsafe-eval'` for React's debugging tools.
+- Clerk's sources (its Frontend API from the publishable key, Cloudflare's challenge, its fraud checks on any
+  port and its images) are allowed only with Clerk keys; Cloudinary's only with its keys; PostHog's
+  `*.posthog.com` or a self-hosted address only with its key.
+- `frame-ancestors 'none'`: nothing in the app frames its own pages.
+- `Referrer-Policy: strict-origin-when-cross-origin`, not `no-referrer`: OpenStreetMap's tile usage policy asks
+  web pages to send a referrer.
+
+### What was verified
+
+- `bun run lint`, `type-check`, `dead-code`, `test` and `build` with no environment variables pass; each commit
+  passes lint, type-check and tests on its own.
+- `bun run test:e2e` passes, including the new security journeys on desktop and phone.
+- Each new test failed against the code before its fix (the proxy matcher, the redirect, the headers, the photo
+  code, the webhook id and the admin search), and the new tests passed ten runs in a row.
+
+### Known and left
+
+- `bun audit` still lists esbuild 0.18 (one moderate, one low advisory) inside `@esbuild-kit/core-utils`, which
+  `drizzle-kit` 0.31.10, the latest, pulls in. Both advisories concern esbuild's development server, which
+  `drizzle-kit` never starts.
+- The browser checks the 5 MB photo limit; Cloudinary's upload API has no signed size limit, so the server-side
+  ceiling is the Cloudinary plan's own per-file cap (10 MB on the free plan).
+- While `bun run dev` runs without Clerk keys, Clerk's keyless setup actions are reachable; they create a
+  throwaway Clerk development instance that this app never uses. Production builds cannot reach them.
+- Vercel's preview toolbar loads from `vercel.live`, which the policy does not allow.
+- Signed-out reactions trust the `x-real-ip` or last `X-Forwarded-For` header, which Vercel sets; behind
+  another host, a visitor who can set those headers can react more than once.
+
+---
+
 ## Phases
 
 | Phase | Focus | Status |
@@ -372,3 +444,4 @@ First paint stays at 0.91 s on all three pages. The map pages' largest paint is 
 | — | User stories round | Done |
 | — | Design fixes round | Done |
 | — | Speed round | Done |
+| — | Security round | Done |

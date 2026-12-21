@@ -329,7 +329,7 @@ Proved by:
 
 - `e2e/shell.spec.ts` › "signed-out visitors to the admin page sign in and land back on it", "the menu lists Admin for admins, and signing out returns to signed-out state"
 - `e2e/profile.spec.ts` › "signed-out visitors to my profile sign in and land back on it"
-- `__tests__/integration/auth.test.ts` › "signs in a seeded demo user and returns to the page they asked for", "never redirects to another site", "ignores a cookie that names someone who is not a demo user", "is impossible in a production build without DEMO_MODE=true", "works in a production build with DEMO_MODE=true", "signs out by clearing the cookie"
+- `__tests__/integration/auth.test.ts` › "signs in a seeded demo user and returns to the page they asked for", "never redirects to another site", "keeps the query of the page it returns to", "ignores a cookie that names someone who is not a demo user", "is impossible in a production build without DEMO_MODE=true", "works in a production build with DEMO_MODE=true", "signs out by clearing the cookie"
 - `__tests__/unit/proxy.test.ts` › "sends signed-out visitors of signed-in pages to sign in and back"
 - `__tests__/unit/env.test.ts` › "uses Clerk whenever its keys exist", "offers the demo sign-in in development without Clerk keys", "turns sign-in off in a production build unless DEMO_MODE=true"
 - `__tests__/integration/clerk-webhook.test.ts` › "stores a user once even when Clerk delivers user.created twice", "applies user.updated to the username and avatar", "rejects a bad signature and writes nothing"
@@ -593,6 +593,7 @@ Acceptance criteria:
    not Postgres, demo mode beside Clerk keys, or a production database without `IP_HASH_SALT` stops dev,
    build and start with the variable named.
 3. Admin rights come from the database's role column, whichever sign-in is used.
+4. Every page's Content-Security-Policy allows a service's addresses only when its variables are set.
 
 Proved by:
 
@@ -602,6 +603,7 @@ Proved by:
 - `__tests__/unit/cloudinary.test.ts` › "signs a fresh public id, the allowed formats and the timestamp the way Cloudinary checks them"
 - `__tests__/unit/geocode.test.ts` › "keeps a provider's own query parameters, such as a key"
 - `__tests__/integration/auth.test.ts` › "lets the admin through, based on users.role in the database"
+- `__tests__/unit/security-headers.test.ts` › "lets a page with no services load only from this site, the OpenStreetMap tiles and the address search", "allows Clerk, Cloudinary and PostHog once their keys are set", "allows a self-hosted PostHog by its own address", "follows a tile and address search provider set in the environment"
 
 Status: resolved.
 
@@ -615,19 +617,25 @@ Acceptance criteria:
    are refused admin actions, and suspended members are refused writes.
 2. Every input passes a Zod schema before the database; the database itself refuses a second review by the
    same person and ratings outside 1 to 5.
-3. With `ARCJET_KEY`, every mutation is rate limited (429) and checked for bots and attacks (403); reads and
-   signed webhooks pass.
-4. Photo addresses are built on the server from ids it signed; the browser never chooses what gets shown.
+3. With `ARCJET_KEY`, every mutation is rate limited (429) and checked for bots and attacks (403), whatever its
+   path; reads and signed webhooks pass.
+4. Photo addresses are built on the server from ids it signed for the person attaching them; the browser never
+   chooses what gets shown, and nobody attaches another person's upload.
+5. Every page sends a Content-Security-Policy, refuses to be framed and keeps scripts from sending data to
+   sites the policy does not name.
 
 Proved by:
 
 - `__tests__/unit/arcjet.test.ts` › "answers 429 when the rate limit is hit and 403 for other denials", "skips reads and signed webhooks"
+- `__tests__/unit/proxy.test.ts` › "runs on paths that look like files, because a dynamic page still answers them", "runs on pages and skips only Next.js's own files"
 - `__tests__/integration/auth.test.ts` › "sends signed-out people to sign in", "forbids a signed-in person who is not an admin"
 - `__tests__/integration/admin-actions.test.ts` › "suspends a member, who is then refused account pages, and reinstates them"
 - `__tests__/integration/local-db.test.ts` › "refuses a second review by the same person for the same place", "refuses ratings outside 1 to 5"
 - `__tests__/unit/validations.test.ts` (every schema)
-- `__tests__/integration/clerk-webhook.test.ts` › "answers 400 and writes nothing when a signed event carries malformed user data"
-- `__tests__/integration/place-actions.test.ts` › "builds photo addresses on the server and refuses ids this app did not sign"
+- `__tests__/integration/clerk-webhook.test.ts` › "answers 400 and writes nothing when a signed event carries malformed user data", "answers 400 and deletes nothing when a signed user.deleted names an account Clerk does not own"
+- `__tests__/integration/place-actions.test.ts` › "builds photo addresses on the server and refuses ids this app did not sign", "refuses a photo another member uploaded"
+- `e2e/security.spec.ts` › "every page answers with the security headers and without naming its framework", "the map, a place page and the add-a-place map load with nothing blocked", "a script on the page cannot send data to a site the policy does not name", "no page, not even one on this site, can show the app inside a frame", "an admin link that repeats the place search opens the admin page"
+- `__tests__/unit/security-headers.test.ts` › "allows eval only in development, where React needs it", "stops sniffing, sends other sites only the origin as referrer and turns off unused device features"
 
 Status: resolved.
 

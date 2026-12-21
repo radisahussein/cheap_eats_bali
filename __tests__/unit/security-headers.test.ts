@@ -120,7 +120,7 @@ describe("security headers", () => {
     ]);
   });
 
-  it("stops sniffing, trims referrers to the origin and turns off unused device features", () => {
+  it("stops sniffing, sends other sites only the origin as referrer and turns off unused device features", () => {
     const headers = headersFor({ NODE_ENV: "production" });
     expect(headers["X-Content-Type-Options"]).toBe("nosniff");
     expect(headers["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
