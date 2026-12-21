@@ -30,9 +30,14 @@ test.beforeEach(async ({ context, baseURL }) => {
 test("every page answers with the security headers and without naming its framework", async ({
   request,
 }) => {
-  // The test server runs a production build in demo mode with no service keys (playwright.config.ts).
+  // The test server runs a production build in demo mode with no service keys, and PostHog pointed at a stand-in (playwright.config.ts).
   const expected = securityHeaders(
-    parseEnv({ NODE_ENV: "production", DEMO_MODE: "true" }),
+    parseEnv({
+      NODE_ENV: "production",
+      DEMO_MODE: "true",
+      NEXT_PUBLIC_POSTHOG_KEY: "phc_e2e_stand_in",
+      NEXT_PUBLIC_POSTHOG_HOST: `http://127.0.0.1:${Number(process.env.E2E_PORT ?? 3419) + 1}`,
+    }),
   );
   for (const path of ["/", "/sign-in", "/places/not-a-place"]) {
     const response = await request.get(path);

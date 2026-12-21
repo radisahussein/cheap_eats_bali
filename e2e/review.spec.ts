@@ -108,7 +108,7 @@ test("reviewing a place: sign in, rate, post, then react and tag", async ({
   await page.getByRole("link", { name: "Write a review" }).first().click();
   await expect(page).toHaveURL(/\/sign-in\?redirect_url=%2Fplaces%2F/);
   await signInAs(page, username);
-  await expect(page).toHaveURL(`/en/places/${place.id}`);
+  await expect(page).toHaveURL(`/en/places/${place.slug}`);
 
   await postAnonymousReview(page, username);
   await reactAndTakeBack(page);

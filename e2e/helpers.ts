@@ -14,6 +14,16 @@ const BLANK_TILE = Buffer.from(
   "base64",
 );
 
+/** PostHog drops events from browsers that announce automation; tests that read what it sends make this one look like a person's. */
+export async function asHuman(context: BrowserContext) {
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, "webdriver", { get: () => false });
+    Object.defineProperty(navigator, "userAgentData", { get: () => undefined });
+    const agent = navigator.userAgent.replace("HeadlessChrome", "Chrome");
+    Object.defineProperty(navigator, "userAgent", { get: () => agent });
+  });
+}
+
 /** Blank map tiles and no first-visit opening. */
 export async function quietMap(context: BrowserContext, baseURL?: string) {
   await context.route("https://tile.openstreetmap.org/**", (route) =>

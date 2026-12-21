@@ -73,7 +73,7 @@ test("submitting a place: sign-in, address search, pin, details, then the new pl
   await expect(page.getByRole("group", { name: "Photos" })).toHaveCount(0);
   await page.getByRole("button", { name: "Add this place" }).click();
 
-  await expect(page).toHaveURL(/\/places\/[0-9a-f-]{36}/);
+  await expect(page).toHaveURL(/\/places\/[a-z0-9-]+/);
   await expect(
     page.getByRole("heading", { level: 1, name: name }),
   ).toBeVisible();
@@ -86,7 +86,7 @@ test("submitting a place: sign-in, address search, pin, details, then the new pl
   // It sits where the search found Pasar Badung.
   await expectDirectionsTo(page, { lat: -8.6565446, lng: 115.2124325 });
   // The one-time mark leaves the address so a reload or a shared link stays quiet.
-  await expect(page).toHaveURL(/\/places\/[0-9a-f-]{36}$/);
+  await expect(page).toHaveURL(/\/places\/[a-z0-9-]+$/);
 
   // It is live on the map too.
   await page.goto(`/?q=${encodeURIComponent(name)}`);

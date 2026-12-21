@@ -125,7 +125,7 @@ test("a pin opens the place's preview, Back closes it, and View place opens its 
 
   await pin.click();
   await preview.getByRole("link", { name: "View place" }).click();
-  await expect(page).toHaveURL(/\/places\/[0-9a-f-]{36}$/);
+  await expect(page).toHaveURL(/\/places\/[a-z0-9-]+$/);
   await expect(
     page.getByRole("heading", {
       level: 1,

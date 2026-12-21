@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { quietMap, seededPlace } from "./helpers";
+import { asHuman, quietMap, seededPlace } from "./helpers";
 
 test.beforeEach(async ({ context, baseURL }) => {
   await quietMap(context, baseURL);
@@ -105,19 +105,128 @@ test("the sitemap, robots file and privacy page answer", async ({
   ).toBeVisible();
 });
 
-test("without a PostHog key the site sets no cookies of its own and sends nothing to PostHog", async ({
+test("with PostHog running, the site sets no cookie of its own and stores nothing in the browser for it", async ({
   page,
   context,
 }) => {
-  const outside: string[] = [];
-  page.on("request", (request) => {
-    if (/posthog/.test(request.url())) outside.push(request.url());
-  });
+  await asHuman(context);
   await page.goto("/en");
-  await page.waitForLoadState("networkidle");
-  expect(outside).toEqual([]);
+  // PostHog is on in this run (it points at a stand-in), and has sent its page view before the storage is read.
+  await expect
+    .poll(
+      async () =>
+        (
+          await (
+            await page.request.get(
+              `http://127.0.0.1:${Number(process.env.E2E_PORT ?? 3419) + 1}/__events`,
+            )
+          ).json()
+        ).length,
+      { timeout: 20_000 },
+    )
+    .toBeGreaterThan(0);
   // The first-visit opening is dismissed in this test, so its cookie is the only one that may exist.
   expect((await context.cookies()).map((cookie) => cookie.name)).toEqual([
     "ceb_intro",
   ]);
+  const stored = await page.evaluate(() =>
+    [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter(
+      (key) => /posthog|^ph_/i.test(key),
+    ),
+  );
+  expect(stored).toEqual([]);
+});
+
+// Growth plan: a place page has a readable address, and the old id address redirects to it.
+test("a place opens at its readable address, and its id address redirects there with the query kept", async ({
+  page,
+}) => {
+  expect(place.slug).toBe("warung-nasi-sambal-kebun-canggu");
+  await page.goto(`/en/places/${place.id}?added=1`);
+  await expect(page).toHaveURL(`/en/places/${place.slug}?added=1`);
+  await expect(
+    page.getByRole("heading", { level: 1, name: place.name }),
+  ).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    new RegExp(`/en/places/${place.slug}$`),
+  );
+});
+
+// Growth plan: the area page lists cheapest first, with price chips, a small map and a last-updated line.
+test("an area page orders its places cheapest first, filters by price chip and shows its map and update date", async ({
+  page,
+}) => {
+  await page.goto("/en/areas/seminyak");
+  const names = page.getByRole("main").getByRole("list").getByRole("link");
+  await expect(names).toHaveText([
+    /Food Court Pasar Petang/,
+    /Warung Babi Guling Bli Gede/,
+    /Dapur Ikan Pantai Barat/,
+  ]);
+  await expect(page.getByText(/Prices last checked/)).toBeVisible();
+  await expect(
+    page.getByRole("figure", { name: "Map showing where these places are" }),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: "Under Rp 20k" }).click();
+  await expect(page).toHaveURL(/\?price=lt20k$/);
+  await expect(names).toHaveText([/Food Court Pasar Petang/]);
+
+  const json = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent()) ??
+      "{}",
+  );
+  expect(
+    json.mainEntity.itemListElement[0].item.servesCuisine.length,
+  ).toBeGreaterThan(0);
+});
+
+test("an area page with fewer than 3 places asks search engines not to index it, and one with 3 does not", async ({
+  page,
+}) => {
+  await page.goto("/en/areas/kuta");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    /noindex/,
+  );
+  await page.goto("/en/areas/seminyak");
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+});
+
+// Growth plan: a link preview image per place and per area, also for a place with no photo.
+test("place and area pages name a generated preview image that the site serves", async ({
+  page,
+  request,
+}) => {
+  for (const path of [`/en/places/${place.slug}`, "/en/areas/seminyak"]) {
+    await page.goto(path);
+    const image = page.locator('meta[property="og:image"]');
+    await expect(image).toHaveCount(1);
+    const src = new URL((await image.getAttribute("content")) ?? "").pathname;
+    expect(src).toContain("opengraph-image");
+    const response = await request.get(src);
+    expect(response.headers()["content-type"]).toBe("image/png");
+  }
+  // The place page keeps the site's own name and language in its preview.
+  await page.goto(`/en/places/${place.slug}`);
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
+    "content",
+    "Cheap Eats Bali",
+  );
+});
+
+// Growth plan: both share paths tag the link utm_source=share.
+test("the share link carries the share tag", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => {
+    // No share sheet on desktop, so sharing copies the link.
+    Object.defineProperty(navigator, "share", { value: undefined });
+  });
+  await page.goto(`/en/places/${place.slug}`);
+  await page.getByRole("button", { name: "Share" }).click();
+  await expect(page.getByText("Link copied")).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(new URL(copied).pathname).toBe(`/en/places/${place.slug}`);
+  expect(new URL(copied).searchParams.get("utm_source")).toBe("share");
 });

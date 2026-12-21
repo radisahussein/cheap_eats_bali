@@ -50,7 +50,7 @@ export async function moderate(
   }
   revalidateLocalized("/admin");
   revalidateLocalized("/");
-  revalidateLocalized("/places/[id]", "page");
+  revalidateLocalized("/places/[slug]", "page");
   return { success: true, data: { status } };
 }
 
