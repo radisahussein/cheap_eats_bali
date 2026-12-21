@@ -37,7 +37,7 @@ Make `places.json`, a list with one object per place (as many as you have; the f
 | `GOOGLE_SITE_VERIFICATION` | Search Console, "HTML tag" method: the `content` value only |
 | `IP_HASH_SALT` | Any random string of 16 or more characters |
 
-**Clerk needs its production instance.** Clerk refuses production keys on a `vercel.app` address, and its development keys are capped at 100 users and not meant for a live site. Create the production instance for `<site-address>` in Clerk and add the DNS records it lists (as DNS-only records, never proxied) alongside the site's own record. Never put development keys on the live site.
+**Clerk needs its production instance.** Clerk refuses production keys on a `vercel.app` address, and its development keys are capped at 100 users and not meant for a live site. Create the production instance for `<site-address>` in Clerk and add the DNS records it lists (as DNS-only records, never proxied) alongside the site's own record. Never put development keys on the live site. In the production instance, turn off every social sign-in whose own credentials you have not set up (Google, for one, shows an "Access blocked" page until you add your own Google client ID and secret), and set username to required so people pick a name at sign-up; otherwise reviews show a generated `user_` name.
 
 **Map tiles and address search** use OpenStreetMap's public tiles and Nominatim by default. They suit the light traffic of the first weeks; switch before heavy use with `NEXT_PUBLIC_MAP_TILE_URL`, `NEXT_PUBLIC_MAP_ATTRIBUTION` and `NEXT_PUBLIC_GEOCODER_URL` (see `.env.example`).
 
