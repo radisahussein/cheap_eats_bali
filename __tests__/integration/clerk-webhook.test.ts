@@ -59,6 +59,15 @@ describe("Clerk webhook", () => {
     expect(await rowsFor("user_malformed")).toHaveLength(0);
   });
 
+  it("answers 400 and deletes nothing when a signed user.deleted names an account Clerk does not own", async () => {
+    // Security pass: Zod checks every webhook input, so only a Clerk user id can be deleted, never a demo account.
+    const response = await POST(
+      clerkEvent("user.deleted", { id: "demo:admin", deleted: true }),
+    );
+    expect(response.status).toBe(400);
+    expect(await rowsFor("demo:admin")).toHaveLength(1);
+  });
+
   it("rejects a bad signature and writes nothing", async () => {
     const forged = clerkEvent(
       "user.created",

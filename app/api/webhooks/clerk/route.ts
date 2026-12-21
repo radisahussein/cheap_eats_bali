@@ -10,6 +10,12 @@ const accountSchema = z.object({
   image_url: z.url().max(500).nullable(),
 });
 
+const invalidUserData = () =>
+  Response.json(
+    { success: false, error: "Invalid user data." },
+    { status: 400 },
+  );
+
 export async function POST(req: NextRequest) {
   const signingSecret = env.CLERK_WEBHOOK_SECRET;
   if (!signingSecret) {
@@ -31,20 +37,17 @@ export async function POST(req: NextRequest) {
 
   if (event.type === "user.created" || event.type === "user.updated") {
     const account = accountSchema.safeParse(event.data);
-    if (!account.success) {
-      return Response.json(
-        { success: false, error: "Invalid user data." },
-        { status: 400 },
-      );
-    }
+    if (!account.success) return invalidUserData();
     await upsertClerkUser({
       clerkId: account.data.id,
       username: account.data.username,
       avatarUrl: account.data.image_url,
     });
   }
-  if (event.type === "user.deleted" && event.data.id) {
-    await deleteClerkUser(event.data.id);
+  if (event.type === "user.deleted") {
+    const deleted = accountSchema.pick({ id: true }).safeParse(event.data);
+    if (!deleted.success) return invalidUserData();
+    await deleteClerkUser(deleted.data.id);
   }
   return Response.json({ success: true });
 }
