@@ -92,7 +92,11 @@ export default async function PlacePage({
     >
       {added !== undefined && <FlashToast text={t("added")} param="added" />}
       {deleted !== undefined && (
-        <FlashToast text={tCommunity("reviewDeleted")} param="deleted" />
+        <FlashToast
+          key={deleted}
+          text={tCommunity("reviewDeleted")}
+          param="deleted"
+        />
       )}
       <PlaceStory {...view} />
       <PlaceAside {...view} />

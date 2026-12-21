@@ -27,6 +27,11 @@ describe("formatDistance", () => {
     expect(formatDistance(0.002, "id")).toBe("10 m");
   });
 
+  it("reads 1 km, not 1,000 m, for a distance that rounds up to a kilometre", () => {
+    expect(formatDistance(0.995, "en")).toBe("1 km");
+    expect(formatDistance(0.999, "id")).toBe("1 km");
+  });
+
   it("shows one decimal under 10 km, with the locale's decimal mark", () => {
     expect(formatDistance(1.24, "en")).toBe("1.2 km");
     expect(formatDistance(1.24, "id")).toBe("1,2 km");

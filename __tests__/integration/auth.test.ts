@@ -67,6 +67,9 @@ describe("demo sign-in", () => {
       "/\\evil.example",
       "/\t/evil.example",
       "/\n/evil.example",
+      "/..//evil.example/steal",
+      "/.//evil.example",
+      "/%2e%2e//evil.example",
       "https://evil.example/",
       "https://[",
     ]) {

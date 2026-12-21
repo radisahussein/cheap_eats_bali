@@ -181,7 +181,7 @@
 - Dialogs have an exit animation, reaction buttons are 44px, and the map opening zoom snaps to quarter levels.
 - Not split yet: `PlaceForm`, `MapScreen` and other components stay over CLAUDE.md's 50-line limit.
 - Spec features cut on purpose: review photos, admin "edit any place", address search on the submit pin step, half-weight reactions in the ranking, pins sized or coloured by score.
-- Before merging `stage` into `main`: run `bun run db:migrate` (0001, 0002) against the production Neon database; do not add migrate to the Vercel build while previews may share that database.
+- Before merging `stage` into `main`: run `bun run db:migrate` (0001 to 0004) on the production database before main deploys; do not add migrate to the Vercel build while previews may share that database.
 
 ### Final check
 
@@ -191,7 +191,7 @@
 
 ### Left for later
 
-- Neon needs `bun run db:migrate` (0001 and 0002) before deploying.
+- Run `bun run db:migrate` (0001 to 0004) on the production database before main deploys.
 - `timestamptz` columns.
 - Choose a map tile provider before a public launch.
 

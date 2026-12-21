@@ -213,6 +213,12 @@ test("a member deletes their own review, from the place page or their profile, a
   await expect(page.getByText("Review deleted.")).toBeVisible();
   await expect(row).toHaveCount(0);
   await expect(tab).toHaveAttribute("aria-selected", "true");
+
+  // A second deletion in a row shows its confirmation again, and the one-time mark leaves the address.
+  await page.getByRole("button", { name: "Delete" }).first().click();
+  await dialog.getByRole("button", { name: "Delete review" }).click();
+  await expect(page.getByText("Review deleted.")).toBeVisible();
+  await expect(page).not.toHaveURL(/deleted=/);
 });
 
 // The goal: signed-in members mark other members' reviews helpful; signed-out visitors are sent to sign in.

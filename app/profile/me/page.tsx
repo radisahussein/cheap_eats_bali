@@ -20,7 +20,7 @@ export default async function MyProfilePage({
   return (
     <>
       {deleted !== undefined && (
-        <FlashToast text={t("reviewDeleted")} param="deleted" />
+        <FlashToast key={deleted} text={t("reviewDeleted")} param="deleted" />
       )}
       <UserProfile profile={profile} own />
     </>

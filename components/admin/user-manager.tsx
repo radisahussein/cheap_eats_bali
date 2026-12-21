@@ -2,9 +2,9 @@
 
 import { Ban, RotateCcw, ShieldCheck, ShieldOff } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
 import { Avatar } from "@/components/shell/avatar";
-import { Toast, type ToastMessage } from "@/components/ui/toast";
+import { useToast } from "@/components/ui/toast";
 import { changeUserAccess } from "@/lib/actions/admin";
 import type { AdminUser } from "@/lib/queries/admin";
 import type { UserAccessInput } from "@/lib/validations/admin";
@@ -28,7 +28,7 @@ const UNDO: Partial<Record<Change, Change>> = {
 function useAccess() {
   const t = useTranslations("admin");
   const [pending, start] = useTransition();
-  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const toast = useToast();
 
   function apply(user: AdminUser, change: Change) {
     start(async () => {
@@ -37,7 +37,7 @@ function useAccess() {
         change,
       }).catch(() => null);
       const undo = UNDO[change];
-      setToast(
+      toast.show(
         result?.success
           ? {
               tone: "status",
@@ -54,7 +54,7 @@ function useAccess() {
   return {
     apply,
     pending,
-    toastView: <Toast toast={toast} onDismiss={() => setToast(null)} />,
+    toastView: toast.view,
   };
 }
 

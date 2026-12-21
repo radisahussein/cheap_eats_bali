@@ -46,9 +46,11 @@ function startDrag(
   current: number,
   event: ReactPointerEvent,
 ): DragState {
-  // Computed translate reads "<x> <y>", or "none" at rest.
+  // The computed translate can be a calc() mid-transition, so the resting offset comes from layout;
+  // offsetTop ignores translate and transform.
+  const parent = element.offsetParent?.getBoundingClientRect().top ?? 0;
   const snap =
-    Number.parseFloat(getComputedStyle(element).translate.split(" ")[1]) || 0;
+    element.getBoundingClientRect().top - parent - element.offsetTop - current;
   const base = snap + current;
   return {
     startY: event.clientY,

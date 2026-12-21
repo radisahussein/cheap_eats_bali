@@ -24,7 +24,7 @@ export function DeleteReviewButton({ reviewId }: { reviewId: string }) {
       const result = await deleteReview(reviewId);
       if (!result.success) throw new Error(result.error);
       // The review, and this button with it, leaves the page; the page itself says it went.
-      router.replace(`${pathname}?deleted=1`, { scroll: false });
+      router.replace(`${pathname}?deleted=${reviewId}`, { scroll: false });
     } catch {
       setBusy(false);
       fail();

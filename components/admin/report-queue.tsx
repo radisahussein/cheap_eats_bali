@@ -3,9 +3,9 @@
 import { EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
 import { buttonStyles } from "@/components/ui/styles";
-import { Toast, type ToastMessage } from "@/components/ui/toast";
+import { useToast } from "@/components/ui/toast";
 import { moderate } from "@/lib/actions/admin";
 import { REPORT_REASONS, type ReportReason } from "@/lib/constants";
 import type { ReportItem } from "@/lib/queries/admin";
@@ -17,16 +17,16 @@ type Target = Pick<ModerationInput, "targetType" | "targetId">;
 export function useModeration() {
   const t = useTranslations("admin");
   const [pending, start] = useTransition();
-  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const toast = useToast();
 
   function run(target: Target, decision: ModerationInput["decision"]) {
     start(async () => {
       const result = await moderate({ ...target, decision }).catch(() => null);
       if (!result?.success) {
-        setToast({ tone: "alert", text: t("failed") });
+        toast.show({ tone: "alert", text: t("failed") });
         return;
       }
-      setToast({
+      toast.show({
         tone: "status",
         text: t(
           { keep: "kept", remove: "removed", restore: "restored" }[decision],
@@ -41,7 +41,7 @@ export function useModeration() {
   return {
     run,
     pending,
-    toastView: <Toast toast={toast} onDismiss={() => setToast(null)} />,
+    toastView: toast.view,
   };
 }
 

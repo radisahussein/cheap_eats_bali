@@ -1,22 +1,16 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
-import {
-  Toast,
-  type ToastEdge,
-  type ToastMessage,
-} from "@/components/ui/toast";
+import { type ToastEdge, useToast } from "@/components/ui/toast";
 
 /** A toast for the place page's buttons: say() confirms, fail() reports a change that did not save. */
 export function useSaveToast(edge?: ToastEdge) {
   const t = useTranslations("community");
-  const [toast, setToast] = useState<ToastMessage | null>(null);
-  const dismiss = useCallback(() => setToast(null), []);
+  const toast = useToast(edge);
   return {
-    say: (text: string) => setToast({ tone: "status", text }),
-    fail: (text = t("notSaved")) => setToast({ tone: "alert", text }),
-    toast: <Toast toast={toast} onDismiss={dismiss} edge={edge} />,
+    say: (text: string) => toast.show({ tone: "status", text }),
+    fail: (text = t("notSaved")) => toast.show({ tone: "alert", text }),
+    toast: toast.view,
   };
 }
 

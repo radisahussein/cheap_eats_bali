@@ -410,6 +410,25 @@ test("on a phone the results sheet follows a finger up to open and down to peek"
   await expect.poll(() => offsetOf(sheet)).toBe(0);
 });
 
+test("on a phone the results sheet follows a 200 px drag up from the peek one to one", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    byProject(testInfo, true, false),
+    "The list is always open on desktop.",
+  );
+  await page.goto("/");
+  const toggle = page.locator("#results-heading button");
+  const sheet = page.locator("section", { has: toggle });
+  await settled(toggle);
+  const start = await toggle.boundingBox();
+  if (!start) throw new Error("The results sheet has no header on screen");
+  const up = await finger(page, start.x + 20, start.y + start.height / 2);
+  await up.slide(-200);
+  expect(await offsetOf(sheet)).toBeCloseTo(-200, 0);
+  await up.lift();
+});
+
 test("on a phone the open place's sheet closes when dragged down", async ({
   page,
 }, testInfo) => {

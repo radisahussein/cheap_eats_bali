@@ -17,7 +17,10 @@ const demoSignInSchema = z.object({
     .string()
     .transform((path) => {
       const url = URL.parse(path, SITE);
-      return url?.origin === SITE ? url.pathname + url.search + url.hash : "/";
+      // Dot segments can leave "//host" at the front, which a browser reads as another site.
+      return url?.origin === SITE && !url.pathname.startsWith("//")
+        ? url.pathname + url.search + url.hash
+        : "/";
     })
     .catch("/"),
 });

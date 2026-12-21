@@ -42,8 +42,8 @@ export function nearestArea(point: LatLng): Area {
 
 /** "350 m" under 1 km, one decimal under 10 km, whole kilometres above, in the reader's locale. */
 export function formatDistance(km: number, locale: string): string {
-  if (km < 1) {
-    const metres = Math.max(10, Math.round(km * 100) * 10);
+  const metres = Math.max(10, Math.round(km * 100) * 10);
+  if (metres < 1000) {
     return new Intl.NumberFormat(locale, {
       style: "unit",
       unit: "meter",
