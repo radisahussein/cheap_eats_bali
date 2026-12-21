@@ -48,6 +48,8 @@ export const places = pgTable(
       onDelete: "set null",
     }),
     name: text("name").notNull(),
+    // The place page's readable address segment, such as warung-ayu-canggu; see lib/slug.ts.
+    slug: text("slug").notNull().unique(),
     description: text("description").notNull(),
     lat: decimal("lat", { precision: 10, scale: 7 }).notNull(),
     lng: decimal("lng", { precision: 10, scale: 7 }).notNull(),

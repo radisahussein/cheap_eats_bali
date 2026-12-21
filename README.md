@@ -41,7 +41,7 @@ flowchart LR
   Pages --> Auth["lib/auth.ts<br/>Clerk or demo sign-in"]
 ```
 
-Every service is optional. `lib/env.ts` validates the environment once; `lib/db` picks Neon when `DATABASE_URL` is set and an in-memory PGlite database (real migrations plus seed data) otherwise; `lib/auth.ts` picks Clerk when its keys are set and a cookie demo sign-in otherwise. Roles and suspension live in the `users` table, and every admin action starts with `requireAdmin()`.
+Every service is optional. `lib/env.ts` validates the environment once; `lib/db` picks Neon when `DATABASE_URL` is set and an in-memory PGlite database (real migrations, plus made-up sample places outside production or with `ALLOW_SAMPLE_DATA=true`) otherwise; `lib/auth.ts` picks Clerk when its keys are set and a cookie demo sign-in otherwise. Roles and suspension live in the `users` table, and every admin action starts with `requireAdmin()`.
 
 ## Stack
 

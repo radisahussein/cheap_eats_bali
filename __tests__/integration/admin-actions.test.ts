@@ -43,6 +43,7 @@ async function freshPlace({ db, schema }: Ctx, name: string) {
     .insert(schema.places)
     .values({
       name,
+      slug: `test-${crypto.randomUUID()}`,
       description: "Nasi campur dengan sambal matah, ramai saat makan siang.",
       lat: "-8.6481",
       lng: "115.1385",

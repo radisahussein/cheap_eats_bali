@@ -12,6 +12,7 @@ import { routing } from "@/i18n/routing";
 import { authMode, env, loadsSampleData } from "@/lib/env";
 import { runningExperiments } from "@/lib/experiments";
 import { visitorRegion } from "@/lib/region";
+import { openGraphBase } from "@/lib/seo";
 import "../globals.css";
 
 const barlow = Barlow({
@@ -39,11 +40,7 @@ export async function generateMetadata({
     metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
     title: t("title"),
     description: t("description"),
-    openGraph: {
-      type: "website",
-      siteName: "Cheap Eats Bali",
-      locale: locale === "id" ? "id_ID" : "en_US",
-    },
+    openGraph: openGraphBase(locale),
     // A sample-data copy must not end up in a search index.
     robots: loadsSampleData ? { index: false } : undefined,
     verification: env.GOOGLE_SITE_VERIFICATION
@@ -96,7 +93,7 @@ export default async function RootLayout({
         <Analytics
           apiKey={env.NEXT_PUBLIC_POSTHOG_KEY}
           apiHost={env.NEXT_PUBLIC_POSTHOG_HOST}
-          context={{ ...region, ...experiments }}
+          context={{ ...region, ...experiments, language: locale }}
         />
       </body>
     </html>

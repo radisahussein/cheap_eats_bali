@@ -23,7 +23,8 @@
       "id": "Bahasa Indonesia"
     },
     "about": "About Cheap Eats Bali",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "areas": "Cheap eats by area"
   },
   "home": {
     "placesInView": "{count, plural, one {# place in view} other {# places in view}}",
@@ -138,7 +139,8 @@
     "locationDenied": "Location access is blocked. Turn it on in your browser settings, or move the map yourself.",
     "locationFailed": "Your location couldn't be found. Move the map yourself.",
     "outsideBali": "You're outside Bali, so the map shows all places.",
-    "miniMap": "Map showing where this place is"
+    "miniMap": "Map showing where this place is",
+    "areaMap": "Map showing where these places are"
   },
   "filters": {
     "open": "Filter",
@@ -412,7 +414,13 @@
     "intro": "Warungs, street food and food courts in {area} that people on this site found cheap, with their price lists, ratings and a map link.",
     "empty": "No places in {area} yet. Know a good, cheap warung here? Be the first to add it.",
     "seeOnMap": "See {area} on the map",
-    "addPlace": "Add a place"
+    "addPlace": "Add a place",
+    "priceChips": "Filter by price",
+    "chipAll": "All prices",
+    "chipUnder20": "Under Rp 20k",
+    "chip20to50": "Rp 20–50k",
+    "updated": "Prices last checked {date}.",
+    "cardLine": "Prices, ratings and directions"
   },
   "privacy": {
     "title": "Privacy",

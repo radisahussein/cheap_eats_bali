@@ -15,7 +15,14 @@ export function PlaceActions({
   shareButton,
   siteUrl,
 }: {
-  place: { id: string; name: string; area: string; lat: number; lng: number };
+  place: {
+    id: string;
+    slug: string;
+    name: string;
+    area: string;
+    lat: number;
+    lng: number;
+  };
   /** The share test's version: an icon for the phone's share sheet, or a labelled WhatsApp button. */
   shareButton: string;
   siteUrl: string;
@@ -41,13 +48,17 @@ export function PlaceActions({
             t("whatsappText", {
               name: place.name,
               area: place.area,
-              url: placeUrl(siteUrl, locale, place.id),
+              url: placeUrl(siteUrl, locale, place.slug),
             }),
           )}
           target="_blank"
           rel="noopener noreferrer"
           onClick={() =>
-            track("share_tapped", { place_id: place.id, channel: "whatsapp" })
+            track("share_tapped", {
+              place_id: place.id,
+              area: place.area,
+              method: "whatsapp",
+            })
           }
           className={`${buttonStyles.secondary} flex-1`}
         >

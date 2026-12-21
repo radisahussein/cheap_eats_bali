@@ -1,14 +1,13 @@
-/** The nine things the growth plan measures; a tenth needs a reason, because each one is a number someone reads every week. */
+/**
+ * The visitor-facing events of the growth plan. The ninth, page_view, PostHog sends by itself, and signed_up,
+ * place_added and review_added come from the server (lib/server-analytics.ts).
+ */
 const ANALYTICS_EVENTS = [
   "place_opened",
   "directions_tapped",
   "share_tapped",
-  "filter_applied",
-  "search_submitted",
-  "near_me_tapped",
-  "sign_in_viewed",
-  "place_submitted",
-  "review_submitted",
+  "area_page_viewed",
+  "filter_used",
 ] as const;
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
 
@@ -16,6 +15,13 @@ type Props = Record<string, string | number | boolean>;
 type PostHog = typeof import("posthog-js")["default"];
 
 let started: Promise<PostHog> | undefined;
+
+/**
+ * A page opened directly runs its own effects before the layout's Analytics component starts PostHog, so an event
+ * tracked that early waits here. The cap keeps a site with no PostHog key, which never starts, from collecting them.
+ */
+const MAX_WAITING = 20;
+let waiting: [AnalyticsEvent, Props | undefined][] = [];
 
 /**
  * Starts PostHog in cookieless "always" mode: it stores nothing in the browser, not even a cookie or local storage,
@@ -38,11 +44,43 @@ export function startAnalytics(
       disable_session_recording: true,
     });
     posthog.register(context);
+    for (const [event, props] of waiting) posthog.capture(event, props);
+    waiting = [];
     return posthog;
   });
 }
 
-/** Records an event; does nothing until startAnalytics ran, which needs a PostHog key. */
+/** Records an event. Before startAnalytics ran it waits; with no PostHog key it is dropped once the wait is full. */
 export function track(event: AnalyticsEvent, props?: Props) {
-  started?.then((posthog) => posthog.capture(event, props));
+  if (started) {
+    started.then((posthog) => posthog.capture(event, props));
+  } else if (waiting.length < MAX_WAITING) {
+    waiting.push([event, props]);
+  }
+}
+
+/** Where a place page visit came from, as the plan's place_opened event names it. */
+export type OpenSource =
+  | "map"
+  | "list"
+  | "area_page"
+  | "share"
+  | "qr"
+  | "direct";
+
+/**
+ * Reads a place page visit's source from its link tags and the page that linked to it. A visit from the home page
+ * is null: the map or list already counted that open when the place was chosen there.
+ */
+export function placePageSource(
+  search: string,
+  referrer: string,
+  origin: string,
+): OpenSource | null {
+  const tag = new URLSearchParams(search).get("utm_source");
+  if (tag === "share" || tag === "qr") return tag;
+  if (!referrer.startsWith(`${origin}/`)) return "direct";
+  const path = new URL(referrer).pathname;
+  if (/^\/[a-z]{2}\/?$/.test(path)) return null;
+  return /^\/[a-z]{2}\/areas\//.test(path) ? "area_page" : "direct";
 }

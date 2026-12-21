@@ -20,9 +20,9 @@ describe("area slugs", () => {
 });
 
 describe("share links", () => {
-  it("address a place page in the sharer's language", () => {
-    expect(placeUrl("https://x.vercel.app", "id", "abc")).toBe(
-      "https://x.vercel.app/id/places/abc",
+  it("address a place page in the sharer's language and tag the visit as coming from a share", () => {
+    expect(placeUrl("https://x.vercel.app", "id", "warung-ayu-canggu")).toBe(
+      "https://x.vercel.app/id/places/warung-ayu-canggu?utm_source=share",
     );
   });
 

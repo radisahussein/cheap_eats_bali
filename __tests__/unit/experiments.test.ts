@@ -45,3 +45,20 @@ describe("pickVariant", () => {
     expect(both / visitors.length).toBeLessThan(0.3);
   });
 });
+
+// Growth plan: a test's version travels as a $feature/<key> property, which PostHog's experiments read without a feature flag.
+describe("runningExperiments", () => {
+  it("names the version of each running test as a $feature property, and lists none while all are off", async () => {
+    vi.resetModules();
+    const off = await import("@/lib/experiments");
+    expect(await off.runningExperiments()).toEqual({});
+
+    vi.resetModules();
+    vi.stubEnv("EXPERIMENT_SHARE_BUTTON", "on");
+    const on = await import("@/lib/experiments");
+    expect(Object.keys(await on.runningExperiments())).toEqual([
+      "$feature/share-button",
+    ]);
+    vi.unstubAllEnvs();
+  });
+});

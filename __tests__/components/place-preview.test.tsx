@@ -11,6 +11,7 @@ afterEach(cleanup);
 // A sample place from lib/db/seed/places-south.ts, shaped as the map query returns it.
 const pasarPetang: MapPlace = {
   id: "5eed0001-0000-4000-8000-000000000004",
+  slug: "food-court-pasar-petang-denpasar",
   name: "Food Court Pasar Petang",
   lat: -8.6935,
   lng: 115.173,
@@ -44,7 +45,7 @@ const priceRows = () =>
     .getAllByRole("listitem")
     .map((row) => row.textContent);
 
-// The goal: a preview card on pin click that links to /places/[id]; its content follows design 8.2, place mode.
+// The goal: a preview card on pin click that links to /places/[slug]; its content follows design 8.2, place mode.
 describe("PlacePreview", () => {
   it("names the place with its category, area, distance and price tier", () => {
     renderPreview(pasarPetang, "1.2 km");
@@ -64,7 +65,7 @@ describe("PlacePreview", () => {
     ]);
     expect(
       screen.getByRole("link", { name: "+1 more" }).getAttribute("href"),
-    ).toBe("/en/places/5eed0001-0000-4000-8000-000000000004");
+    ).toBe("/en/places/food-court-pasar-petang-denpasar");
   });
 
   it("lists the place's top tags", () => {
@@ -79,7 +80,7 @@ describe("PlacePreview", () => {
     renderPreview(pasarPetang);
     expect(
       screen.getByRole("link", { name: "View place" }).getAttribute("href"),
-    ).toBe("/en/places/5eed0001-0000-4000-8000-000000000004");
+    ).toBe("/en/places/food-court-pasar-petang-denpasar");
     const directions = screen.getByRole("link", { name: "Directions" });
     expect(directions.getAttribute("href")).toBe(
       "https://www.google.com/maps/search/?api=1&query=-8.6935,115.173",

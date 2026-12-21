@@ -120,7 +120,7 @@ function PreviewPrices({ place }: { place: MapPlace }) {
       )}
       {board.length > BOARD_ROWS && (
         <Link
-          href={`/places/${place.id}`}
+          href={`/places/${place.slug}`}
           className="mt-2 inline-block text-sm text-brand-text underline"
         >
           {t("more", { count: board.length - BOARD_ROWS })}
@@ -141,7 +141,7 @@ function PreviewActions({
   return (
     <div className="mt-5 flex gap-2">
       <Link
-        href={`/places/${place.id}`}
+        href={`/places/${place.slug}`}
         className={`${buttonStyles.primary} flex-1`}
       >
         <ViewPlaceLabel />

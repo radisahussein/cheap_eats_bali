@@ -18,6 +18,8 @@ import {
   users,
 } from "../db/schema";
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export interface ReviewItem {
   id: string;
   rating: number;
@@ -32,6 +34,7 @@ export interface ReviewItem {
 
 export interface PlaceDetail {
   id: string;
+  slug: string;
   name: string;
   description: string;
   lat: number;
@@ -119,6 +122,16 @@ async function communityAdds(placeId: string) {
   return { photos, tags, reactions };
 }
 
+/** The place a /places/<ref> address names, whether ref is its slug or its old id address; null for none. */
+export async function findPlaceByRef(ref: string) {
+  const [row] = await db
+    .select({ id: places.id, slug: places.slug })
+    .from(places)
+    .where(UUID.test(ref) ? eq(places.id, ref) : eq(places.slug, ref))
+    .limit(1);
+  return row ?? null;
+}
+
 /** Everything the place page shows; null when the place is missing or removed. */
 export async function getPlaceDetail(id: string): Promise<PlaceDetail | null> {
   const [row] = await db
@@ -142,6 +155,7 @@ export async function getPlaceDetail(id: string): Promise<PlaceDetail | null> {
   const ratingSum = reviewList.reduce((sum, r) => sum + r.rating, 0);
   return {
     id: place.id,
+    slug: place.slug,
     name: place.name,
     description: place.description,
     lat: Number(place.lat),

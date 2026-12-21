@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { z } from "zod";
 import { OG_SIZE, ogCard } from "@/lib/og-card";
-import { getPlaceDetail } from "@/lib/queries/place-detail";
+import { findPlaceByRef, getPlaceDetail } from "@/lib/queries/place-detail";
 
 export const size = OG_SIZE;
 export const contentType = "image/png";
@@ -11,11 +10,11 @@ export const alt = "Cheap Eats Bali";
 export default async function Image({
   params,
 }: {
-  params: Promise<{ locale: string; id: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }) {
-  const { locale, id } = await params;
-  const uuid = z.uuid().safeParse(id);
-  const place = uuid.success ? await getPlaceDetail(uuid.data) : null;
+  const { locale, slug } = await params;
+  const found = await findPlaceByRef(slug);
+  const place = found ? await getPlaceDetail(found.id) : null;
   const t = await getTranslations({ locale, namespace: "place" });
   if (place?.status !== "active")
     return ogCard({ title: "Cheap Eats Bali", line: "" });

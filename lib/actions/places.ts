@@ -1,12 +1,14 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { eq, like } from "drizzle-orm";
 import { revalidateLocalized } from "@/lib/revalidate";
 import { requireUser } from "../auth";
 import { photoRows, signUpload, uploadedBy } from "../cloudinary";
 import { db } from "../db";
 import { placeImages, places } from "../db/schema";
 import { usesCloudinary } from "../env";
+import { serverTrack } from "../server-analytics";
+import { freeSlug, placeSlugBase } from "../slug";
 import { failedFields, submitPlaceSchema } from "../validations/place";
 import type { ActionResult } from "./result";
 
@@ -23,10 +25,20 @@ export async function signPhotoUpload(): Promise<
   return { success: true, data: signUpload(user.id) };
 }
 
+/** A slug from the place's name and area that no other place has. */
+async function newPlaceSlug(name: string, area: string) {
+  const base = placeSlugBase(name, area);
+  const rows = await db
+    .select({ slug: places.slug })
+    .from(places)
+    .where(like(places.slug, `${base}%`));
+  return freeSlug(base, new Set(rows.map((row) => row.slug)));
+}
+
 /** Adds a place straight to the map, as the signed-in person. */
 export async function submitPlace(
   input: unknown,
-): Promise<ActionResult<{ id: string }>> {
+): Promise<ActionResult<{ id: string; slug: string }>> {
   const user = await requireUser();
   const parsed = submitPlaceSchema.safeParse(input);
   if (!parsed.success) {
@@ -45,12 +57,13 @@ export async function submitPlace(
     .insert(places)
     .values({
       ...fields,
+      slug: await newPlaceSlug(fields.name, fields.area),
       lat: String(lat),
       lng: String(lng),
       priceNotes: priceNotes || null,
       submittedBy: user.id,
     })
-    .returning({ id: places.id });
+    .returning({ id: places.id, slug: places.slug });
   if (photos.length > 0) {
     try {
       await db
@@ -63,5 +76,9 @@ export async function submitPlace(
     }
   }
   revalidateLocalized("/");
-  return { success: true, data: { id: place.id } };
+  await serverTrack(user.id, "place_added", {
+    place_id: place.id,
+    area: fields.area,
+  });
+  return { success: true, data: { id: place.id, slug: place.slug } };
 }

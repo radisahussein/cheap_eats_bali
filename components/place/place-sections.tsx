@@ -152,10 +152,14 @@ export async function LocationSection({
         {t("location")}
       </h2>
       <MiniMap
-        lat={place.lat}
-        lng={place.lng}
-        priceRange={place.priceRange}
-        label={tPlace(`priceShort.${place.priceRange}`)}
+        points={[
+          {
+            lat: place.lat,
+            lng: place.lng,
+            priceRange: place.priceRange,
+            label: tPlace(`priceShort.${place.priceRange}`),
+          },
+        ]}
         tileUrl={env.NEXT_PUBLIC_MAP_TILE_URL}
         attribution={env.NEXT_PUBLIC_MAP_ATTRIBUTION}
         className="h-40 lg:h-[200px]"

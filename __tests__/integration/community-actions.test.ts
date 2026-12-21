@@ -39,6 +39,7 @@ beforeEach(() => {
   jar.clear();
   sent.clear();
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 
 // The goal: a signed-in person reviews a place once, with 1 to 5 stars, up to 3 emoji tags and optional text.
@@ -333,5 +334,29 @@ describe("toggleReviewVote", () => {
     expect(
       await ctx.votes.toggleReviewVote("00000000-0000-4000-8000-000000000000"),
     ).toMatchObject({ success: false });
+  });
+});
+
+// Growth plan: review_added is sent from the server, once per saved review.
+describe("review_added", () => {
+  it("goes to PostHog with the place after a review is saved, but not when the review is refused as a second one", async () => {
+    signIn(komang);
+    const posthog = vi.fn(async (..._args: unknown[]) => new Response("{}"));
+    vi.stubGlobal("fetch", posthog);
+    vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "phc_test");
+    const ctx = await load();
+    const place = await freshPlace(ctx, "Warung Dihitung");
+    await ctx.reviews.submitReview({ placeId: place.id, rating: 5 });
+    await ctx.reviews.submitReview({ placeId: place.id, rating: 4 });
+    const bodies = posthog.mock.calls.map(([, init]) =>
+      JSON.parse(String((init as RequestInit).body)),
+    );
+    expect(bodies).toEqual([
+      expect.objectContaining({
+        event: "review_added",
+        distinct_id: komang.id,
+        properties: { place_id: place.id, $process_person_profile: false },
+      }),
+    ]);
   });
 });

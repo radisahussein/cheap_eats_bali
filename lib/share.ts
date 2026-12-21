@@ -1,8 +1,8 @@
 import { track } from "./analytics-events";
 
-/** The address people open from a shared message: the place's page in the sharer's language. */
-export const placeUrl = (origin: string, locale: string, placeId: string) =>
-  `${origin}/${locale}/places/${placeId}`;
+/** The address people open from a shared message: the place's page in the sharer's language, tagged as a share. */
+export const placeUrl = (origin: string, locale: string, slug: string) =>
+  `${origin}/${locale}/places/${slug}?utm_source=share`;
 
 /** Opens WhatsApp's own share screen with the message filled in, on the phone app or WhatsApp Web. */
 export const whatsappUrl = (message: string) =>
@@ -10,12 +10,13 @@ export const whatsappUrl = (message: string) =>
 
 /** Shares a place's link with the phone's share sheet, or copies it where there is none. */
 export async function sharePlace(
-  place: { id: string; name: string },
+  place: { id: string; slug: string; name: string; area: string },
   locale: string,
 ): Promise<"shared" | "copied" | "failed"> {
-  track("share_tapped", { place_id: place.id, channel: "share_sheet" });
-  const url = placeUrl(window.location.origin, locale, place.id);
+  const url = placeUrl(window.location.origin, locale, place.slug);
+  const props = { place_id: place.id, area: place.area };
   if (navigator.share) {
+    track("share_tapped", { ...props, method: "share_sheet" });
     try {
       await navigator.share({ title: place.name, url });
       return "shared";
@@ -24,6 +25,8 @@ export async function sharePlace(
         return "shared";
       }
     }
+  } else {
+    track("share_tapped", { ...props, method: "copy" });
   }
   try {
     await navigator.clipboard.writeText(url);

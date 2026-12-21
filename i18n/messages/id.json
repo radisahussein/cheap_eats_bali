@@ -23,7 +23,8 @@
       "id": "Bahasa Indonesia"
     },
     "about": "Tentang Cheap Eats Bali",
-    "privacy": "Privasi"
+    "privacy": "Privasi",
+    "areas": "Makan murah per area"
   },
   "home": {
     "placesInView": "{count} tempat di area ini",
@@ -138,7 +139,8 @@
     "locationDenied": "Izin lokasi ditolak. Aktifkan di pengaturan browser, atau geser peta sendiri.",
     "locationFailed": "Lokasimu tidak bisa ditemukan. Geser peta sendiri.",
     "outsideBali": "Kamu sedang di luar Bali, jadi peta menampilkan semua tempat.",
-    "miniMap": "Peta letak tempat ini"
+    "miniMap": "Peta letak tempat ini",
+    "areaMap": "Peta letak tempat-tempat ini"
   },
   "filters": {
     "open": "Filter",
@@ -412,7 +414,13 @@
     "intro": "Warung, jajanan kaki lima, dan food court di {area} yang menurut pengguna situs ini murah, lengkap dengan daftar harga, rating, dan tautan peta.",
     "empty": "Belum ada tempat di {area}. Tahu warung murah yang enak di sini? Jadilah yang pertama menambahkannya.",
     "seeOnMap": "Lihat {area} di peta",
-    "addPlace": "Tambah tempat"
+    "addPlace": "Tambah tempat",
+    "priceChips": "Saring menurut harga",
+    "chipAll": "Semua harga",
+    "chipUnder20": "Di bawah Rp 20 rb",
+    "chip20to50": "Rp 20–50 rb",
+    "updated": "Harga terakhir dicek {date}.",
+    "cardLine": "Harga, rating, dan rute"
   },
   "privacy": {
     "title": "Privasi",

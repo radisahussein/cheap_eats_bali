@@ -78,7 +78,10 @@ describe("PlaceForm", () => {
   });
 
   it("sends the trimmed place with its spot and opens the new page", async () => {
-    submitPlace.mockResolvedValue({ success: true, data: { id: "abc" } });
+    submitPlace.mockResolvedValue({
+      success: true,
+      data: { id: "abc", slug: "warung-abc-canggu" },
+    });
     const user = renderForm();
     await fillIn(user);
     await user.click(screen.getByRole("button", { name: "Add this place" }));
@@ -94,7 +97,7 @@ describe("PlaceForm", () => {
       ...canggu,
       photos: [],
     });
-    expect(push).toHaveBeenCalledWith("/places/abc?added=1");
+    expect(push).toHaveBeenCalledWith("/places/warung-abc-canggu?added=1");
   });
 
   it("keeps the input and says so when the request fails", async () => {

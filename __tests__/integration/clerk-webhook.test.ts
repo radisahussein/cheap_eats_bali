@@ -11,9 +11,12 @@ const SECRET = `whsec_${key.toString("base64")}`;
 
 let POST: typeof WebhookPost;
 let db: Db;
+const posthog = vi.fn(async (..._args: unknown[]) => new Response("{}"));
 
 beforeAll(async () => {
   vi.stubEnv("CLERK_WEBHOOK_SECRET", SECRET);
+  vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "phc_test");
+  vi.stubGlobal("fetch", posthog);
   ({ POST } = await import("@/app/api/webhooks/clerk/route"));
   ({ db } = await import("@/lib/db"));
 });
@@ -86,6 +89,22 @@ describe("Clerk webhook", () => {
     expect(await rowsFor("user_twice")).toHaveLength(1);
   });
 
+  // Growth plan: signed_up comes from the server, once per account, whichever of Clerk's events or the first visit sees it first.
+  it("sends signed_up to PostHog once for a new account, not again for a repeat delivery or an update", async () => {
+    posthog.mockClear();
+    const created = account("user_counted", "counted");
+    await POST(clerkEvent("user.created", created));
+    await POST(clerkEvent("user.created", created));
+    await POST(clerkEvent("user.updated", created));
+    const [user] = await rowsFor("user_counted");
+    const bodies = posthog.mock.calls.map(([, init]) =>
+      JSON.parse(String((init as RequestInit).body)),
+    );
+    expect(bodies).toEqual([
+      expect.objectContaining({ event: "signed_up", distinct_id: user.id }),
+    ]);
+  });
+
   it("applies user.updated to the username and avatar", async () => {
     await POST(clerkEvent("user.created", account("user_rename", "before")));
     await POST(clerkEvent("user.updated", account("user_rename", "after")));
@@ -102,6 +121,7 @@ describe("Clerk webhook", () => {
       .values({
         submittedBy: user.id,
         name: "Warung Uji",
+        slug: "warung-uji-canggu",
         description: "A test warung for the webhook",
         lat: "-8.65",
         lng: "115.14",

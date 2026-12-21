@@ -1,6 +1,7 @@
 import { and, asc, eq, like } from "drizzle-orm";
 import { db } from "../db";
 import { users } from "../db/schema";
+import { serverTrack } from "../server-analytics";
 
 export type AppUser = typeof users.$inferSelect;
 
@@ -26,10 +27,20 @@ export async function upsertClerkUser(account: {
     username: account.username ?? `user_${account.clerkId.slice(-8)}`,
     avatarUrl: account.avatarUrl,
   };
-  const [user] = await db
+  const [created] = await db
     .insert(users)
     .values({ clerkId: account.clerkId, ...fields })
-    .onConflictDoUpdate({ target: users.clerkId, set: fields })
+    .onConflictDoNothing()
+    .returning();
+  if (created) {
+    // The first sighting of the account, whether from Clerk's webhook or the first visit, counts once.
+    await serverTrack(created.id, "signed_up");
+    return created;
+  }
+  const [user] = await db
+    .update(users)
+    .set(fields)
+    .where(eq(users.clerkId, account.clerkId))
     .returning();
   return user;
 }

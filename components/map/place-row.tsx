@@ -6,6 +6,7 @@ import { Rating } from "@/components/place/rating";
 import { usePlaceText } from "@/components/place/use-place-text";
 import { priceBoard } from "@/lib/price-board";
 import type { MapPlace } from "@/lib/queries/places";
+import type { SelectPlace } from "./use-place-selection";
 
 /** The place a pointer rests on, lit on both the map and the list. */
 export interface Highlight {
@@ -23,7 +24,7 @@ interface PlaceRowProps {
   distance: string | null;
   selected: boolean;
   highlighted: boolean;
-  onSelect: (id: string) => void;
+  onSelect: SelectPlace;
   onHighlight: (id: string | null) => void;
 }
 
@@ -44,7 +45,7 @@ export function PlaceRow({ place, distance, ...row }: PlaceRowProps) {
         type="button"
         aria-current={row.selected || undefined}
         data-highlighted={row.highlighted || undefined}
-        onClick={() => row.onSelect(place.id)}
+        onClick={() => row.onSelect(place.id, "list")}
         onMouseEnter={() => row.onHighlight(place.id)}
         onMouseLeave={() => row.onHighlight(null)}
         className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors duration-(--dur-fast) hover:bg-bg data-highlighted:bg-bg aria-[current]:bg-brand-tint aria-[current]:shadow-[inset_0_0_0_2px_var(--brand)] lg:px-5"

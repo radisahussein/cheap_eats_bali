@@ -11,6 +11,7 @@ import type { MapPin, UserLocation } from "./map-canvas";
 import { MapControls, OfflinePill } from "./map-controls";
 import { prefersReducedMotion } from "./motion";
 import type { Highlight } from "./place-row";
+import type { SelectPlace } from "./use-place-selection";
 
 const loadMapCanvas = () => import("./map-canvas");
 // The map's tiles are the page's largest paint, so its code starts loading as soon as this module runs in the browser, not once the page has hydrated.
@@ -67,7 +68,7 @@ interface MapAreaProps {
   here: { user: UserLocation | null; denied: boolean; locate: () => void };
   selectedId: string | null;
   highlight: Highlight;
-  onSelect: (id: string) => void;
+  onSelect: SelectPlace;
   onReady: (map: LeafletMap) => void;
   onMoveEnd: (bounds: LatLngBounds) => void;
 }

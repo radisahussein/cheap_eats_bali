@@ -11,7 +11,7 @@ export function DirectionsLink({
   className,
   children,
 }: {
-  place: { id: string; lat: number; lng: number };
+  place: { id: string; area: string; lat: number; lng: number };
   from: "map" | "place_page" | "location";
   className: string;
   children: ReactNode;
@@ -22,7 +22,13 @@ export function DirectionsLink({
       target="_blank"
       rel="noopener noreferrer"
       className={className}
-      onClick={() => track("directions_tapped", { place_id: place.id, from })}
+      onClick={() =>
+        track("directions_tapped", {
+          place_id: place.id,
+          area: place.area,
+          from,
+        })
+      }
     >
       {children}
     </a>

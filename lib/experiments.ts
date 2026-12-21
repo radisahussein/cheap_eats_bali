@@ -50,12 +50,21 @@ export async function variantFor(name: ExperimentName) {
   return pickVariant(name, await visitor());
 }
 
+/**
+ * PostHog reads a property named $feature/<key> as the version a visitor saw, which is how its experiments work out
+ * results for a test that assigns versions itself instead of through a feature flag.
+ */
+const FEATURE_KEYS: Record<ExperimentName, string> = {
+  homeView: "$feature/home-view",
+  shareButton: "$feature/share-button",
+};
+
 /** The versions of every test that is on, as event properties; empty while all are off. */
 export async function runningExperiments(): Promise<Record<string, string>> {
   const who = await visitor();
   return Object.fromEntries(
     (Object.keys(EXPERIMENTS) as ExperimentName[])
       .filter((name) => EXPERIMENTS[name].on)
-      .map((name) => [`exp_${name}`, pickVariant(name, who)]),
+      .map((name) => [FEATURE_KEYS[name], pickVariant(name, who)]),
   );
 }

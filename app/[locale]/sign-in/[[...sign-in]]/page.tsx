@@ -4,7 +4,6 @@ import { AuthCard, AuthLayout } from "@/components/auth-layout";
 import { clerkAppearance } from "@/components/clerk-appearance";
 import { DemoSignIn } from "@/components/demo-sign-in";
 import { SignInHelp } from "@/components/sign-in-help";
-import { TrackOnMount } from "@/components/track-on-mount";
 import { authMode } from "@/lib/env";
 
 export default async function SignInPage({
@@ -19,7 +18,6 @@ export default async function SignInPage({
   ]);
   return (
     <AuthLayout headline={t("headline")} pitch={t("pitch")}>
-      <TrackOnMount event="sign_in_viewed" />
       {authMode === "clerk" ? (
         <SignIn
           path={`/${locale}/sign-in`}

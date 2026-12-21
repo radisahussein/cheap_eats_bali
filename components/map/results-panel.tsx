@@ -12,6 +12,7 @@ import { usePlaceFilters } from "./filters-context";
 import type { UserLocation } from "./map-canvas";
 import { type Highlight, PlaceRow } from "./place-row";
 import { EmptyState } from "./results-empty";
+import type { SelectPlace } from "./use-place-selection";
 import { FLICK_SPEED, PHONE_LAYOUT, useSheetDrag } from "./use-sheet-drag";
 
 type SheetMode = "peek" | "list";
@@ -76,7 +77,7 @@ interface ResultsPanelProps {
   covered: boolean;
   selectedId: string | null;
   highlight: Highlight;
-  onSelect: (id: string) => void;
+  onSelect: SelectPlace;
 }
 
 /**

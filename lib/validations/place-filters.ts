@@ -126,3 +126,12 @@ export function placeFiltersToSearch(filters: PlaceFilters): string {
   // List values never contain commas, so the separators can stay readable; a comma inside q parses the same either way.
   return params.toString().replaceAll("%2C", ",");
 }
+
+/** The names of the filters that differ between two sets, for the filter_used event; the search text is not a filter. */
+export function changedFilters(a: PlaceFilters, b: PlaceFilters): string[] {
+  const { q: _a, ...before } = a;
+  const { q: _b, ...after } = b;
+  return (Object.keys(after) as (keyof typeof after)[]).filter(
+    (key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]),
+  );
+}

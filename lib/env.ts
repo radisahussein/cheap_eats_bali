@@ -16,14 +16,13 @@ const envSchema = z
     CLERK_WEBHOOK_SECRET: optional(z.string().startsWith("whsec_")),
     DEMO_MODE: optional(z.enum(["true", "false"])),
     ARCJET_KEY: optional(z.string().startsWith("ajkey_")),
-    // The address the site is served at, for canonical links, the sitemap and link previews. Unset: localhost.
-    NEXT_PUBLIC_SITE_URL: z.preprocess(
-      blank,
-      z.url({ protocol: /^https?$/ }).default("http://localhost:3000"),
-    ),
+    // The address the site is served at, for canonical links, the sitemap and link previews. Unset: the production
+    // address Vercel reports in VERCEL_PROJECT_PRODUCTION_URL (a host name), and on no host at all, localhost.
+    NEXT_PUBLIC_SITE_URL: optional(z.url({ protocol: /^https?$/ })),
+    VERCEL_PROJECT_PRODUCTION_URL: optional(z.string()),
     // The verification code Google Search Console shows for the "HTML tag" method.
     GOOGLE_SITE_VERIFICATION: optional(z.string()),
-    // Sample places may be shown only where this is "true" (a demo or a test run); see usesSampleData.
+    // Sample places may be shown only where this is "true" (a demo or a test run); see seedsSampleData.
     ALLOW_SAMPLE_DATA: optional(z.enum(["true", "false"])),
     // Switches for the two site tests; "on" splits visitors between the versions, anything else shows the current one.
     EXPERIMENT_HOME_VIEW: optional(z.enum(["on", "off"])),
@@ -102,7 +101,15 @@ const envSchema = z
           "DEMO_MODE=true cannot be combined with Clerk keys. Remove one of them.",
       });
     }
-  });
+  })
+  .transform((env) => ({
+    ...env,
+    NEXT_PUBLIC_SITE_URL:
+      env.NEXT_PUBLIC_SITE_URL ??
+      (env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : "http://localhost:3000"),
+  }));
 
 export type Env = z.infer<typeof envSchema>;
 

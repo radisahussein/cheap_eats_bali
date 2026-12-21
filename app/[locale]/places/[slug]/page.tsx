@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { cache } from "react";
-import { z } from "zod";
 import { FlashToast } from "@/components/place/flash-toast";
 import { PhotoStrip } from "@/components/place/photo-strip";
 import { PlaceActions } from "@/components/place/place-actions";
@@ -19,21 +18,26 @@ import { ReportButton } from "@/components/place/report";
 import { ReviewButton } from "@/components/place/review-form";
 import { TagSection } from "@/components/place/tag-section";
 import { StatusPage } from "@/components/status-page";
-import { TrackOnMount } from "@/components/track-on-mount";
+import { PlaceOpenedOnMount } from "@/components/track-on-mount";
 import { buttonStyles } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import type { Locale } from "@/lib/constants";
 import { env } from "@/lib/env";
 import { variantFor } from "@/lib/experiments";
-import { getPlaceDetail, type PlaceDetail } from "@/lib/queries/place-detail";
+import {
+  findPlaceByRef,
+  getPlaceDetail,
+  type PlaceDetail,
+} from "@/lib/queries/place-detail";
 import { getViewerState, type ViewerState } from "@/lib/queries/viewer-state";
 import { reactorHash } from "@/lib/reactor";
-import { pageAlternates } from "@/lib/seo";
+import { openGraphBase, pageAlternates } from "@/lib/seo";
 
-const loadPlace = cache(async (rawId: string) => {
-  const id = z.uuid().safeParse(rawId);
-  return id.success ? getPlaceDetail(id.data) : null;
+/** The place a /places/<ref> address names, found by its slug or by the id address that slugs replaced. */
+const loadPlace = cache(async (ref: string) => {
+  const found = await findPlaceByRef(ref);
+  return found ? getPlaceDetail(found.id) : null;
 });
 
 const DESCRIPTION_CHARS = 160;
@@ -41,10 +45,10 @@ const DESCRIPTION_CHARS = 160;
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ id: string; locale: Locale }>;
+  params: Promise<{ slug: string; locale: Locale }>;
 }): Promise<Metadata> {
-  const { id, locale } = await params;
-  const place = await loadPlace(id);
+  const { slug, locale } = await params;
+  const place = await loadPlace(slug);
   if (place?.status !== "active") return {};
   const [t, tPlace] = await Promise.all([
     getTranslations("placePage"),
@@ -59,12 +63,13 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: pageAlternates(locale, `/places/${place.id}`),
+    alternates: pageAlternates(locale, `/places/${place.slug}`),
     openGraph: {
+      ...openGraphBase(locale),
       title,
       description,
-      // Without a photo the generated card in opengraph-image.tsx is the link preview.
-      images: place.photos.length > 0 ? [place.photos[0].url] : undefined,
+      // Next skips the generated card in opengraph-image.tsx when openGraph has an images key at all, even undefined.
+      ...(place.photos.length > 0 && { images: [place.photos[0].url] }),
     },
   };
 }
@@ -73,11 +78,21 @@ export default async function PlacePage({
   params,
   searchParams,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string; locale: Locale }>;
   searchParams: Promise<{ added?: string; deleted?: string }>;
 }) {
-  const place = await loadPlace((await params).id);
+  const { slug, locale } = await params;
+  const place = await loadPlace(slug);
   if (!place) notFound();
+  // The old id address, and any other spelling, sends visitors and search engines on to the slug.
+  if (place.slug !== slug) {
+    const query = new URLSearchParams(
+      (await searchParams) as Record<string, string>,
+    ).toString();
+    permanentRedirect(
+      `/${locale}/places/${place.slug}${query ? `?${query}` : ""}`,
+    );
+  }
   if (place.status === "flagged") return <PlaceUnderReview />;
   const [t, tCommunity, user, { added, deleted }] = await Promise.all([
     getTranslations("placePage"),
@@ -100,10 +115,7 @@ export default async function PlacePage({
       id="main"
       className="relative mx-auto flex w-full max-w-[640px] flex-col pt-4 pb-16 lg:grid lg:max-w-[1120px] lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-x-12 lg:px-8 lg:pt-8"
     >
-      <TrackOnMount
-        event="place_opened"
-        props={{ place_id: place.id, from: "place_page" }}
-      />
+      <PlaceOpenedOnMount placeId={place.id} area={place.area} />
       {added !== undefined && <FlashToast text={t("added")} param="added" />}
       {deleted !== undefined && (
         <FlashToast

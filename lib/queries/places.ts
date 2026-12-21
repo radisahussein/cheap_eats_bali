@@ -21,6 +21,8 @@ import type { PlaceFilters } from "../validations/place-filters";
 /** What the map, its list and the place preview need about each place. */
 export interface MapPlace {
   id: string;
+  /** The readable address segment: /places/<slug>. */
+  slug: string;
   name: string;
   lat: number;
   lng: number;
@@ -101,6 +103,7 @@ export async function listPlaces(filters: PlaceFilters): Promise<MapPlace[]> {
   const rows = await db
     .select({
       id: places.id,
+      slug: places.slug,
       name: places.name,
       lat: places.lat,
       lng: places.lng,

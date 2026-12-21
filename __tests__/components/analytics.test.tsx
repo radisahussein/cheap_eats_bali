@@ -20,7 +20,7 @@ describe("Analytics", () => {
       <Analytics
         apiKey="phc_test"
         apiHost="https://eu.i.posthog.com"
-        context={{ region: "ID-BA", exp_homeView: "list" }}
+        context={{ region: "bali", "$feature/home-view": "list" }}
       />,
     );
     await waitFor(() => expect(init).toHaveBeenCalledTimes(1));
@@ -33,14 +33,15 @@ describe("Analytics", () => {
       }),
     );
     expect(register).toHaveBeenCalledWith({
-      region: "ID-BA",
-      exp_homeView: "list",
+      region: "bali",
+      "$feature/home-view": "list",
     });
 
-    track("directions_tapped", { place_id: "p1", from: "map" });
+    track("directions_tapped", { place_id: "p1", area: "Ubud", from: "map" });
     await waitFor(() =>
       expect(capture).toHaveBeenCalledWith("directions_tapped", {
         place_id: "p1",
+        area: "Ubud",
         from: "map",
       }),
     );

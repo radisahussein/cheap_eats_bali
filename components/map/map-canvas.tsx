@@ -7,6 +7,7 @@ import { MAP_MAX_ZOOM, type PriceRange } from "@/lib/constants";
 import { ISLAND, LIMIT } from "./bounds";
 import { Markers, UserDot } from "./map-markers";
 import { prefersReducedMotion } from "./motion";
+import type { SelectPlace } from "./use-place-selection";
 import { PHONE_LAYOUT } from "./use-sheet-drag";
 
 export interface MapPin {
@@ -37,7 +38,7 @@ export interface MapCanvasProps {
   label: string;
   clusterLabel: (count: number) => string;
   clusterName: (count: number) => string;
-  onSelect: (id: string) => void;
+  onSelect: SelectPlace;
   onHighlight: (id: string | null) => void;
   onReady: (map: LeafletMap) => void;
   onMoveEnd: (bounds: LatLngBounds) => void;

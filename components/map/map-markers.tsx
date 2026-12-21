@@ -13,6 +13,7 @@ import { MAP_MAX_ZOOM } from "@/lib/constants";
 import { clusterDiameter, clusterHtml, pinHtml } from "@/lib/map/markers";
 import type { MapCanvasProps, MapPin, UserLocation } from "./map-canvas";
 import { prefersReducedMotion } from "./motion";
+import type { SelectPlace } from "./use-place-selection";
 
 // Leaflet adds each marker's screen y to its z-index, so a rank step must outweigh any screen height.
 const RANK_STEP = 10_000;
@@ -152,7 +153,7 @@ function PinMarker({
   pin: MapPin;
   state: "idle" | "highlighted" | "selected";
   zIndexOffset: number;
-  onSelect: (id: string) => void;
+  onSelect: SelectPlace;
   onHighlight: (id: string | null) => void;
 }) {
   const marker = useRef<LeafletMarker>(null);

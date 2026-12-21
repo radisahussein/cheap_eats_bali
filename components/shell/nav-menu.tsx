@@ -8,6 +8,7 @@ import {
   LogOut,
   type LucideIcon,
   Map as MapIcon,
+  MapPin,
   MapPinPlus,
   Menu,
   ShieldCheck,
@@ -18,6 +19,8 @@ import { useId } from "react";
 import { usePopover } from "@/components/ui/use-popover";
 import { Link, usePathname } from "@/i18n/navigation";
 import { demoSignOut } from "@/lib/actions/auth";
+import { areaSlug } from "@/lib/areas";
+import { AREAS } from "@/lib/constants";
 import { Avatar } from "./avatar";
 import { LanguageSwitch } from "./language-switch";
 
@@ -54,6 +57,33 @@ function NavLink({
   );
 }
 
+/** One link per area page, folded away until asked for; it is also how the home page reaches them. */
+function AreaLinks() {
+  const t = useTranslations("nav");
+  return (
+    <li>
+      <details>
+        <summary className={`${row} cursor-pointer list-none`}>
+          <MapPin aria-hidden="true" />
+          {t("areas")}
+        </summary>
+        <ul className="max-h-56 overflow-y-auto">
+          {AREAS.map((area) => (
+            <li key={area}>
+              <Link
+                href={`/areas/${areaSlug(area)}`}
+                className="flex h-11 items-center pr-4 pl-12 text-base text-text hover:bg-bg"
+              >
+                {area}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </li>
+  );
+}
+
 function SignOutRow({ via }: { via: "clerk" | "demo" }) {
   const t = useTranslations("nav");
   const button = (
@@ -86,6 +116,7 @@ function MenuRows({
     <ul>
       <NavLink href="/" icon={MapIcon} label={t("map")} />
       <NavLink href="/submit" icon={MapPinPlus} label={t("addPlace")} />
+      <AreaLinks />
       {user ? (
         <NavLink href="/profile/me" icon={UserRound} label={t("profile")} />
       ) : (

@@ -62,7 +62,12 @@ describe("local database", () => {
       .returning();
     const [place] = await db
       .insert(places)
-      .values({ ...sample.places[0], id: undefined, submittedBy: user.id })
+      .values({
+        ...sample.places[0],
+        id: undefined,
+        slug: "deleted-user-place",
+        submittedBy: user.id,
+      })
       .returning();
     await db
       .insert(reviews)

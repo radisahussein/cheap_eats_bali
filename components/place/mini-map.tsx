@@ -14,8 +14,13 @@ const MiniMapCanvas = dynamic(() => import("./mini-map-canvas"), {
 /** The place's spot on a small map that is not interactive, at the height the caller sets. */
 export function MiniMap({
   className,
+  label,
   ...props
-}: ComponentProps<typeof MiniMapCanvas> & { className: string }) {
+}: ComponentProps<typeof MiniMapCanvas> & {
+  className: string;
+  /** What a screen reader hears; the default describes one place. */
+  label?: string;
+}) {
   const t = useTranslations("map");
   const ref = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
@@ -38,7 +43,7 @@ export function MiniMap({
     // A figure, not an img: the map keeps its attribution link, which an img would hide from screen readers.
     <figure
       ref={ref}
-      aria-label={t("miniMap")}
+      aria-label={label ?? t("miniMap")}
       className={`overflow-hidden rounded-lg border border-line ${className}`}
     >
       {near ? <MiniMapCanvas {...props} /> : blank}

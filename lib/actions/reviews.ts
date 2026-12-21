@@ -7,6 +7,7 @@ import { requireUser } from "../auth";
 import { photoRows, uploadedBy } from "../cloudinary";
 import { db } from "../db";
 import { flags, placeImages, reviews } from "../db/schema";
+import { serverTrack } from "../server-analytics";
 import { reviewSchema } from "../validations/review";
 import { activeReview, failure, isActivePlace } from "./guards";
 import type { ActionResult } from "./result";
@@ -51,6 +52,7 @@ export async function submitReview(
   }
   revalidateLocalized(`/places/${fields.placeId}`);
   revalidateLocalized("/");
+  await serverTrack(user.id, "review_added", { place_id: fields.placeId });
   return { success: true, data: { id: review.id } };
 }
 

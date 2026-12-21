@@ -104,3 +104,23 @@ describe("tileOrigin", () => {
     ).toBe("https://a.basemaps.cartocdn.com");
   });
 });
+
+// Growth plan: canonical links, the sitemap and WhatsApp shares must never name localhost on a deployed site.
+describe("NEXT_PUBLIC_SITE_URL", () => {
+  it("uses the address that was set", () => {
+    expect(
+      parseEnv({ NEXT_PUBLIC_SITE_URL: "https://cheapeats.example" })
+        .NEXT_PUBLIC_SITE_URL,
+    ).toBe("https://cheapeats.example");
+  });
+
+  it("falls back to Vercel's production host, then to localhost", () => {
+    expect(
+      parseEnv({ VERCEL_PROJECT_PRODUCTION_URL: "cheap-eats-bali.vercel.app" })
+        .NEXT_PUBLIC_SITE_URL,
+    ).toBe("https://cheap-eats-bali.vercel.app");
+    expect(parseEnv({ NEXT_PUBLIC_SITE_URL: "" }).NEXT_PUBLIC_SITE_URL).toBe(
+      "http://localhost:3000",
+    );
+  });
+});

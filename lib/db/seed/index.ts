@@ -1,4 +1,5 @@
 import type { Category, PlaceTag, PriceRange } from "../../constants";
+import { freeSlug, placeSlugBase } from "../../slug";
 import type { Db } from "..";
 import { placeReactions, places, placeTags, reviews, users } from "../schema";
 import { NORTH_PLACES } from "./places-north";
@@ -161,9 +162,15 @@ export function buildSeed() {
   const built = [...SOUTH_PLACES, ...NORTH_PLACES].map((place, i) =>
     buildPlace(place, i, reviewerIds),
   );
+  const taken = new Set<string>();
+  const placeRows = built.map(({ placeRow }) => {
+    const slug = freeSlug(placeSlugBase(placeRow.name, placeRow.area), taken);
+    taken.add(slug);
+    return { ...placeRow, slug };
+  });
   return {
     users: seedUsers,
-    places: built.map((b) => b.placeRow),
+    places: placeRows,
     reviews: built.flatMap((b) => b.reviewRows),
     reactions: built.flatMap((b) => b.reactionRows),
     tags: built.flatMap((b) => b.tagRows),

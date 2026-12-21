@@ -6,17 +6,22 @@ const { visitorRegion } = await import("@/lib/region");
 
 // Growth plan: a coarse region from the host's headers, nothing finer.
 describe("visitorRegion", () => {
-  it("joins the country and region codes the host sends", async () => {
+  it("calls a visit from Bali's province Bali", async () => {
     sent = new Headers({
       "x-vercel-ip-country": "ID",
       "x-vercel-ip-country-region": "BA",
     });
-    expect(await visitorRegion()).toEqual({ region: "ID-BA" });
+    expect(await visitorRegion()).toEqual({ region: "bali" });
   });
 
-  it("keeps the country alone when there is no region", async () => {
+  it("calls a visit from elsewhere in Indonesia the rest of Indonesia, and one from another country abroad", async () => {
+    sent = new Headers({
+      "x-vercel-ip-country": "ID",
+      "x-vercel-ip-country-region": "JK",
+    });
+    expect(await visitorRegion()).toEqual({ region: "indonesia" });
     sent = new Headers({ "x-vercel-ip-country": "au" });
-    expect(await visitorRegion()).toEqual({ region: "AU" });
+    expect(await visitorRegion()).toEqual({ region: "abroad" });
   });
 
   it("returns nothing without the headers, and drops values that are not short codes", async () => {

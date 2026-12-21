@@ -178,3 +178,77 @@ describe("signPhotoUpload", () => {
     });
   });
 });
+
+// Growth plan: a readable place address such as /id/places/warung-name-canggu, with the old id address redirecting.
+describe("place addresses", () => {
+  it("names a new place after its name and area, and numbers a second place with the same name", async () => {
+    jar.set(DEMO_USER_COOKIE, member.id);
+    const { actions, detail } = await load();
+    const first = await actions.submitPlace({
+      ...input,
+      name: "Warung Kembar",
+    });
+    const second = await actions.submitPlace({
+      ...input,
+      name: "Warung Kembar",
+    });
+    if (!first.success || !second.success) throw new Error("not saved");
+    expect(first.data.slug).toBe("warung-kembar-canggu");
+    expect(second.data.slug).toBe("warung-kembar-canggu-2");
+    expect(await detail.findPlaceByRef("warung-kembar-canggu-2")).toEqual({
+      id: second.data.id,
+      slug: "warung-kembar-canggu-2",
+    });
+  });
+
+  it("finds a place from its old id address too, which is how the old address knows where to redirect", async () => {
+    jar.set(DEMO_USER_COOKIE, member.id);
+    const { actions, detail } = await load();
+    const saved = await actions.submitPlace({ ...input, name: "Warung Lama" });
+    if (!saved.success) throw new Error("not saved");
+    expect(await detail.findPlaceByRef(saved.data.id)).toEqual({
+      id: saved.data.id,
+      slug: saved.data.slug,
+    });
+    expect(await detail.findPlaceByRef("no-such-place")).toBeNull();
+    expect(
+      await detail.findPlaceByRef("00000000-0000-4000-8000-000000000000"),
+    ).toBeNull();
+  });
+});
+
+// Growth plan: place_added is sent from the server, so a visitor's browser cannot skip or forge it.
+describe("place_added", () => {
+  it("goes to PostHog with the place and its area once the place is saved, and nowhere without a key", async () => {
+    jar.set(DEMO_USER_COOKIE, member.id);
+    const sent = vi.fn(async () => new Response("{}"));
+    vi.stubGlobal("fetch", sent);
+    const off = await load();
+    await off.actions.submitPlace({ ...input, name: "Warung Tanpa Kunci" });
+    expect(sent).not.toHaveBeenCalled();
+
+    const on = await load({
+      NEXT_PUBLIC_POSTHOG_KEY: "phc_test",
+      NEXT_PUBLIC_POSTHOG_HOST: "https://eu.i.posthog.com",
+    });
+    const saved = await on.actions.submitPlace({
+      ...input,
+      name: "Warung Berkunci",
+    });
+    if (!saved.success) throw new Error("not saved");
+    expect(sent).toHaveBeenCalledTimes(1);
+    const [url, init] = sent.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(String(url)).toBe("https://eu.i.posthog.com/capture/");
+    expect(JSON.parse(String(init.body))).toEqual({
+      api_key: "phc_test",
+      event: "place_added",
+      distinct_id: member.id,
+      properties: {
+        place_id: saved.data.id,
+        area: "Canggu",
+        $process_person_profile: false,
+      },
+    });
+    vi.unstubAllGlobals();
+  });
+});

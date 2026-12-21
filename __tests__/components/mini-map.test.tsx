@@ -40,10 +40,9 @@ function scrollNear(isIntersecting: boolean) {
 function renderMiniMap() {
   renderWithIntl(
     <MiniMap
-      lat={-8.6705}
-      lng={115.2126}
-      priceRange="<20k"
-      label="< 20k"
+      points={[
+        { lat: -8.6705, lng: 115.2126, priceRange: "<20k", label: "< 20k" },
+      ]}
       tileUrl="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       attribution="&copy; OpenStreetMap contributors"
       className="h-40"

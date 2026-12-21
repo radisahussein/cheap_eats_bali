@@ -9,7 +9,6 @@ import { buttonStyles } from "@/components/ui/styles";
 import { ToggleChip } from "@/components/ui/toggle-chip";
 import { Link, useRouter } from "@/i18n/navigation";
 import { submitReview } from "@/lib/actions/reviews";
-import { track } from "@/lib/analytics-events";
 import {
   EMOJI_REACTIONS,
   type EmojiReaction,
@@ -131,7 +130,6 @@ function useSendReview(
         photos: photos.flatMap((item) => (item.photo ? [item.photo] : [])),
       });
       if (!result.success) throw new Error(result.error);
-      track("review_submitted", { place_id: placeId });
       onPosted();
     } catch {
       setError(t("sendFailed"));

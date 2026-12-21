@@ -3,6 +3,7 @@ import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type MenuUser, NavMenu } from "@/components/shell/nav-menu";
+import { AREAS } from "@/lib/constants";
 import { renderWithIntl } from "./render";
 
 vi.mock("@/i18n/navigation", async (original) => ({
@@ -88,6 +89,7 @@ describe("NavMenu", () => {
     expect(panelLinks()).toEqual([
       "Map",
       "Add a place",
+      ...AREAS,
       "My profile",
       "en",
       "id",
@@ -99,6 +101,7 @@ describe("NavMenu", () => {
     expect(panelLinks()).toEqual([
       "Map",
       "Add a place",
+      ...AREAS,
       "My profile",
       "Admin",
       "en",
@@ -114,6 +117,7 @@ describe("NavMenu", () => {
     expect(panelLinks()).toEqual([
       "Peta",
       "Tambah tempat",
+      ...AREAS,
       "Masuk",
       "en",
       "id",
@@ -121,6 +125,13 @@ describe("NavMenu", () => {
       "Privasi",
     ]);
     expect(panel().textContent).not.toContain("Keluar");
+  });
+
+  // Growth plan: the home page's way to every area page, which search engines then find.
+  it("links every area page from the menu", () => {
+    renderWithIntl(<NavMenu user={null} signOutVia="demo" />);
+    const link = screen.getByRole("link", { name: "Nusa Dua", hidden: true });
+    expect(link.getAttribute("href")).toBe("/en/areas/nusa-dua");
   });
 
   it("signs a demo user out through a form", () => {

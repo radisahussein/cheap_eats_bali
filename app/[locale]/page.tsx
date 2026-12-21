@@ -9,7 +9,6 @@ import { listAreas, listPlaces } from "@/lib/queries/places";
 import { pageAlternates } from "@/lib/seo";
 import { parsePlaceFilters } from "@/lib/validations/place-filters";
 
-/** The map: the places matching the URL's filters, best first, with the first-visit opening. */
 export async function generateMetadata({
   params,
 }: {
@@ -18,6 +17,7 @@ export async function generateMetadata({
   return { alternates: pageAlternates((await params).locale) };
 }
 
+/** The map: the places matching the URL's filters, best first, with the first-visit opening. */
 export default async function Home({
   searchParams,
 }: {

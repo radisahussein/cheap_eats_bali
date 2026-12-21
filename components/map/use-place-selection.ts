@@ -2,10 +2,16 @@
 
 import { useSearchParams } from "next/navigation";
 import { type RefObject, useCallback, useEffect, useRef } from "react";
-import { track } from "@/lib/analytics-events";
+import { type OpenSource, track } from "@/lib/analytics-events";
 import type { MapPlace } from "@/lib/queries/places";
 
 const PARAM = "place";
+
+/** Opens a place; "list" when the visitor chose it from the list of results, "map" (the default) from a pin. */
+export type SelectPlace = (
+  id: string,
+  from?: Extract<OpenSource, "map" | "list">,
+) => void;
 
 /**
  * The open place lives in the URL (?place=<id>), so Back closes it and the link can be shared.
@@ -20,22 +26,29 @@ export function usePlaceSelection(places: MapPlace[]) {
   const pushed = useRef(false);
   const opener = useRef<HTMLElement | null>(null);
 
-  const select = useCallback((next: string) => {
-    track("place_opened", { place_id: next, from: "map" });
-    const url = new URL(window.location.href);
-    const open = url.searchParams.has(PARAM);
-    url.searchParams.set(PARAM, next);
-    if (open) {
-      window.history.replaceState(null, "", url);
-      return;
-    }
-    opener.current =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
-    window.history.pushState(null, "", url);
-    pushed.current = true;
-  }, []);
+  const select: SelectPlace = useCallback(
+    (next, from = "map") => {
+      track("place_opened", {
+        place_id: next,
+        area: places.find((place) => place.id === next)?.area ?? "",
+        from,
+      });
+      const url = new URL(window.location.href);
+      const open = url.searchParams.has(PARAM);
+      url.searchParams.set(PARAM, next);
+      if (open) {
+        window.history.replaceState(null, "", url);
+        return;
+      }
+      opener.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+      window.history.pushState(null, "", url);
+      pushed.current = true;
+    },
+    [places],
+  );
 
   const close = useCallback(() => {
     if (pushed.current) {
