@@ -84,7 +84,7 @@ Copy [`.env.example`](.env.example) to `.env.local` and fill in only what you us
 
 | Service | Variables | Effect |
 | --- | --- | --- |
-| Neon | `DATABASE_URL` | Real database. Run `bun run db:migrate`, and optionally `bun run db:seed` for sample data (never on production). |
+| Neon | `DATABASE_URL` | Real database. Run `bun run db:migrate`, and optionally `bun run db:seed` for sample data (never on production). To go live with your own places, see [docs/launch.md](docs/launch.md) and `bun run db:import-places`. |
 | Clerk | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CLERK_WEBHOOK_SECRET` | Real sign-in; the webhook keeps the `users` table in sync. The demo sign-in turns off. |
 | Cloudinary | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Photo uploads. |
 | Arcjet | `ARCJET_KEY` | Rate limit, bot protection and shield. |
