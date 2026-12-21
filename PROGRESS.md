@@ -135,6 +135,33 @@
 
 ---
 
+## Growth site changes ✅ DONE
+
+Part 1 of the growth plan, on top of the finished app. Already there and left alone: the fixed area list (a
+validated enum), the Directions button, the share button, the Indonesian and English messages.
+
+### What was done
+
+- Every page lives under `/en` or `/id` (next-intl, prefix always, no locale cookie). A bare address follows the
+  browser's language and falls back to Indonesian. Each page names its translation with hreflang.
+- Area pages at `/areas/<slug>` with schema.org `CollectionPage` data, a sitemap and a robots file (both empty or
+  closed on a sample-data copy), a Search Console tag, and a generated link-preview image for places without a photo.
+- A labelled WhatsApp share (`wa.me`) beside the existing share icon, shown to half the visitors while the share test
+  is on.
+- PostHog in cookieless `always` mode, nine events, a coarse region from the host's headers, and the active test
+  versions as properties on every event. The tests assign versions on the server from a hash of address and browser
+  (no cookie), the fallback the plan allows for cookieless flags.
+- A privacy page in both languages.
+- Sample places load only outside production or with `ALLOW_SAMPLE_DATA=true`; `db:seed` refuses without it.
+
+### Known and left
+
+- Visitors behind one shared address and browser model share a test version; the two arms can drift from half and
+  half on mobile networks.
+- The area list stays at CHEB-2's 22 areas, not the plan's ten.
+
+---
+
 ## Phases 5 and 6: Profiles and Admin ✅ DONE
 
 ### What was done
@@ -492,3 +519,4 @@ First paint stays at 0.91 s on all three pages. The map pages' largest paint is 
 | — | Speed round | Done |
 | — | Security round | Done |
 | — | Final check round | Done |
+| — | Growth site changes | Done |

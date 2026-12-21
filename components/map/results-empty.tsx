@@ -1,10 +1,10 @@
 "use client";
 
 import { Plus, X } from "lucide-react";
-import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { usePlaceText } from "@/components/place/use-place-text";
 import { buttonStyles } from "@/components/ui/styles";
+import { Link } from "@/i18n/navigation";
 import type { Cuisine } from "@/lib/constants";
 import { NO_FILTERS, type PlaceFilters } from "@/lib/validations/place-filters";
 import { usePlaceFilters } from "./filters-context";

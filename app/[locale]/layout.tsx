@@ -1,14 +1,18 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
-import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Analytics } from "@/components/analytics";
 import { PlaceFiltersProvider } from "@/components/map/filters-context";
 import { Band } from "@/components/shell/band";
-import { authMode, env } from "@/lib/env";
-import "./globals.css";
+import { routing } from "@/i18n/routing";
+import { authMode, env, loadsSampleData } from "@/lib/env";
+import { runningExperiments } from "@/lib/experiments";
+import { visitorRegion } from "@/lib/region";
+import "../globals.css";
 
 const barlow = Barlow({
   subsets: ["latin"],
@@ -23,9 +27,29 @@ const barlowCondensed = Barlow_Condensed({
   display: "swap",
 });
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("metadata");
-  return { title: t("title"), description: t("description") };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const t = await getTranslations({ locale, namespace: "metadata" });
+  return {
+    metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
+    title: t("title"),
+    description: t("description"),
+    openGraph: {
+      type: "website",
+      siteName: "Cheap Eats Bali",
+      locale: locale === "id" ? "id_ID" : "en_US",
+    },
+    // A sample-data copy must not end up in a search index.
+    robots: loadsSampleData ? { index: false } : undefined,
+    verification: env.GOOGLE_SITE_VERIFICATION
+      ? { google: env.GOOGLE_SITE_VERIFICATION }
+      : undefined,
+  };
 }
 
 // Android's browser bar takes the colour of the tarp band.
@@ -39,12 +63,17 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({
   children,
+  params,
 }: {
   children: ReactNode;
+  params: Promise<{ locale: string }>;
 }) {
-  const [locale, t] = await Promise.all([
-    getLocale(),
-    getTranslations("shell"),
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const [t, region, experiments] = await Promise.all([
+    getTranslations({ locale, namespace: "shell" }),
+    visitorRegion(),
+    runningExperiments(),
   ]);
   const page = (
     <html
@@ -58,7 +87,7 @@ export default async function RootLayout({
         >
           {t("skipToContent")}
         </a>
-        <NextIntlClientProvider>
+        <NextIntlClientProvider locale={locale}>
           <PlaceFiltersProvider>
             <Band />
             {children}
@@ -67,10 +96,20 @@ export default async function RootLayout({
         <Analytics
           apiKey={env.NEXT_PUBLIC_POSTHOG_KEY}
           apiHost={env.NEXT_PUBLIC_POSTHOG_HOST}
+          context={{ ...region, ...experiments }}
         />
       </body>
     </html>
   );
   // Without Clerk keys the provider is left out, so Clerk never starts its keyless mode.
-  return authMode === "clerk" ? <ClerkProvider>{page}</ClerkProvider> : page;
+  return authMode === "clerk" ? (
+    <ClerkProvider
+      signInUrl={`/${locale}/sign-in`}
+      signUpUrl={`/${locale}/sign-up`}
+    >
+      {page}
+    </ClerkProvider>
+  ) : (
+    page
+  );
 }

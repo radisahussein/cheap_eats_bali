@@ -6,7 +6,7 @@ async function signInAs(page: Page, username: string, role: string) {
   await page
     .getByRole("button", { name: `Sign in as @${username}, ${role}` })
     .click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/en");
 }
 
 async function openMenu(page: Page, name: string) {
@@ -35,7 +35,7 @@ test("the home page shows the layout shell, the place count and the sample-data 
   );
 });
 
-test("the language choice switches to Indonesian and survives a reload", async ({
+test("the language switch opens the same page at its /id address, which survives a reload", async ({
   page,
   isMobile,
 }) => {
@@ -43,7 +43,8 @@ test("the language choice switches to Indonesian and survives a reload", async (
   const scope = isMobile
     ? await openMenu(page, "Menu")
     : page.locator("header");
-  await scope.getByRole("button", { name: "Bahasa Indonesia" }).click();
+  await scope.getByRole("link", { name: "Bahasa Indonesia" }).click();
+  await expect(page).toHaveURL("/id");
 
   const heading = page.getByRole("heading", {
     level: 1,
@@ -59,12 +60,12 @@ test("signed-out visitors to the admin page sign in and land back on it", async 
   page,
 }) => {
   await page.goto("/admin");
-  await expect(page).toHaveURL("/sign-in?redirect_url=%2Fadmin");
+  await expect(page).toHaveURL("/en/sign-in?redirect_url=%2Fen%2Fadmin");
 
   await page
     .getByRole("button", { name: "Sign in as @admin_demo, Admin" })
     .click();
-  await expect(page).toHaveURL("/admin");
+  await expect(page).toHaveURL("/en/admin");
   await expect(
     page.getByRole("heading", { level: 1, name: "Admin" }),
   ).toBeVisible();
@@ -85,7 +86,7 @@ test("a member who opens the admin page is told it is for admins only", async ({
   await page
     .getByRole("link", { name: "Back to the map", exact: true })
     .click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/en");
 });
 
 test("the menu lists Admin for admins, and signing out returns to signed-out state", async ({

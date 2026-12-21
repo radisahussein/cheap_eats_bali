@@ -175,10 +175,9 @@ export type ReportReason = keyof typeof REPORT_REASONS;
 
 export const LOCALES = ["en", "id"] as const;
 export type Locale = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = "en";
+/** Bali locals come first, so a visitor whose browser names neither language gets Indonesian. */
+export const DEFAULT_LOCALE: Locale = "id";
 
-/** Cookie names; NEXT_LOCALE is the name next-intl uses. */
-export const LOCALE_COOKIE = "NEXT_LOCALE";
 export const DEMO_USER_COOKIE = "ceb_demo_user";
 /** Set once the first-visit opening on the map has been dismissed. */
 export const INTRO_COOKIE = "ceb_intro";

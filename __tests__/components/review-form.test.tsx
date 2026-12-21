@@ -8,7 +8,10 @@ import { renderWithIntl } from "./render";
 
 const submitReview = vi.fn();
 const uploadPhoto = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("@/i18n/navigation", async (original) => ({
+  ...(await original<typeof import("@/i18n/navigation")>()),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock("@/lib/actions/reviews", () => ({
   submitReview: (input: unknown) => submitReview(input),
 }));

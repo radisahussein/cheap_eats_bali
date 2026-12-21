@@ -105,7 +105,9 @@ describe("updatePlace", () => {
     const place = await freshPlace(ctx, "Warung Tidak Diubah");
     await expect(
       ctx.actions.updatePlace({ ...fixed, id: place.id }),
-    ).rejects.toMatchObject({ digest: expect.stringMatching(/\/sign-in;/) });
+    ).rejects.toMatchObject({
+      digest: expect.stringMatching(/\/en\/sign-in;/),
+    });
     jar.set(DEMO_USER_COOKIE, member.id);
     await expect(
       ctx.actions.updatePlace({ ...fixed, id: place.id }),

@@ -1,8 +1,8 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { revalidateLocalized } from "@/lib/revalidate";
 import { requireUser } from "../auth";
 import { photoRows, uploadedBy } from "../cloudinary";
 import { db } from "../db";
@@ -49,8 +49,8 @@ export async function submitReview(
       return failure("The photos could not be saved.");
     }
   }
-  revalidatePath(`/places/${fields.placeId}`);
-  revalidatePath("/");
+  revalidateLocalized(`/places/${fields.placeId}`);
+  revalidateLocalized("/");
   return { success: true, data: { id: review.id } };
 }
 
@@ -72,7 +72,7 @@ export async function deleteReview(
     .delete(flags)
     .where(and(eq(flags.targetType, "review"), eq(flags.targetId, review.id)));
   await db.delete(reviews).where(eq(reviews.id, review.id));
-  revalidatePath(`/places/${review.placeId}`);
-  revalidatePath("/");
+  revalidateLocalized(`/places/${review.placeId}`);
+  revalidateLocalized("/");
   return { success: true, data: { id: review.id } };
 }

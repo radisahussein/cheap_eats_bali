@@ -2,10 +2,10 @@
 
 import type { LatLngBounds } from "leaflet";
 import { LoaderCircle, Map as MapIcon, Plus } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { buttonStyles } from "@/components/ui/styles";
+import { Link } from "@/i18n/navigation";
 import { nearestFirst } from "@/lib/geo";
 import type { MapPlace } from "@/lib/queries/places";
 import { usePlaceFilters } from "./filters-context";
@@ -20,8 +20,8 @@ type SheetMode = "peek" | "list";
 const PEEK_HEIGHT = 88;
 
 /** Whether the phone's results sheet peeks or shows the list. */
-export function useSheetMode(empty: boolean) {
-  const [mode, setMode] = useState<SheetMode>("peek");
+export function useSheetMode(empty: boolean, listFirst = false) {
+  const [mode, setMode] = useState<SheetMode>(listFirst ? "list" : "peek");
   // True when the last change skips its slide, as Escape does.
   const [instant, setInstant] = useState(false);
   const { searchesSent } = usePlaceFilters();

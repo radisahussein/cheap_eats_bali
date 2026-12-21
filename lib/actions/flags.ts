@@ -1,7 +1,7 @@
 "use server";
 
 import { and, countDistinct, eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidateLocalized } from "@/lib/revalidate";
 import { getCurrentUser } from "../auth";
 import { AUTO_FLAG_THRESHOLD } from "../constants";
 import { db } from "../db";
@@ -51,7 +51,7 @@ export async function submitFlag(
       .set({ status: "flagged" })
       .where(and(eq(table.id, targetId), eq(table.status, "active")));
   }
-  revalidatePath(`/places/${review?.placeId ?? targetId}`);
-  revalidatePath("/");
+  revalidateLocalized(`/places/${review?.placeId ?? targetId}`);
+  revalidateLocalized("/");
   return { success: true, data: { hidden } };
 }

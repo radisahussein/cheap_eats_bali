@@ -22,7 +22,8 @@
       "en": "English",
       "id": "Bahasa Indonesia"
     },
-    "about": "About Cheap Eats Bali"
+    "about": "About Cheap Eats Bali",
+    "privacy": "Privacy"
   },
   "home": {
     "placesInView": "{count, plural, one {# place in view} other {# places in view}}",
@@ -233,7 +234,9 @@
     "more": "+{count} more",
     "noPrices": "No price list yet.",
     "linkCopied": "Link copied",
-    "copyFailed": "The link couldn't be copied. Copy it from the address bar."
+    "copyFailed": "The link couldn't be copied. Copy it from the address bar.",
+    "shareWhatsapp": "Share on WhatsApp",
+    "whatsappText": "{name} in {area}: cheap eats on Cheap Eats Bali. {url}"
   },
   "opening": {
     "headline": "Good food, warung prices.",
@@ -402,5 +405,40 @@
     "addPlace": "Add a place",
     "findPlace": "Find a place to review",
     "manageAccount": "Manage account"
+  },
+  "areaPage": {
+    "title": "Cheap eats in {area}, Bali",
+    "description": "Cheap warungs, street food and food courts in {area}, Bali, added by the people who eat there. Prices, ratings and directions.",
+    "intro": "Warungs, street food and food courts in {area} that people on this site found cheap, with their price lists, ratings and a map link.",
+    "empty": "No places in {area} yet. Know a good, cheap warung here? Be the first to add it.",
+    "seeOnMap": "See {area} on the map",
+    "addPlace": "Add a place"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "metaDescription": "What Cheap Eats Bali collects, why, and what it does not: no ads, no tracking cookies, no sold data.",
+    "intro": "Cheap Eats Bali is a free, ad-free map. This page says what the site records about you, in plain words.",
+    "sections": {
+      "visits": {
+        "title": "Counting visits",
+        "body": "We count visits and taps, such as a tap on Directions, with PostHog in a mode that stores nothing in your browser: no cookie, no local storage. PostHog tells visitors apart by a code that changes every day, so we cannot follow you from one day to the next. We also keep your country and region, such as Bali, taken from your connection, never your exact place. Text you type, like a search, is not recorded."
+      },
+      "account": {
+        "title": "Your account",
+        "body": "If you sign in, the site keeps your username, your profile picture and what you add: places, reviews, tags and photos. These are shown with your username, except reviews you post as anonymous. A sign-in cookie keeps you signed in. It is needed for the site to work, so it has no banner."
+      },
+      "reactions": {
+        "title": "Emoji reactions",
+        "body": "To stop one person reacting twice, a signed-out reaction stores a scrambled code made from your connection's address. The address itself is never stored."
+      },
+      "others": {
+        "title": "Other services",
+        "body": "Map tiles come from OpenStreetMap, and the address search when you add a place asks OpenStreetMap's Nominatim, so these two see your connection's address, as any website you open does. Photos you add are kept with Cloudinary."
+      },
+      "choices": {
+        "title": "Your choices",
+        "body": "To remove your account or something you added, report it on its page or ask an admin. We do not sell data and we show no ads."
+      }
+    }
   }
 }

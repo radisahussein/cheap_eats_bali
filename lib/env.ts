@@ -16,6 +16,18 @@ const envSchema = z
     CLERK_WEBHOOK_SECRET: optional(z.string().startsWith("whsec_")),
     DEMO_MODE: optional(z.enum(["true", "false"])),
     ARCJET_KEY: optional(z.string().startsWith("ajkey_")),
+    // The address the site is served at, for canonical links, the sitemap and link previews. Unset: localhost.
+    NEXT_PUBLIC_SITE_URL: z.preprocess(
+      blank,
+      z.url({ protocol: /^https?$/ }).default("http://localhost:3000"),
+    ),
+    // The verification code Google Search Console shows for the "HTML tag" method.
+    GOOGLE_SITE_VERIFICATION: optional(z.string()),
+    // Sample places may be shown only where this is "true" (a demo or a test run); see usesSampleData.
+    ALLOW_SAMPLE_DATA: optional(z.enum(["true", "false"])),
+    // Switches for the two site tests; "on" splits visitors between the versions, anything else shows the current one.
+    EXPERIMENT_HOME_VIEW: optional(z.enum(["on", "off"])),
+    EXPERIMENT_SHARE_BUTTON: optional(z.enum(["on", "off"])),
     NEXT_PUBLIC_POSTHOG_KEY: optional(z.string()),
     NEXT_PUBLIC_POSTHOG_HOST: z.preprocess(
       blank,
@@ -119,6 +131,15 @@ export const ipHashSalt = env.IP_HASH_SALT ?? "cheap-eats-dev-salt-not-secret";
 export const authMode = getAuthMode(env);
 /** Without DATABASE_URL the app runs on a built-in database filled with made-up sample places. */
 export const usesSampleData = !env.DATABASE_URL;
+
+/**
+ * Whether sample places get loaded. A production build without a database would otherwise show them to the public,
+ * so it starts empty unless ALLOW_SAMPLE_DATA=true says this is a demo.
+ */
+export const seedsSampleData = (source: Env) =>
+  !source.DATABASE_URL &&
+  (source.NODE_ENV !== "production" || source.ALLOW_SAMPLE_DATA === "true");
+export const loadsSampleData = seedsSampleData(env);
 /** Photo uploads need all three Cloudinary values; without them the submit form hides its photo field. */
 export const usesCloudinary = Boolean(env.CLOUDINARY_API_SECRET);
 

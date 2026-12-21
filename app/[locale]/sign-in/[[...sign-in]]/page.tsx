@@ -1,9 +1,10 @@
 import { SignIn } from "@clerk/nextjs";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { AuthCard, AuthLayout } from "@/components/auth-layout";
 import { clerkAppearance } from "@/components/clerk-appearance";
 import { DemoSignIn } from "@/components/demo-sign-in";
 import { SignInHelp } from "@/components/sign-in-help";
+import { TrackOnMount } from "@/components/track-on-mount";
 import { authMode } from "@/lib/env";
 
 export default async function SignInPage({
@@ -11,16 +12,18 @@ export default async function SignInPage({
 }: {
   searchParams: Promise<{ redirect_url?: string | string[] }>;
 }) {
-  const [{ redirect_url }, t] = await Promise.all([
+  const [{ redirect_url }, t, locale] = await Promise.all([
     searchParams,
     getTranslations("signIn"),
+    getLocale(),
   ]);
   return (
     <AuthLayout headline={t("headline")} pitch={t("pitch")}>
+      <TrackOnMount event="sign_in_viewed" />
       {authMode === "clerk" ? (
         <SignIn
-          path="/sign-in"
-          signUpUrl="/sign-up"
+          path={`/${locale}/sign-in`}
+          signUpUrl={`/${locale}/sign-up`}
           appearance={clerkAppearance}
         />
       ) : (

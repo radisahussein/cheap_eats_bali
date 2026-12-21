@@ -14,7 +14,7 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
-const signedOut = /^NEXT_REDIRECT;.*;\/sign-in;/;
+const signedOut = /^NEXT_REDIRECT;.*;\/en\/sign-in;/;
 
 async function load() {
   vi.resetModules();

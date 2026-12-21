@@ -22,7 +22,8 @@
       "en": "English",
       "id": "Bahasa Indonesia"
     },
-    "about": "Tentang Cheap Eats Bali"
+    "about": "Tentang Cheap Eats Bali",
+    "privacy": "Privasi"
   },
   "home": {
     "placesInView": "{count} tempat di area ini",
@@ -233,7 +234,9 @@
     "more": "+{count} lagi",
     "noPrices": "Belum ada daftar harga.",
     "linkCopied": "Link disalin",
-    "copyFailed": "Link tidak bisa disalin. Salin dari kolom alamat."
+    "copyFailed": "Link tidak bisa disalin. Salin dari kolom alamat.",
+    "shareWhatsapp": "Bagikan lewat WhatsApp",
+    "whatsappText": "{name} di {area}: makan murah di Cheap Eats Bali. {url}"
   },
   "opening": {
     "headline": "Makan enak, harga warung.",
@@ -402,5 +405,40 @@
     "addPlace": "Tambah tempat",
     "findPlace": "Cari tempat untuk diulas",
     "manageAccount": "Kelola akun"
+  },
+  "areaPage": {
+    "title": "Makan murah di {area}, Bali",
+    "description": "Warung murah, jajanan kaki lima, dan food court di {area}, Bali, ditambahkan oleh orang yang makan di sana. Harga, rating, dan rute.",
+    "intro": "Warung, jajanan kaki lima, dan food court di {area} yang menurut pengguna situs ini murah, lengkap dengan daftar harga, rating, dan tautan peta.",
+    "empty": "Belum ada tempat di {area}. Tahu warung murah yang enak di sini? Jadilah yang pertama menambahkannya.",
+    "seeOnMap": "Lihat {area} di peta",
+    "addPlace": "Tambah tempat"
+  },
+  "privacy": {
+    "title": "Privasi",
+    "metaDescription": "Apa yang dicatat Cheap Eats Bali, untuk apa, dan apa yang tidak: tanpa iklan, tanpa cookie pelacak, tanpa jual data.",
+    "intro": "Cheap Eats Bali adalah peta gratis tanpa iklan. Halaman ini menjelaskan dengan bahasa sederhana apa yang dicatat situs tentang Anda.",
+    "sections": {
+      "visits": {
+        "title": "Menghitung kunjungan",
+        "body": "Kami menghitung kunjungan dan ketukan, misalnya ketukan pada Rute, dengan PostHog dalam mode yang tidak menyimpan apa pun di peramban Anda: tanpa cookie, tanpa penyimpanan lokal. PostHog membedakan pengunjung lewat kode yang berganti setiap hari, jadi kami tidak bisa mengikuti Anda dari hari ke hari. Kami juga mencatat negara dan wilayah Anda, misalnya Bali, dari koneksi Anda, bukan lokasi pastinya. Teks yang Anda ketik, seperti pencarian, tidak dicatat."
+      },
+      "account": {
+        "title": "Akun Anda",
+        "body": "Jika Anda masuk, situs menyimpan nama pengguna, foto profil, dan apa yang Anda tambahkan: tempat, ulasan, label, dan foto. Semua ini tampil dengan nama pengguna Anda, kecuali ulasan yang Anda kirim secara anonim. Cookie masuk menjaga Anda tetap masuk. Cookie ini diperlukan agar situs berfungsi, jadi tanpa spanduk."
+      },
+      "reactions": {
+        "title": "Reaksi emoji",
+        "body": "Agar satu orang tidak bereaksi dua kali, reaksi tanpa akun menyimpan kode acak yang dibuat dari alamat koneksi Anda. Alamatnya sendiri tidak pernah disimpan."
+      },
+      "others": {
+        "title": "Layanan lain",
+        "body": "Ubin peta berasal dari OpenStreetMap, dan pencarian alamat saat menambah tempat memakai Nominatim milik OpenStreetMap, sehingga keduanya melihat alamat koneksi Anda, seperti situs web mana pun yang Anda buka. Foto yang Anda tambahkan disimpan di Cloudinary."
+      },
+      "choices": {
+        "title": "Pilihan Anda",
+        "body": "Untuk menghapus akun atau sesuatu yang Anda tambahkan, laporkan di halamannya atau minta admin. Kami tidak menjual data dan tidak menampilkan iklan."
+      }
+    }
   }
 }

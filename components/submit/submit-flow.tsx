@@ -1,9 +1,9 @@
 "use client";
 
 import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Link } from "@/i18n/navigation";
 import type { LatLng } from "@/lib/geo";
 import { PinStep } from "./pin-step";
 import type { PlaceValues } from "./place-fields";

@@ -1,9 +1,9 @@
 "use client";
 
 import { Ellipsis, type LucideIcon } from "lucide-react";
-import Link from "next/link";
 import { useId } from "react";
 import { usePopover } from "@/components/ui/use-popover";
+import { Link } from "@/i18n/navigation";
 
 export interface RowAction {
   label: string;

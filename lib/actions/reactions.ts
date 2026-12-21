@@ -1,7 +1,7 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidateLocalized } from "@/lib/revalidate";
 import { getCurrentUser } from "../auth";
 import { db } from "../db";
 import { placeReactions } from "../db/schema";
@@ -37,6 +37,6 @@ export async function toggleReaction(
       .values({ placeId, emoji, ipHash, userId: user?.id ?? null })
       .onConflictDoNothing();
   }
-  revalidatePath(`/places/${placeId}`);
+  revalidateLocalized(`/places/${placeId}`);
   return { success: true, data: { active: removed.length === 0 } };
 }

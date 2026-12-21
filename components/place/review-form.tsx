@@ -1,15 +1,15 @@
 "use client";
 
 import { CircleAlert, LoaderCircle, MessageSquareText } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { CharCount } from "@/components/submit/field";
 import { PhotoField, type PhotoItem } from "@/components/submit/photo-field";
 import { buttonStyles } from "@/components/ui/styles";
 import { ToggleChip } from "@/components/ui/toggle-chip";
+import { Link, useRouter } from "@/i18n/navigation";
 import { submitReview } from "@/lib/actions/reviews";
+import { track } from "@/lib/analytics-events";
 import {
   EMOJI_REACTIONS,
   type EmojiReaction,
@@ -131,6 +131,7 @@ function useSendReview(
         photos: photos.flatMap((item) => (item.photo ? [item.photo] : [])),
       });
       if (!result.success) throw new Error(result.error);
+      track("review_submitted", { place_id: placeId });
       onPosted();
     } catch {
       setError(t("sendFailed"));

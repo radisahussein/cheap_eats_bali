@@ -57,7 +57,7 @@ describe("submitPlace", () => {
     const { actions, list, filters } = await load();
     const before = (await list.listPlaces(filters.NO_FILTERS)).length;
     await expect(actions.submitPlace(input)).rejects.toMatchObject({
-      digest: expect.stringMatching(/^NEXT_REDIRECT;.*;\/sign-in;/),
+      digest: expect.stringMatching(/^NEXT_REDIRECT;.*;\/en\/sign-in;/),
     });
     expect(await list.listPlaces(filters.NO_FILTERS)).toHaveLength(before);
   });

@@ -11,6 +11,14 @@ if (usesSampleData) {
   process.exit(1);
 }
 
+// Sample places and demo accounts in a real database show to every visitor, so loading them takes a deliberate yes.
+if (process.env.ALLOW_SAMPLE_DATA !== "true") {
+  console.error(
+    "Refusing to add sample places to a real database. Set ALLOW_SAMPLE_DATA=true if this database is only for demos.",
+  );
+  process.exit(1);
+}
+
 try {
   await seed(db);
   console.log("Added the sample places, reviews and demo users.");

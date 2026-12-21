@@ -2,10 +2,10 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { LoaderCircle, Trash2 } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { buttonStyles, dialogStyles } from "@/components/ui/styles";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { deleteReview } from "@/lib/actions/reviews";
 import { useSaveToast } from "./use-save-toast";
 

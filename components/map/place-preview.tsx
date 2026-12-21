@@ -1,15 +1,16 @@
 "use client";
 
 import { ArrowLeft, LoaderCircle, Navigation, Share2, X } from "lucide-react";
-import Link, { useLinkStatus } from "next/link";
+import { useLinkStatus } from "next/link";
 import { useTranslations } from "next-intl";
 import type { Ref } from "react";
+import { DirectionsLink } from "@/components/place/directions-link";
 import { PriceBoardRows } from "@/components/place/price-board-rows";
 import { PriceTag } from "@/components/place/price-tag";
 import { Rating } from "@/components/place/rating";
 import { usePlaceText } from "@/components/place/use-place-text";
 import { buttonStyles } from "@/components/ui/styles";
-import { DIRECTIONS_URL } from "@/lib/constants";
+import { Link } from "@/i18n/navigation";
 import { priceBoard } from "@/lib/price-board";
 import type { MapPlace } from "@/lib/queries/places";
 
@@ -145,15 +146,14 @@ function PreviewActions({
       >
         <ViewPlaceLabel />
       </Link>
-      <a
-        href={`${DIRECTIONS_URL}&query=${place.lat},${place.lng}`}
-        target="_blank"
-        rel="noopener noreferrer"
+      <DirectionsLink
+        place={place}
+        from="map"
         className={buttonStyles.secondary}
       >
         <Navigation aria-hidden="true" />
         {t("directions")}
-      </a>
+      </DirectionsLink>
       <button
         type="button"
         onClick={onShare}

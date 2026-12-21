@@ -64,7 +64,7 @@ describe("PlacePreview", () => {
     ]);
     expect(
       screen.getByRole("link", { name: "+1 more" }).getAttribute("href"),
-    ).toBe("/places/5eed0001-0000-4000-8000-000000000004");
+    ).toBe("/en/places/5eed0001-0000-4000-8000-000000000004");
   });
 
   it("lists the place's top tags", () => {
@@ -79,7 +79,7 @@ describe("PlacePreview", () => {
     renderPreview(pasarPetang);
     expect(
       screen.getByRole("link", { name: "View place" }).getAttribute("href"),
-    ).toBe("/places/5eed0001-0000-4000-8000-000000000004");
+    ).toBe("/en/places/5eed0001-0000-4000-8000-000000000004");
     const directions = screen.getByRole("link", { name: "Directions" });
     expect(directions.getAttribute("href")).toBe(
       "https://www.google.com/maps/search/?api=1&query=-8.6935,115.173",

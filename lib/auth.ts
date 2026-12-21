@@ -1,6 +1,7 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { cookies } from "next/headers";
 import { forbidden, redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import { cache } from "react";
 import { z } from "zod";
 import { DEMO_USER_COOKIE } from "./constants";
@@ -43,7 +44,7 @@ export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
 /** For pages and server actions that need someone signed in. */
 export async function requireUser(): Promise<AppUser> {
   const user = await getCurrentUser();
-  if (!user) redirect("/sign-in");
+  if (!user) redirect(`/${await getLocale()}/sign-in`);
   // Suspended people can still read and sign out, but every page or action that needs an account refuses them.
   if (user.suspended) forbidden();
   return user;

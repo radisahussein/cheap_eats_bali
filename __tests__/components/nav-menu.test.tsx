@@ -5,9 +5,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { type MenuUser, NavMenu } from "@/components/shell/nav-menu";
 import { renderWithIntl } from "./render";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+vi.mock("@/i18n/navigation", async (original) => ({
+  ...(await original<typeof import("@/i18n/navigation")>()),
+  usePathname: () => "/",
+}));
 vi.mock("@/lib/actions/auth", () => ({ demoSignOut: vi.fn() }));
-vi.mock("@/lib/actions/locale", () => ({ setLocale: vi.fn() }));
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock("@clerk/nextjs", () => ({
   SignOutButton: ({ children }: { children: React.ReactNode }) => children,
 }));
@@ -83,7 +89,10 @@ describe("NavMenu", () => {
       "Map",
       "Add a place",
       "My profile",
+      "en",
+      "id",
       "About Cheap Eats Bali",
+      "Privacy",
     ]);
     cleanup();
     renderWithIntl(<NavMenu user={admin} signOutVia="demo" />);
@@ -92,7 +101,10 @@ describe("NavMenu", () => {
       "Add a place",
       "My profile",
       "Admin",
+      "en",
+      "id",
       "About Cheap Eats Bali",
+      "Privacy",
     ]);
   });
 
@@ -103,7 +115,10 @@ describe("NavMenu", () => {
       "Peta",
       "Tambah tempat",
       "Masuk",
+      "en",
+      "id",
       "Tentang Cheap Eats Bali",
+      "Privasi",
     ]);
     expect(panel().textContent).not.toContain("Keluar");
   });

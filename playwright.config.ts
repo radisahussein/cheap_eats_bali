@@ -11,6 +11,8 @@ const zeroConfig = {
   CLERK_WEBHOOK_SECRET: "",
   ARCJET_KEY: "",
   NEXT_PUBLIC_POSTHOG_KEY: "",
+  // The production build the tests run on loads sample places only when told to.
+  ALLOW_SAMPLE_DATA: "true",
   NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: "",
   CLOUDINARY_API_KEY: "",
   CLOUDINARY_API_SECRET: "",

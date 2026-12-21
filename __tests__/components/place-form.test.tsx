@@ -7,7 +7,10 @@ import { renderWithIntl } from "./render";
 
 const push = vi.fn();
 const submitPlace = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("@/i18n/navigation", async (original) => ({
+  ...(await original<typeof import("@/i18n/navigation")>()),
+  useRouter: () => ({ push }),
+}));
 vi.mock("@/lib/actions/places", () => ({
   submitPlace: (input: unknown) => submitPlace(input),
   signPhotoUpload: vi.fn(),

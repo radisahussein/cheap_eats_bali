@@ -1,10 +1,10 @@
 "use client";
 
 import { Map as MapIcon, RefreshCw } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { StatusPage } from "@/components/status-page";
 import { buttonStyles } from "@/components/ui/styles";
+import { Link } from "@/i18n/navigation";
 
 export default function ErrorPage({
   unstable_retry,

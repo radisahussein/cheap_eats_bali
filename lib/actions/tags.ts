@@ -1,7 +1,7 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidateLocalized } from "@/lib/revalidate";
 import { requireUser } from "../auth";
 import { db } from "../db";
 import { placeTags } from "../db/schema";
@@ -36,7 +36,7 @@ export async function toggleTag(
       .values({ placeId, userId: user.id, tag })
       .onConflictDoNothing();
   }
-  revalidatePath(`/places/${placeId}`);
-  revalidatePath("/");
+  revalidateLocalized(`/places/${placeId}`);
+  revalidateLocalized("/");
   return { success: true, data: { active: removed.length === 0 } };
 }

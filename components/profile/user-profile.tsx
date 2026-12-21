@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { DeleteReviewButton } from "@/components/place/delete-review";
 import { ReviewCard } from "@/components/place/review-card";
 import { Avatar } from "@/components/shell/avatar";
 import { buttonStyles } from "@/components/ui/styles";
 import { Tabs } from "@/components/ui/tabs";
+import { Link } from "@/i18n/navigation";
 import { authMode } from "@/lib/env";
 import type { Profile } from "@/lib/queries/profile";
 import { AccountActions } from "./account-actions";

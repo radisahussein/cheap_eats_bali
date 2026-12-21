@@ -2,8 +2,9 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import { z } from "zod";
-import { DEMO_USER_COOKIE } from "../constants";
+import { DEMO_USER_COOKIE, LOCALES } from "../constants";
 import { authMode, env } from "../env";
 import { findDemoUser } from "../queries/users";
 
@@ -25,14 +26,31 @@ const demoSignInSchema = z.object({
     .catch("/"),
 });
 
+/** A path to come back to may already carry a language prefix (the proxy writes it that way); one without gets the visitor's. */
+function withLocale(path: string, locale: string) {
+  const prefixed = LOCALES.some((code) =>
+    new RegExp(`^/${code}(?![^/?#])`).test(path),
+  );
+  if (prefixed) return path;
+  // The home page is /en, not /en/, with or without a query.
+  return /^\/(?![^?#])/.test(path)
+    ? `/${locale}${path.slice(1)}`
+    : `/${locale}${path}`;
+}
+
 export async function demoSignIn(formData: FormData) {
   const input = demoSignInSchema.safeParse({
     userId: formData.get("userId"),
     redirectTo: formData.get("redirectTo"),
   });
-  if (authMode !== "demo" || !input.success) redirect("/sign-in");
+  const locale = await getLocale();
+  if (authMode !== "demo" || !input.success) {
+    redirect(`/${locale}/sign-in`);
+  }
   const user = await findDemoUser(input.data.userId);
-  if (!user) redirect("/sign-in");
+  if (!user) {
+    redirect(`/${locale}/sign-in`);
+  }
   (await cookies()).set(DEMO_USER_COOKIE, user.id, {
     httpOnly: true,
     sameSite: "lax",
@@ -40,10 +58,10 @@ export async function demoSignIn(formData: FormData) {
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   });
-  redirect(input.data.redirectTo);
+  redirect(withLocale(input.data.redirectTo, locale));
 }
 
 export async function demoSignOut() {
   (await cookies()).delete(DEMO_USER_COOKIE);
-  redirect("/");
+  redirect(`/${await getLocale()}`);
 }

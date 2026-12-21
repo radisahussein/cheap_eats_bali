@@ -8,10 +8,8 @@ import { renderWithIntl } from "./render";
 
 const replace = vi.fn();
 let search = new URLSearchParams();
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace }),
-  useSearchParams: () => search,
-}));
+vi.mock("next/navigation", () => ({ useSearchParams: () => search }));
+vi.mock("@/i18n/navigation", () => ({ useRouter: () => ({ replace }) }));
 
 afterEach(() => {
   cleanup();

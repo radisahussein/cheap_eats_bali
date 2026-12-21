@@ -1,7 +1,7 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidateLocalized } from "@/lib/revalidate";
 import { requireUser } from "../auth";
 import { photoRows, signUpload, uploadedBy } from "../cloudinary";
 import { db } from "../db";
@@ -62,6 +62,6 @@ export async function submitPlace(
       return { success: false, error: "The photos could not be saved." };
     }
   }
-  revalidatePath("/");
+  revalidateLocalized("/");
   return { success: true, data: { id: place.id } };
 }

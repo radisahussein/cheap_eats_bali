@@ -78,8 +78,8 @@ describe("ReportQueue", () => {
       name: "Warung Lawar Pak Ketut Sudi",
     });
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
-      `/places/${review.placeId}`,
-      `/places/${review.placeId}`,
+      `/en/places/${review.placeId}`,
+      `/en/places/${review.placeId}`,
     ]);
     expect(
       screen.getByText("Promo kupon, klik tautan di profil saya!").tagName,

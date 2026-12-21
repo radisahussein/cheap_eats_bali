@@ -1,41 +1,69 @@
 "use client";
 
 import { Navigation, Share2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { buttonStyles } from "@/components/ui/styles";
 import { useToast } from "@/components/ui/toast";
-import { DIRECTIONS_URL } from "@/lib/constants";
+import { track } from "@/lib/analytics-events";
+import { placeUrl, whatsappUrl } from "@/lib/share";
+import { DirectionsLink } from "./directions-link";
 import { useSharePlace } from "./use-share-place";
 
 /** Directions and share for a place; the review button of the next part goes beside them. */
 export function PlaceActions({
   place,
+  shareButton,
+  siteUrl,
 }: {
-  place: { id: string; name: string; lat: number; lng: number };
+  place: { id: string; name: string; area: string; lat: number; lng: number };
+  /** The share test's version: an icon for the phone's share sheet, or a labelled WhatsApp button. */
+  shareButton: string;
+  siteUrl: string;
 }) {
   const t = useTranslations("preview");
+  const locale = useLocale();
   const toast = useToast();
   const share = useSharePlace(toast.show);
 
   return (
     <div className="flex gap-2">
-      <a
-        href={`${DIRECTIONS_URL}&query=${place.lat},${place.lng}`}
-        target="_blank"
-        rel="noopener noreferrer"
+      <DirectionsLink
+        place={place}
+        from="place_page"
         className={`${buttonStyles.secondary} flex-1`}
       >
         <Navigation aria-hidden="true" />
         {t("directions")}
-      </a>
-      <button
-        type="button"
-        onClick={() => share(place)}
-        aria-label={t("share")}
-        className={`${buttonStyles.secondary} w-12 px-0 lg:w-11`}
-      >
-        <Share2 aria-hidden="true" />
-      </button>
+      </DirectionsLink>
+      {shareButton === "whatsapp" ? (
+        <a
+          href={whatsappUrl(
+            t("whatsappText", {
+              name: place.name,
+              area: place.area,
+              url: placeUrl(siteUrl, locale, place.id),
+            }),
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() =>
+            track("share_tapped", { place_id: place.id, channel: "whatsapp" })
+          }
+          className={`${buttonStyles.secondary} flex-1`}
+        >
+          <Share2 aria-hidden="true" />
+          {t("shareWhatsapp")}
+        </a>
+      ) : (
+        <button
+          type="button"
+          onClick={() => share(place)}
+          aria-label={t("share")}
+          className={`${buttonStyles.secondary} w-12 px-0 lg:w-11`}
+        >
+          <Share2 aria-hidden="true" />
+        </button>
+      )}
       {toast.view}
     </div>
   );

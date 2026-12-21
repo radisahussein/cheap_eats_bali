@@ -1,11 +1,13 @@
 import { ArrowLeft, ExternalLink } from "lucide-react";
-import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { DIRECTIONS_URL } from "@/lib/constants";
+import { Link } from "@/i18n/navigation";
+import { areaSlug } from "@/lib/areas";
+import { AREAS } from "@/lib/constants";
 import { env, usesCloudinary } from "@/lib/env";
 import { priceBoard } from "@/lib/price-board";
 import type { PlaceDetail } from "@/lib/queries/place-detail";
 import type { ViewerState } from "@/lib/queries/viewer-state";
+import { DirectionsLink } from "./directions-link";
 import { MiniMap } from "./mini-map";
 import { PriceBoardRows } from "./price-board-rows";
 import { PriceTag } from "./price-tag";
@@ -52,6 +54,8 @@ export async function PlaceTitle({
     getTranslations("place"),
   ]);
   const { submitter } = place;
+  const area = AREAS.find((name) => name === place.area);
+  const areaPageSlug = area && areaSlug(area);
   const addedBy =
     submitter &&
     t.rich("addedBy", {
@@ -71,7 +75,17 @@ export async function PlaceTitle({
         {place.name}
       </h1>
       <p className="mt-2 text-sm text-muted">
-        {tPlace(`category.${place.category}`)} · {place.area}
+        {tPlace(`category.${place.category}`)} ·{" "}
+        {areaPageSlug ? (
+          <Link
+            href={`/areas/${areaPageSlug}`}
+            className="underline underline-offset-[3px]"
+          >
+            {place.area}
+          </Link>
+        ) : (
+          place.area
+        )}
         {addedBy && <> · {addedBy}</>}
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -148,15 +162,14 @@ export async function LocationSection({
       />
       <p className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
         {place.area}
-        <a
-          href={`${DIRECTIONS_URL}&query=${place.lat},${place.lng}`}
-          target="_blank"
-          rel="noopener noreferrer"
+        <DirectionsLink
+          place={place}
+          from="location"
           className="inline-flex items-center gap-1 text-brand-text underline underline-offset-[3px]"
         >
           {t("openInMaps")}
           <ExternalLink aria-hidden="true" className="size-4" />
-        </a>
+        </DirectionsLink>
       </p>
     </section>
   );

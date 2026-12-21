@@ -6,6 +6,9 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: "node",
+    // next-intl imports next/navigation without a file extension, which only Vite can resolve.
+    server: { deps: { inline: [/next-intl/] } },
+    setupFiles: ["__tests__/setup.ts"],
     include: ["__tests__/**/*.test.{ts,tsx}"],
     // The first query in a file starts PGlite and applies every migration,
     // which takes several seconds while test files run in parallel.

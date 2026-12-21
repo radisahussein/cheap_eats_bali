@@ -1,7 +1,7 @@
 "use server";
 
 import { and, eq, ne } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidateLocalized } from "@/lib/revalidate";
 import { requireAdmin } from "../auth";
 import { db } from "../db";
 import { flags, places, reviews, users } from "../db/schema";
@@ -48,9 +48,9 @@ export async function moderate(
         and(eq(flags.targetType, targetType), eq(flags.targetId, targetId)),
       );
   }
-  revalidatePath("/admin");
-  revalidatePath("/");
-  revalidatePath("/places/[id]", "page");
+  revalidateLocalized("/admin");
+  revalidateLocalized("/");
+  revalidateLocalized("/places/[id]", "page");
   return { success: true, data: { status } };
 }
 
@@ -88,7 +88,7 @@ export async function changeUserAccess(
     )
     .where(eq(users.id, userId))
     .returning({ role: users.role, suspended: users.suspended });
-  revalidatePath("/admin");
+  revalidateLocalized("/admin");
   return { success: true, data: updated };
 }
 
@@ -126,8 +126,8 @@ export async function updatePlace(
     .where(eq(places.id, id))
     .returning({ id: places.id });
   if (!place) return failure("That place was not found.");
-  revalidatePath("/admin");
-  revalidatePath("/");
-  revalidatePath(`/places/${id}`);
+  revalidateLocalized("/admin");
+  revalidateLocalized("/");
+  revalidateLocalized(`/places/${id}`);
   return { success: true, data: place };
 }

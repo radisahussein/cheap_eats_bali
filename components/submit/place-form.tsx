@@ -1,13 +1,14 @@
 "use client";
 
 import { LoaderCircle, MapPin } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FormEvent, type Ref, useEffect, useRef, useState } from "react";
 import { MiniMap } from "@/components/place/mini-map";
 import { buttonStyles } from "@/components/ui/styles";
+import { useRouter } from "@/i18n/navigation";
 import { updatePlace } from "@/lib/actions/admin";
 import { submitPlace } from "@/lib/actions/places";
+import { track } from "@/lib/analytics-events";
 import { MAX_PHOTOS } from "@/lib/constants";
 import { type LatLng, nearestArea } from "@/lib/geo";
 import {
@@ -113,6 +114,7 @@ function useSend(
       if (result.success) {
         // Stays busy while the next page loads, so a second press sends nothing.
         draft.markSent();
+        if (!edit) track("place_submitted");
         return router.push(
           edit
             ? `/admin?q=${encodeURIComponent(parsed.data.name)}&saved=1`

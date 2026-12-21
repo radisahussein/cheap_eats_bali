@@ -60,6 +60,8 @@ const SCREENS: Screen[] = [
     path: `/places/${place.id}`,
     open: openDialog("Report this place"),
   },
+  { name: "an area page", path: "/areas/seminyak" },
+  { name: "the privacy page", path: "/privacy" },
   { name: "the sign-in page", path: "/sign-in" },
   { name: "the pin step of adding a place", path: "/submit", as: "putu_demo" },
   {

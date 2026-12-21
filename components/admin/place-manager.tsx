@@ -1,8 +1,8 @@
 "use client";
 
 import { Pencil, RotateCcw, Search, Star, Trash2 } from "lucide-react";
-import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import type { AdminPlace } from "@/lib/queries/admin";
 import { useModeration } from "./report-queue";
 import { RowMenu } from "./row-menu";

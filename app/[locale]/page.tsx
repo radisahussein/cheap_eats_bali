@@ -1,12 +1,23 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { preconnect } from "react-dom";
 import { MapScreen } from "@/components/map/map-screen";
-import { INTRO_COOKIE } from "@/lib/constants";
+import { INTRO_COOKIE, type Locale } from "@/lib/constants";
 import { env, tileOrigin } from "@/lib/env";
+import { variantFor } from "@/lib/experiments";
 import { listAreas, listPlaces } from "@/lib/queries/places";
+import { pageAlternates } from "@/lib/seo";
 import { parsePlaceFilters } from "@/lib/validations/place-filters";
 
 /** The map: the places matching the URL's filters, best first, with the first-visit opening. */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: Locale }>;
+}): Promise<Metadata> {
+  return { alternates: pageAlternates((await params).locale) };
+}
+
 export default async function Home({
   searchParams,
 }: {
@@ -15,10 +26,11 @@ export default async function Home({
   // The tiles are the largest paint on the map, so their connection opens while the scripts load.
   preconnect(tileOrigin(env.NEXT_PUBLIC_MAP_TILE_URL));
   const filters = parsePlaceFilters(await searchParams);
-  const [places, areas, cookieStore] = await Promise.all([
+  const [places, areas, cookieStore, homeView] = await Promise.all([
     listPlaces(filters),
     listAreas(),
     cookies(),
+    variantFor("homeView"),
   ]);
   return (
     <MapScreen
@@ -26,6 +38,7 @@ export default async function Home({
       areas={areas}
       tileUrl={env.NEXT_PUBLIC_MAP_TILE_URL}
       attribution={env.NEXT_PUBLIC_MAP_ATTRIBUTION}
+      listFirst={homeView === "list"}
       firstVisit={!cookieStore.has(INTRO_COOKIE)}
     />
   );

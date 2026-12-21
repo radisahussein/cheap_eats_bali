@@ -4,6 +4,7 @@ import type { Map as LeafletMap } from "leaflet";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 import type { ToastMessage } from "@/components/ui/toast";
+import { track } from "@/lib/analytics-events";
 import { distanceKm, formatDistance } from "@/lib/geo";
 import type { MapPlace } from "@/lib/queries/places";
 import { locationSchema } from "@/lib/validations/place";
@@ -49,12 +50,14 @@ export function useLocate(
     });
   }
 
-  const locate = () =>
+  const locate = () => {
+    track("near_me_tapped");
     navigator.geolocation.getCurrentPosition(located, failed, {
       enableHighAccuracy: true,
       timeout: 10_000,
       maximumAge: 60_000,
     });
+  };
 
   const distanceOf = useCallback(
     (place: MapPlace) =>

@@ -107,7 +107,7 @@ describe("deleteReview", () => {
     });
     jar.clear();
     await expect(ctx.reviews.deleteReview(reviewId)).rejects.toMatchObject({
-      digest: expect.stringMatching(/\/sign-in;/),
+      digest: expect.stringMatching(/\/en\/sign-in;/),
     });
     expect(await reviewRows(ctx, reviewId)).toEqual([{ status: "active" }]);
   });

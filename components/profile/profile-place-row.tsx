@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { PriceTag } from "@/components/place/price-tag";
 import { Rating } from "@/components/place/rating";
+import { Link } from "@/i18n/navigation";
 import type { ProfilePlace } from "@/lib/queries/profile";
 
 /** A place in someone's list: the map list's row, as a link to the place page. */

@@ -54,7 +54,7 @@ describe("demo sign-in", () => {
     const digest = await digestOf(() =>
       demoSignIn(form({ userId: member.id, redirectTo: "/admin" })),
     );
-    expect(digest).toMatch(/^NEXT_REDIRECT;.*;\/admin;/);
+    expect(digest).toMatch(/^NEXT_REDIRECT;.*;\/en\/admin;/);
     expect(jar.get(DEMO_USER_COOKIE)).toBe(member.id);
     expect((await getCurrentUser())?.username).toBe(member.username);
   });
@@ -77,7 +77,7 @@ describe("demo sign-in", () => {
         demoSignIn(form({ userId: member.id, redirectTo })),
       );
       expect(digest, JSON.stringify(redirectTo)).toMatch(
-        /^NEXT_REDIRECT;.*;\/;/,
+        /^NEXT_REDIRECT;.*;\/en;/,
       );
     }
   });
@@ -87,7 +87,15 @@ describe("demo sign-in", () => {
     const digest = await digestOf(() =>
       demoSignIn(form({ userId: member.id, redirectTo: "/?q=babi+guling" })),
     );
-    expect(digest).toMatch(/^NEXT_REDIRECT;.*;\/\?q=babi\+guling;/);
+    expect(digest).toMatch(/^NEXT_REDIRECT;.*;\/en\?q=babi\+guling;/);
+  });
+
+  it("keeps the language a page address already carries", async () => {
+    const { demoSignIn } = await loadAuth();
+    const digest = await digestOf(() =>
+      demoSignIn(form({ userId: member.id, redirectTo: "/id/places/abc" })),
+    );
+    expect(digest).toMatch(/^NEXT_REDIRECT;.*;\/id\/places\/abc;/);
   });
 
   it("ignores a cookie that names someone who is not a demo user", async () => {
@@ -120,7 +128,7 @@ describe("demo sign-in", () => {
   it("signs out by clearing the cookie", async () => {
     const { demoSignOut } = await loadAuth();
     jar.set(DEMO_USER_COOKIE, member.id);
-    expect(await digestOf(demoSignOut)).toMatch(/^NEXT_REDIRECT;.*;\/;/);
+    expect(await digestOf(demoSignOut)).toMatch(/^NEXT_REDIRECT;.*;\/en;/);
     expect(jar.has(DEMO_USER_COOKIE)).toBe(false);
   });
 });
@@ -128,9 +136,11 @@ describe("demo sign-in", () => {
 describe("requireUser and requireAdmin", () => {
   it("sends signed-out people to sign in", async () => {
     const { requireUser, requireAdmin } = await loadAuth();
-    expect(await digestOf(requireUser)).toMatch(/^NEXT_REDIRECT;.*;\/sign-in;/);
+    expect(await digestOf(requireUser)).toMatch(
+      /^NEXT_REDIRECT;.*;\/en\/sign-in;/,
+    );
     expect(await digestOf(requireAdmin)).toMatch(
-      /^NEXT_REDIRECT;.*;\/sign-in;/,
+      /^NEXT_REDIRECT;.*;\/en\/sign-in;/,
     );
   });
 

@@ -1,9 +1,9 @@
 import { Info, Plus } from "lucide-react";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { buttonStyles } from "@/components/ui/styles";
+import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { authMode, usesSampleData } from "@/lib/env";
+import { authMode, loadsSampleData } from "@/lib/env";
 import { BandStart } from "./band-start";
 import { LanguageSwitch } from "./language-switch";
 import { NavMenu } from "./nav-menu";
@@ -45,7 +45,7 @@ export async function Band() {
           className={user ? "" : "lg:hidden"}
         />
       </div>
-      {usesSampleData && (
+      {loadsSampleData && (
         <p className="flex items-center gap-2 border-t border-on-band/15 px-4 py-1.5 text-sm text-on-band-muted lg:px-8">
           <Info aria-hidden="true" className="size-4 shrink-0" />
           {tShell("sampleData")}

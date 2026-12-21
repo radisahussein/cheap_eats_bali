@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   createContext,
   type ReactNode,
@@ -11,6 +11,8 @@ import {
   useState,
   useTransition,
 } from "react";
+import { useRouter } from "@/i18n/navigation";
+import { track } from "@/lib/analytics-events";
 import {
   type PlaceFilters,
   parsePlaceFilters,
@@ -48,15 +50,17 @@ export function PlaceFiltersProvider({ children }: { children: ReactNode }) {
     (next: PlaceFilters) =>
       startTransition(() => {
         setOptimistic(next);
+        if (next.q === committed.q) track("filter_applied");
         const search = placeFiltersToSearch(next);
         // Replace, not push: Back leaves the map instead of stepping through every chip press.
         router.replace(search ? `/?${search}` : "/", { scroll: false });
       }),
-    [router, setOptimistic],
+    [router, setOptimistic, committed.q],
   );
 
   const sendSearch = useCallback(
     (q: string) => {
+      track("search_submitted");
       if (q !== filters.q) apply({ ...filters, q });
       setSearchesSent((count) => count + 1);
     },

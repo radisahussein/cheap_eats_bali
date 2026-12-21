@@ -108,7 +108,7 @@ test("reviewing a place: sign in, rate, post, then react and tag", async ({
   await page.getByRole("link", { name: "Write a review" }).first().click();
   await expect(page).toHaveURL(/\/sign-in\?redirect_url=%2Fplaces%2F/);
   await signInAs(page, username);
-  await expect(page).toHaveURL(`/places/${place.id}`);
+  await expect(page).toHaveURL(`/en/places/${place.id}`);
 
   await postAnonymousReview(page, username);
   await reactAndTakeBack(page);
@@ -264,7 +264,7 @@ test("a member marks another member's review helpful, and it stays marked until 
   await page.goto(`/places/${place.id}`);
   await expect(
     reviewBy(page, "komang_demo").getByRole("link", { name: /^Helpful/ }),
-  ).toHaveAttribute("href", /^\/sign-in\?redirect_url=/);
+  ).toHaveAttribute("href", /^\/en\/sign-in\?redirect_url=/);
 
   await actAs(context, baseURL, "wayan_demo");
   await page.reload();

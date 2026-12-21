@@ -22,7 +22,9 @@ The screenshots come from the running app in zero-config mode, so the places are
 - **Community:** one review per person with stars, emoji, text and photos, an anonymous option, reactions (even signed out), tags, helpful votes and reports. Members can delete their own reviews. Three open reports from signed-in members hide a place or review until an admin decides.
 - **Ranking:** a Bayesian average of review ratings, so one five-star review does not beat fifty good ones.
 - **Profiles and admin:** public profiles; an admin page with a report queue, place management (edit, remove, restore) and user management (make admin, make member, suspend, reinstate).
-- **English and Indonesian**, chosen from the saved choice, then the browser.
+- **English and Indonesian**, each at its own address (`/en`, `/id`) with hreflang links; a bare address follows the browser.
+- **Area pages and search:** `/en/areas/ubud` lists one area's places with structured data; a sitemap, robots file, link-preview images and a privacy page come with it.
+- **Counting what matters:** PostHog runs cookieless, so there is no banner; it counts the Directions tap above all. Two switches split visitors for the growth plan's site tests.
 - **Accessible and mobile first:** keyboard journeys for the map, a skip link to the list, light and dark themes, reduced motion honoured, and an automated accessibility check of every screen.
 
 ## Architecture
@@ -86,7 +88,10 @@ Copy [`.env.example`](.env.example) to `.env.local` and fill in only what you us
 | Clerk | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CLERK_WEBHOOK_SECRET` | Real sign-in; the webhook keeps the `users` table in sync. The demo sign-in turns off. |
 | Cloudinary | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Photo uploads. |
 | Arcjet | `ARCJET_KEY` | Rate limit, bot protection and shield. |
-| PostHog | `NEXT_PUBLIC_POSTHOG_KEY` | Analytics. |
+| PostHog | `NEXT_PUBLIC_POSTHOG_KEY` | Cookieless analytics: nine events, a coarse region from the host's headers, no banner. |
+| Site address | `NEXT_PUBLIC_SITE_URL`, `GOOGLE_SITE_VERIFICATION` | Canonical links, the sitemap, link previews and the Search Console tag. |
+| Site tests | `EXPERIMENT_HOME_VIEW`, `EXPERIMENT_SHARE_BUTTON` | `on` splits visitors with no cookie; unset shows the current version. |
+| Sample places | `ALLOW_SAMPLE_DATA` | A production build without `DATABASE_URL` starts empty; `true` loads the sample places for a demo and keeps it out of search engines. `db:seed` needs it too. |
 | Map tiles | `NEXT_PUBLIC_MAP_TILE_URL`, `NEXT_PUBLIC_MAP_ATTRIBUTION` | Another tile provider. |
 | Address search | `NEXT_PUBLIC_GEOCODER_URL` | Another Nominatim-compatible search for the add-a-place map; unset, OpenStreetMap's Nominatim, for light use. |
 

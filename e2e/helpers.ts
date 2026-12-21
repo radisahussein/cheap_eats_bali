@@ -53,7 +53,7 @@ export async function signInAs(page: Page, username: string, role: string) {
   await page
     .getByRole("button", { name: `Sign in as @${username}, ${role}` })
     .click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/en");
 }
 
 /** Chooses the spot on the pin step by an address search, then uses it. A real Nominatim answer saved in the fixtures answers the search, so no test calls OpenStreetMap. */

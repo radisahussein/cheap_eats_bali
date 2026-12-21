@@ -1,11 +1,11 @@
 "use client";
 
 import { Check, Plus } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ToggleChip } from "@/components/ui/toggle-chip";
+import { Link } from "@/i18n/navigation";
 import { toggleTag } from "@/lib/actions/tags";
 import { PLACE_TAG_GROUPS, type PlaceTag } from "@/lib/constants";
 import { groupTags, type TagCount } from "@/lib/place-tags";

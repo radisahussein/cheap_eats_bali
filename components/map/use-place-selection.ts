@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { type RefObject, useCallback, useEffect, useRef } from "react";
+import { track } from "@/lib/analytics-events";
 import type { MapPlace } from "@/lib/queries/places";
 
 const PARAM = "place";
@@ -20,6 +21,7 @@ export function usePlaceSelection(places: MapPlace[]) {
   const opener = useRef<HTMLElement | null>(null);
 
   const select = useCallback((next: string) => {
+    track("place_opened", { place_id: next, from: "map" });
     const url = new URL(window.location.href);
     const open = url.searchParams.has(PARAM);
     url.searchParams.set(PARAM, next);

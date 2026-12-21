@@ -4,6 +4,7 @@ import { SignOutButton } from "@clerk/nextjs";
 import {
   Info,
   Languages,
+  Lock,
   LogOut,
   type LucideIcon,
   Map as MapIcon,
@@ -12,11 +13,10 @@ import {
   ShieldCheck,
   UserRound,
 } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { usePopover } from "@/components/ui/use-popover";
+import { Link, usePathname } from "@/i18n/navigation";
 import { demoSignOut } from "@/lib/actions/auth";
 import { Avatar } from "./avatar";
 import { LanguageSwitch } from "./language-switch";
@@ -100,6 +100,7 @@ function MenuRows({
         <LanguageSwitch tone="surface" />
       </li>
       <NavLink href="/?intro" icon={Info} label={t("about")} />
+      <NavLink href="/privacy" icon={Lock} label={t("privacy")} />
       {user && <SignOutRow via={signOutVia} />}
     </ul>
   );

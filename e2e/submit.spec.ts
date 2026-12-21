@@ -61,7 +61,7 @@ test("submitting a place: sign-in, address search, pin, details, then the new pl
   // Both projects add a place into the same database, so each needs its own name.
   const name = `Warung Test ${testInfo.project.name}`;
   await page.goto("/submit");
-  await expect(page).toHaveURL(/\/sign-in\?redirect_url=%2Fsubmit/);
+  await expect(page).toHaveURL(/\/sign-in\?redirect_url=%2Fen%2Fsubmit/);
 
   await signInAs(page, "komang_demo", "Member");
   await page.goto("/submit");

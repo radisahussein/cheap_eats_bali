@@ -1,8 +1,8 @@
 import { Star } from "lucide-react";
-import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Avatar } from "@/components/shell/avatar";
+import { Link } from "@/i18n/navigation";
 import type { ReviewItem } from "@/lib/queries/place-detail";
 import { ReviewPhotos } from "./review-photos";
 

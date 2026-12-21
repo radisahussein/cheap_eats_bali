@@ -17,7 +17,7 @@ const seed = buildSeed();
 const admin = seed.users.find((u) => u.role === "admin");
 const [ayu, komang, wayan] = seed.users.filter((u) => u.role === "user");
 if (!admin) throw new Error("The seed needs an admin");
-const signedOut = /^NEXT_REDIRECT;.*;\/sign-in;/;
+const signedOut = /^NEXT_REDIRECT;.*;\/en\/sign-in;/;
 const forbidden = /^NEXT_HTTP_ERROR_FALLBACK;403/;
 
 async function load() {

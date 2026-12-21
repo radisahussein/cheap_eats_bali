@@ -4,26 +4,45 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Analytics } from "@/components/analytics";
 
 const init = vi.fn();
-vi.mock("posthog-js", () => ({ default: { init } }));
+const register = vi.fn();
+const capture = vi.fn();
+vi.mock("posthog-js", () => ({ default: { init, register, capture } }));
 
 afterEach(() => {
   cleanup();
-  init.mockClear();
 });
 
+// Growth plan: PostHog in cookieless "always" mode, so the site needs no consent banner.
 describe("Analytics", () => {
-  it("starts PostHog with the configured key and host", async () => {
-    render(<Analytics apiKey="phc_test" apiHost="https://eu.i.posthog.com" />);
+  it("starts PostHog cookieless with the configured key and host, and sends the context with every event", async () => {
+    const { track } = await import("@/lib/analytics-events");
+    render(
+      <Analytics
+        apiKey="phc_test"
+        apiHost="https://eu.i.posthog.com"
+        context={{ region: "ID-BA", exp_homeView: "list" }}
+      />,
+    );
     await waitFor(() => expect(init).toHaveBeenCalledTimes(1));
     expect(init).toHaveBeenCalledWith(
       "phc_test",
-      expect.objectContaining({ api_host: "https://eu.i.posthog.com" }),
+      expect.objectContaining({
+        api_host: "https://eu.i.posthog.com",
+        cookieless_mode: "always",
+        autocapture: false,
+      }),
     );
-  });
+    expect(register).toHaveBeenCalledWith({
+      region: "ID-BA",
+      exp_homeView: "list",
+    });
 
-  it("does nothing without a key", async () => {
-    render(<Analytics apiKey={undefined} apiHost="https://us.i.posthog.com" />);
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(init).not.toHaveBeenCalled();
+    track("directions_tapped", { place_id: "p1", from: "map" });
+    await waitFor(() =>
+      expect(capture).toHaveBeenCalledWith("directions_tapped", {
+        place_id: "p1",
+        from: "map",
+      }),
+    );
   });
 });

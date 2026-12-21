@@ -2,6 +2,7 @@ import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
+import { loadsSampleData } from "../env";
 import * as schema from "./schema";
 import { seed } from "./seed";
 
@@ -11,11 +12,11 @@ async function open(): Promise<PGlite> {
   await migrate(db, {
     migrationsFolder: path.join(process.cwd(), "drizzle/migrations"),
   });
-  await seed(db);
+  if (loadsSampleData) await seed(db);
   return client;
 }
 
-/** An in-memory Postgres with the real migrations and the sample data; it starts on the first query and resets when the process restarts. */
+/** An in-memory Postgres with the real migrations and, where loadsSampleData allows, the sample data; it starts on the first query and resets when the process restarts. */
 export function createLocalDb() {
   let ready: Promise<PGlite> | undefined;
   const client = () => {

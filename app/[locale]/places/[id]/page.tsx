@@ -19,11 +19,17 @@ import { ReportButton } from "@/components/place/report";
 import { ReviewButton } from "@/components/place/review-form";
 import { TagSection } from "@/components/place/tag-section";
 import { StatusPage } from "@/components/status-page";
+import { TrackOnMount } from "@/components/track-on-mount";
 import { buttonStyles } from "@/components/ui/styles";
+import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import type { Locale } from "@/lib/constants";
+import { env } from "@/lib/env";
+import { variantFor } from "@/lib/experiments";
 import { getPlaceDetail, type PlaceDetail } from "@/lib/queries/place-detail";
 import { getViewerState, type ViewerState } from "@/lib/queries/viewer-state";
 import { reactorHash } from "@/lib/reactor";
+import { pageAlternates } from "@/lib/seo";
 
 const loadPlace = cache(async (rawId: string) => {
   const id = z.uuid().safeParse(rawId);
@@ -35,9 +41,10 @@ const DESCRIPTION_CHARS = 160;
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string; locale: Locale }>;
 }): Promise<Metadata> {
-  const place = await loadPlace((await params).id);
+  const { id, locale } = await params;
+  const place = await loadPlace(id);
   if (place?.status !== "active") return {};
   const [t, tPlace] = await Promise.all([
     getTranslations("placePage"),
@@ -52,10 +59,12 @@ export async function generateMetadata({
   return {
     title,
     description,
+    alternates: pageAlternates(locale, `/places/${place.id}`),
     openGraph: {
       title,
       description,
-      images: place.photos.slice(0, 1).map((p) => p.url),
+      // Without a photo the generated card in opengraph-image.tsx is the link preview.
+      images: place.photos.length > 0 ? [place.photos[0].url] : undefined,
     },
   };
 }
@@ -76,13 +85,14 @@ export default async function PlacePage({
     getCurrentUser(),
     searchParams,
   ]);
+  const shareButton = await variantFor("shareButton");
   const viewer = await getViewerState(
     place.id,
     user?.id ?? null,
     await reactorHash(user?.id ?? null),
     place.reviews.map((review) => review.id),
   );
-  const view = { place, viewer, signedIn: Boolean(user) };
+  const view = { place, viewer, signedIn: Boolean(user), shareButton };
 
   // Phones read both columns as one, in the order of the order-* classes: price list first, then what to do.
   return (
@@ -90,6 +100,10 @@ export default async function PlacePage({
       id="main"
       className="relative mx-auto flex w-full max-w-[640px] flex-col pt-4 pb-16 lg:grid lg:max-w-[1120px] lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-x-12 lg:px-8 lg:pt-8"
     >
+      <TrackOnMount
+        event="place_opened"
+        props={{ place_id: place.id, from: "place_page" }}
+      />
       {added !== undefined && <FlashToast text={t("added")} param="added" />}
       {deleted !== undefined && (
         <FlashToast
@@ -108,6 +122,7 @@ interface PlaceView {
   place: PlaceDetail;
   viewer: ViewerState;
   signedIn: boolean;
+  shareButton: string;
 }
 
 /** The left column on desktops: what the place is, what it costs and what people said. */
@@ -151,7 +166,7 @@ async function PlaceStory({ place, viewer, signedIn }: PlaceView) {
 }
 
 /** The sticky right column on desktops: what a visitor can do here, and where it is. */
-async function PlaceAside({ place, viewer, signedIn }: PlaceView) {
+async function PlaceAside({ place, viewer, signedIn, shareButton }: PlaceView) {
   const t = await getTranslations("placePage");
   return (
     <aside className="contents lg:sticky lg:top-8 lg:mt-4 lg:block lg:self-start">
@@ -163,7 +178,11 @@ async function PlaceAside({ place, viewer, signedIn }: PlaceView) {
             className={buttonStyles.primary}
           />
         )}
-        <PlaceActions place={place} />
+        <PlaceActions
+          place={place}
+          shareButton={shareButton}
+          siteUrl={env.NEXT_PUBLIC_SITE_URL}
+        />
       </div>
       <div className="order-5 px-4 pt-2 lg:px-0">
         <ReactionsBar
@@ -195,9 +214,9 @@ async function PlaceUnderReview() {
   ]);
   return (
     <StatusPage title={t("reviewTitle")} body={t("reviewBody")}>
-      <a href="/" className={buttonStyles.primary}>
+      <Link href="/" className={buttonStyles.primary}>
         {tStatus("backToMap")}
-      </a>
+      </Link>
     </StatusPage>
   );
 }

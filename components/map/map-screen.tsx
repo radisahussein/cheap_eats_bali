@@ -23,6 +23,8 @@ interface MapScreenProps {
   tileUrl: string;
   attribution: string;
   firstVisit: boolean;
+  /** Phones open the results list instead of the map; the home-page test's second version. */
+  listFirst: boolean;
 }
 
 /** Escape runs the newest handler, unless a dialog on top (the filter panel, a report) took it. */
@@ -47,7 +49,7 @@ export function MapScreen(props: MapScreenProps) {
   const place = useOpenPlace(props.places);
   const opening = useOpening(props.firstVisit);
   const here = useLocate(map, toast.show);
-  const list = useSheetMode(props.places.length === 0);
+  const list = useSheetMode(props.places.length === 0, props.listFirst);
   const view = useSettledBounds();
   const sheetHeight = coverHeight(place, opening);
   useFitToResults(map, props.places, here.user);

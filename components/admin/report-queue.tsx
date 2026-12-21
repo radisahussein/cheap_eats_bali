@@ -1,11 +1,11 @@
 "use client";
 
 import { EyeOff } from "lucide-react";
-import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { buttonStyles } from "@/components/ui/styles";
 import { useToast } from "@/components/ui/toast";
+import { Link } from "@/i18n/navigation";
 import { moderate } from "@/lib/actions/admin";
 import { REPORT_REASONS, type ReportReason } from "@/lib/constants";
 import type { ReportItem } from "@/lib/queries/admin";

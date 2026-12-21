@@ -6,9 +6,9 @@ test("signed-out visitors to my profile sign in and land back on it", async ({
   page,
 }) => {
   await page.goto("/profile/me");
-  await expect(page).toHaveURL("/sign-in?redirect_url=%2Fprofile%2Fme");
+  await expect(page).toHaveURL("/en/sign-in?redirect_url=%2Fen%2Fprofile%2Fme");
   await page.getByRole("button", { name: /Sign in as @ayu_demo/ }).click();
-  await expect(page).toHaveURL("/profile/me");
+  await expect(page).toHaveURL("/en/profile/me");
   await expect(
     page.getByRole("heading", { level: 1, name: "@ayu_demo" }),
   ).toBeVisible();
@@ -33,14 +33,14 @@ test("anyone can read a profile: stats, places and reviews tabs", async ({
   await expect(panel.getByRole("link", { name: /^@/ })).toHaveCount(0);
   await expect(
     panel.getByRole("listitem").first().getByRole("link").first(),
-  ).toHaveAttribute("href", /^\/places\//);
+  ).toHaveAttribute("href", /^\/en\/places\//);
   await page.getByRole("tab", { name: /^Places/ }).click();
   await page
     .getByRole("tabpanel", { name: /^Places/ })
     .getByRole("link")
     .first()
     .click();
-  await expect(page).toHaveURL(/\/places\//);
+  await expect(page).toHaveURL(/\/en\/places\//);
   await expect(page.getByRole("link", { name: /^@/ }).first()).toBeVisible();
 });
 
@@ -57,7 +57,7 @@ test("my profile with no reviews leads to the map to find a place to review", as
     .getByRole("tabpanel", { name: /^Reviews/ })
     .getByRole("link", { name: "Find a place to review" })
     .click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/en");
 });
 
 test("an unknown username shows the not-found page", async ({ page }) => {

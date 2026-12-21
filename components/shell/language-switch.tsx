@@ -1,7 +1,8 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { setLocale } from "@/lib/actions/locale";
+import { Link, usePathname } from "@/i18n/navigation";
 import { LOCALES } from "@/lib/constants";
 
 const TONES = {
@@ -17,7 +18,7 @@ const TONES = {
   },
 } as const;
 
-/** EN | ID segmented control. The choice is saved in a cookie, so it survives reloads. */
+/** EN | ID segmented control: each choice links to the same page under the other language's address. */
 export function LanguageSwitch({
   tone,
   className = "",
@@ -28,27 +29,30 @@ export function LanguageSwitch({
   const locale = useLocale();
   const t = useTranslations("nav");
   const styles = TONES[tone];
+  const pathname = usePathname();
+  const search = useSearchParams().toString();
+  const href = search ? `${pathname}?${search}` : pathname;
   return (
-    <form action={setLocale} className={className}>
+    <div className={className}>
       <fieldset
         className={`flex h-10 shrink-0 gap-0.5 rounded-md border-[1.5px] p-0.5 ${styles.group}`}
       >
         <legend className="sr-only">{t("language")}</legend>
         {LOCALES.map((code) => (
-          <button
+          <Link
             key={code}
-            type="submit"
-            name="locale"
-            value={code}
+            href={href}
+            locale={code}
             lang={code}
+            hrefLang={code}
             aria-label={t(`languageNames.${code}`)}
-            aria-pressed={code === locale}
-            className={`min-w-11 rounded-[7px] px-2 text-sm font-semibold uppercase ${code === locale ? styles.selected : styles.idle}`}
+            aria-current={code === locale ? "true" : undefined}
+            className={`flex min-w-11 items-center justify-center rounded-[7px] px-2 text-sm font-semibold uppercase ${code === locale ? styles.selected : styles.idle}`}
           >
             {code}
-          </button>
+          </Link>
         ))}
       </fieldset>
-    </form>
+    </div>
   );
 }

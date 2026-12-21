@@ -1,8 +1,8 @@
 "use server";
 
 import { and, eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { revalidateLocalized } from "@/lib/revalidate";
 import { requireUser } from "../auth";
 import { db } from "../db";
 import { reviewVotes } from "../db/schema";
@@ -33,6 +33,6 @@ export async function toggleReviewVote(
       .values({ reviewId: review.id, userId: user.id })
       .onConflictDoNothing();
   }
-  revalidatePath(`/places/${review.placeId}`);
+  revalidateLocalized(`/places/${review.placeId}`);
   return { success: true, data: { active: removed.length === 0 } };
 }

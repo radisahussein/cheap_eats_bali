@@ -1,9 +1,9 @@
 "use client";
 
 import { ThumbsUp } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Link } from "@/i18n/navigation";
 import { toggleReviewVote } from "@/lib/actions/votes";
 import { DeleteReviewButton } from "./delete-review";
 import { ReportButton } from "./report";

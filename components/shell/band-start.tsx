@@ -1,11 +1,10 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePlaceFilters } from "@/components/map/filters-context";
+import { Link, usePathname } from "@/i18n/navigation";
 
 // Typing searches once the visitor pauses, and only from two letters; Enter searches at once.
 const TYPING_PAUSE_MS = 300;

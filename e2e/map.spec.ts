@@ -48,7 +48,7 @@ test("a price chip filters the map and the list, and the address keeps the filte
 }) => {
   await page.goto("/");
   await chip(page, "<20K").click();
-  await expect(page).toHaveURL("/?price=lt20k");
+  await expect(page).toHaveURL("/en?price=lt20k");
   // 14 of the 30 sample places cost under Rp20K a person.
   await expect(resultsHeading(page, "14 places in view")).toBeVisible();
   expect(await placesOnMap(page)).toBe(14);
@@ -69,12 +69,12 @@ test("filters that match nothing say so, and removing one brings places back", a
   await expect(panel).toBeHidden();
   await chip(page, "100K+").click();
 
-  await expect(page).toHaveURL("/?price=gt100k&cat=street_food");
+  await expect(page).toHaveURL("/en?price=gt100k&cat=street_food");
   await expect(page.getByText("No places match.")).toBeVisible();
   await page
     .getByRole("button", { name: "Remove filter: Street food" })
     .click();
-  await expect(page).toHaveURL("/?price=gt100k");
+  await expect(page).toHaveURL("/en?price=gt100k");
   await expect(resultsHeading(page, "2 places in view")).toBeVisible();
 });
 
@@ -83,7 +83,7 @@ test("Clear all filters returns to the whole map", async ({ page }) => {
   const everything = await resultsHeading(page).innerText();
   await page.goto("/?price=gt100k&cat=street_food&min=4.5");
   await page.getByRole("button", { name: "Clear all filters" }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/en");
   await expect(resultsHeading(page, everything)).toBeVisible();
 });
 
@@ -94,7 +94,7 @@ test("searching by dish finds places across Bali, and clearing the search restor
   await page
     .getByRole("searchbox", { name: "Search places" })
     .fill("babi guling");
-  await expect(page).toHaveURL("/?q=babi+guling");
+  await expect(page).toHaveURL("/en?q=babi+guling");
   // On phones the closed list's heading invites a tap that opens it.
   const found = "3 results for “babi guling”";
   await expect(
@@ -103,7 +103,7 @@ test("searching by dish finds places across Bali, and clearing the search restor
   expect(await placesOnMap(page)).toBe(3);
 
   await page.getByRole("button", { name: "Clear search" }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/en");
   await expect(resultsHeading(page, /places in view$/)).toBeVisible();
 });
 
@@ -121,7 +121,7 @@ test("a pin opens the place's preview, Back closes it, and View place opens its 
 
   await page.goBack();
   await expect(preview).toBeHidden();
-  await expect(page).toHaveURL("/?q=babi+guling");
+  await expect(page).toHaveURL("/en?q=babi+guling");
 
   await pin.click();
   await preview.getByRole("link", { name: "View place" }).click();
@@ -256,11 +256,11 @@ test("a filter moves the map to show every place it keeps", async ({
   // The pin stands alone only once the map has loaded and closed in on the search.
   await expect(placePin(page, "Bakso Gerobak Pak Darto")).toBeVisible();
   await page.getByRole("button", { name: "Clear search" }).click();
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/en");
   await expect(resultsHeading(page, /^[0-9] places? in view$/)).toBeVisible();
 
   await chip(page, "100K+").click();
-  await expect(page).toHaveURL("/?price=gt100k");
+  await expect(page).toHaveURL("/en?price=gt100k");
   await expect(resultsHeading(page, "2 places in view")).toBeVisible();
 });
 
@@ -295,7 +295,7 @@ test("a search that finds nothing offers cuisines to try instead", async ({
   await page.goto("/?q=pizza");
   await expect(page.getByText("No “pizza”")).toHaveCount(0);
   await page.getByRole("button", { name: "Balinese", exact: true }).click();
-  await expect(page).toHaveURL("/?cuisine=bali");
+  await expect(page).toHaveURL("/en?cuisine=bali");
   await expect(
     page.getByRole("searchbox", { name: "Search places" }),
   ).toHaveValue("");
@@ -322,7 +322,7 @@ test("on a phone the place page leads with its prices and links back to the map"
   expect(review).toBeLessThan(reactions);
 
   await page.getByRole("link", { name: "Map", exact: true }).click();
-  await expect(page).toHaveURL(`/?place=${place.id}`);
+  await expect(page).toHaveURL(`/en?place=${place.id}`);
   await expect(page.getByRole("article", { name: place.name })).toBeVisible();
 });
 
@@ -450,5 +450,5 @@ test("on a phone the open place's sheet closes when dragged down", async ({
   await drag.slide(250);
   await drag.lift();
   await expect(preview).toHaveCount(0);
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL("/en");
 });
