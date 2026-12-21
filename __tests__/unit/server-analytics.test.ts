@@ -59,6 +59,9 @@ describe("serverTrack", () => {
   // The privacy page says visitors cannot be followed from one day to the next; member events must keep that promise.
   it("sends each event under a new random id, so two events cannot be tied together", async () => {
     const bodies: { distinct_id: string }[] = [];
+    vi.doMock("next/server", () => ({
+      after: (task: () => unknown) => void task(),
+    }));
     vi.stubGlobal(
       "fetch",
       vi.fn(async (_url: unknown, init: RequestInit) => {
