@@ -40,11 +40,13 @@ describe("ReportQueue", () => {
     const user = userEvent.setup();
     const view = renderWithIntl(<ReportQueue items={[lastReport]} />);
     await user.click(screen.getByRole("button", { name: "Remove" }));
+    // React drops a rerender that arrives while the click's async action is still pending, so wait for its toast first.
+    expect(await screen.findByText("Removed.")).toBeTruthy();
     // The server action revalidates /admin, so the page sends the queue again without the handled report.
     view.rerender(<ReportQueue items={[]} />);
 
     expect(screen.getByText("No reports. All clear.")).toBeTruthy();
-    expect(await screen.findByText("Removed.")).toBeTruthy();
+    expect(screen.getByText("Removed.")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Undo" }));
     expect(moderate).toHaveBeenLastCalledWith({
       targetType: "place",
