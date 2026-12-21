@@ -3,7 +3,7 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "../auth";
-import { photoRows, signUpload } from "../cloudinary";
+import { photoRows, signUpload, uploadedBy } from "../cloudinary";
 import { db } from "../db";
 import { placeImages, places } from "../db/schema";
 import { usesCloudinary } from "../env";
@@ -16,11 +16,11 @@ import type { ActionResult } from "./result";
 export async function signPhotoUpload(): Promise<
   ActionResult<ReturnType<typeof signUpload>>
 > {
-  await requireUser();
+  const user = await requireUser();
   if (!usesCloudinary) {
     return { success: false, error: "Photo uploads are not set up." };
   }
-  return { success: true, data: signUpload() };
+  return { success: true, data: signUpload(user.id) };
 }
 
 /** Adds a place straight to the map, as the signed-in person. */
@@ -37,7 +37,7 @@ export async function submitPlace(
     };
   }
   const { photos, lat, lng, priceNotes, ...fields } = parsed.data;
-  if (photos.length > 0 && !usesCloudinary) {
+  if (!photos.every((photo) => uploadedBy(user.id, photo))) {
     return { success: false, error: "Photos must be uploaded here first." };
   }
 

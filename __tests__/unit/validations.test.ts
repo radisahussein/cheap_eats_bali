@@ -52,7 +52,8 @@ describe("placeSchema", () => {
 
 describe("submitPlaceSchema", () => {
   const photo = {
-    publicId: "cheap-eats/places/6f1c2f0e-8f0a-4c43-9f64-0b2f4f0d4a11",
+    publicId:
+      "cheap-eats/places/6f1c2f0e-8f0a-4c43-9f64-0b2f4f0d4a11_9b2e64c1d07f43a8e5b16c2d9f08a7e3",
   };
 
   it("accepts a known area, known cuisines and up to five photos", () => {
@@ -130,7 +131,7 @@ describe("reviewSchema", () => {
   // The spec: reviews take optional photos, uploaded the same signed way as a place's.
   it("takes up to five photos this app signed, and no others", () => {
     const photo = (n: number) => ({
-      publicId: `${CLOUDINARY_FOLDER}/5eed0001-0000-4000-8000-00000000000${n}`,
+      publicId: `${CLOUDINARY_FOLDER}/5eed0001-0000-4000-8000-00000000000${n}_9b2e64c1d07f43a8e5b16c2d9f08a7e3`,
     });
     const five = [1, 2, 3, 4, 5].map(photo);
     expect(reviewSchema.safeParse({ ...review, photos: five }).success).toBe(

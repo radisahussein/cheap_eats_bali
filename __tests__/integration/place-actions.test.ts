@@ -11,8 +11,16 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
-const member = buildSeed().users.find((u) => u.role === "user");
-if (!member) throw new Error("The seed needs a member");
+const [member, otherMember] = buildSeed().users.filter(
+  (u) => u.role === "user",
+);
+if (!otherMember) throw new Error("The seed needs two members");
+
+const CLOUDINARY = {
+  NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: "demo",
+  CLOUDINARY_API_KEY: "123456",
+  CLOUDINARY_API_SECRET: "secret",
+};
 
 // The goal: a signed-in person adds a place that goes live at once, validated on the server.
 const input = {
@@ -93,22 +101,15 @@ describe("submitPlace", () => {
 
   it("builds photo addresses on the server and refuses ids this app did not sign", async () => {
     jar.set(DEMO_USER_COOKIE, member.id);
-    const photo = {
-      publicId: `${CLOUDINARY_FOLDER}/6f1c2f0e-8f0a-4c43-9f64-0b2f4f0d4a11`,
-    };
-    const off = await load();
-    expect(
-      await off.actions.submitPlace({ ...input, photos: [photo] }),
-    ).toMatchObject({ success: false });
-
-    const on = await load({
-      NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: "demo",
-      CLOUDINARY_API_KEY: "123456",
-      CLOUDINARY_API_SECRET: "secret",
-    });
+    const on = await load(CLOUDINARY);
+    const signed = await on.actions.signPhotoUpload();
+    if (!signed.success) throw new Error(signed.error);
+    const photo = { publicId: signed.data.public_id };
     for (const publicId of [
       "other-folder/6f1c2f0e-8f0a-4c43-9f64-0b2f4f0d4a11",
       `${CLOUDINARY_FOLDER}/abc`,
+      `${CLOUDINARY_FOLDER}/6f1c2f0e-8f0a-4c43-9f64-0b2f4f0d4a11`,
+      `${CLOUDINARY_FOLDER}/6f1c2f0e-8f0a-4c43-9f64-0b2f4f0d4a11_${"0".repeat(32)}`,
       "image/fetch/https://example.com/x.jpg",
     ]) {
       expect(
@@ -125,6 +126,31 @@ describe("submitPlace", () => {
     expect(place?.photos.map((p) => p.url)).toEqual([
       `https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,c_limit,w_1200/${photo.publicId}`,
     ]);
+
+    // load() keeps the variables an earlier load set.
+    vi.unstubAllEnvs();
+    const off = await load();
+    expect(
+      await off.actions.submitPlace({ ...input, photos: [photo] }),
+    ).toMatchObject({ success: false });
+  });
+
+  it("refuses a photo another member uploaded", async () => {
+    // Security pass: a photo's id is signed for the person who uploads it, so nobody attaches someone else's photo.
+    const { actions } = await load(CLOUDINARY);
+    jar.set(DEMO_USER_COOKIE, otherMember.id);
+    const signed = await actions.signPhotoUpload();
+    if (!signed.success) throw new Error(signed.error);
+    const photos = [{ publicId: signed.data.public_id }];
+
+    jar.set(DEMO_USER_COOKIE, member.id);
+    expect(await actions.submitPlace({ ...input, photos })).toMatchObject({
+      success: false,
+    });
+    jar.set(DEMO_USER_COOKIE, otherMember.id);
+    expect(await actions.submitPlace({ ...input, photos })).toMatchObject({
+      success: true,
+    });
   });
 });
 
@@ -135,11 +161,7 @@ describe("signPhotoUpload", () => {
     expect(await off.actions.signPhotoUpload()).toMatchObject({
       success: false,
     });
-    const on = await load({
-      NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: "demo",
-      CLOUDINARY_API_KEY: "123456",
-      CLOUDINARY_API_SECRET: "secret",
-    });
+    const on = await load(CLOUDINARY);
     const result = await on.actions.signPhotoUpload();
     if (!result.success) throw new Error(result.error);
     expect(result.data).toMatchObject({
@@ -147,7 +169,7 @@ describe("signPhotoUpload", () => {
       apiKey: "123456",
     });
     expect(result.data.public_id).toMatch(
-      new RegExp(`^${CLOUDINARY_FOLDER}/[0-9a-f-]{36}$`),
+      new RegExp(`^${CLOUDINARY_FOLDER}/[0-9a-f-]{36}_[0-9a-f]{32}$`),
     );
     expect(result.data.signature).toMatch(/^[0-9a-f]{40}$/);
     jar.clear();

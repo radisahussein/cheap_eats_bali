@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 afterEach(() => vi.unstubAllEnvs());
 
+const MEMBER_ID = "5eed0001-0000-4000-8000-000000000001";
+
 async function load() {
   vi.resetModules();
   vi.stubEnv("NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME", "demo");
@@ -14,11 +16,11 @@ async function load() {
 describe("signUpload", () => {
   it("signs a fresh public id, the allowed formats and the timestamp the way Cloudinary checks them", async () => {
     const { signUpload } = await load();
-    const signed = signUpload(1_780_000_000_999);
+    const signed = signUpload(MEMBER_ID, 1_780_000_000_999);
     expect(signed.timestamp).toBe(1_780_000_000);
     // Cloudinary's rule: sorted key=value pairs joined with &, then the secret, hashed with SHA-1.
     expect(signed.public_id).toMatch(
-      /^cheap-eats\/places\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+      /^cheap-eats\/places\/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}_[0-9a-f]{32}$/,
     );
     const expected = createHash("sha1")
       .update(
@@ -26,7 +28,7 @@ describe("signUpload", () => {
       )
       .digest("hex");
     expect(signed.signature).toBe(expected);
-    const again = signUpload(1_780_000_000_999);
+    const again = signUpload(MEMBER_ID, 1_780_000_000_999);
     expect(again.public_id).not.toBe(signed.public_id);
     expect(JSON.stringify(signed)).not.toContain("s3cret");
   });

@@ -31,8 +31,10 @@ async function load(env: Record<string, string> = {}) {
   };
 }
 
-const photo = {
-  publicId: `${CLOUDINARY_FOLDER}/0b6f3c2e-4d1a-4f7e-9a51-2c8d7e6f1a90`,
+/** A photo uploaded with parameters signed for this member. */
+const uploadedFor = async (userId: string) => {
+  const { signUpload } = await import("@/lib/cloudinary");
+  return { publicId: signUpload(userId).public_id };
 };
 
 beforeEach(() => {
@@ -45,6 +47,7 @@ describe("submitReview with photos", () => {
   it("keeps the photos on the review, with addresses built on the server, and off the place's own photos", async () => {
     jar.set(DEMO_USER_COOKIE, komang.id);
     const ctx = await load(CLOUDINARY);
+    const photo = await uploadedFor(komang.id);
     const place = await freshPlace(ctx, "Warung Foto Ulasan");
     const result = await ctx.reviews.submitReview({
       placeId: place.id,
@@ -63,6 +66,10 @@ describe("submitReview with photos", () => {
 
   it("writes no review when photo upload is not set up, or for an id this app did not sign", async () => {
     jar.set(DEMO_USER_COOKIE, wayan.id);
+    await load(CLOUDINARY);
+    const photo = await uploadedFor(wayan.id);
+    // load() keeps the variables an earlier load set.
+    vi.unstubAllEnvs();
     const off = await load();
     const place = await freshPlace(off, "Warung Foto Ditolak");
     expect(

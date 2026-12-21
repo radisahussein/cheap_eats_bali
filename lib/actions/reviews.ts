@@ -4,10 +4,9 @@ import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "../auth";
-import { photoRows } from "../cloudinary";
+import { photoRows, uploadedBy } from "../cloudinary";
 import { db } from "../db";
 import { flags, placeImages, reviews } from "../db/schema";
-import { usesCloudinary } from "../env";
 import { reviewSchema } from "../validations/review";
 import { activeReview, failure, isActivePlace } from "./guards";
 import type { ActionResult } from "./result";
@@ -23,7 +22,7 @@ export async function submitReview(
   const parsed = reviewSchema.safeParse(input);
   if (!parsed.success) return failure("Some fields are not valid.");
   const { body, photos, ...fields } = parsed.data;
-  if (photos.length > 0 && !usesCloudinary) {
+  if (!photos.every((photo) => uploadedBy(user.id, photo))) {
     return failure("Photos must be uploaded here first.");
   }
   if (!(await isActivePlace(fields.placeId))) {

@@ -29,15 +29,17 @@ export const locationSchema = z.pick(placeSchema, { lat: true, lng: true });
 /** What an admin sends to correct a place; its photos stay as they are. */
 export const editPlaceSchema = z.extend(placeSchema, { id: z.uuid() });
 
-/** A photo already uploaded to Cloudinary: only an id this app signed, in the shape signUpload makes. */
+/** A photo already uploaded to Cloudinary, in the shape signUpload makes: a fresh uuid and a code tying it to its uploader. */
 const photoSchema = z.object({
-  publicId: z.string().check(
-    z.startsWith(`${CLOUDINARY_FOLDER}/`),
-    z.refine(
-      (id) =>
-        z.uuid().safeParse(id.slice(CLOUDINARY_FOLDER.length + 1)).success,
+  publicId: z
+    .string()
+    .check(
+      z.regex(
+        new RegExp(
+          `^${CLOUDINARY_FOLDER}/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}_[0-9a-f]{32}$`,
+        ),
+      ),
     ),
-  ),
 });
 export type PlacePhoto = z.infer<typeof photoSchema>;
 export const photosSchema = z._default(
