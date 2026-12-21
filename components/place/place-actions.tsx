@@ -86,9 +86,8 @@ function WhatsappShare({
           method: "whatsapp",
         })
       }
-      className={`${buttonStyles.secondary} flex-1`}
+      className={`${buttonStyles.secondary} flex-[1.5]`}
     >
-      <Share2 aria-hidden="true" />
       {t("shareWhatsapp")}
     </a>
   );
