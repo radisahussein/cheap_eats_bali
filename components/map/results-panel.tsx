@@ -155,7 +155,11 @@ function ResultsList({
         />
       ))}
       <li className="px-4 py-3.5 pb-[calc(14px+env(safe-area-inset-bottom))] lg:px-5">
-        <Link href="/submit" className="text-base text-brand-text underline">
+        <Link
+          href="/submit"
+          prefetch={false}
+          className="text-base text-brand-text underline"
+        >
           {t("missingPlace")}
         </Link>
       </li>
@@ -203,6 +207,7 @@ function ResultsHeader({
       ) : (
         <Link
           href="/submit"
+          prefetch={false}
           className={`${buttonStyles.secondary} h-11 px-3 lg:hidden`}
         >
           <Plus aria-hidden="true" />

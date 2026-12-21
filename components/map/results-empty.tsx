@@ -33,7 +33,11 @@ export function EmptyState({ filters }: { filters: PlaceFilters }) {
 function AddPlace() {
   const t = useTranslations("nav");
   return (
-    <Link href="/submit" className={`${buttonStyles.primary} mt-5`}>
+    <Link
+      href="/submit"
+      prefetch={false}
+      className={`${buttonStyles.primary} mt-5`}
+    >
       <Plus aria-hidden="true" />
       {t("addPlace")}
     </Link>

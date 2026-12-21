@@ -47,6 +47,8 @@ function NavLink({
     <li>
       <Link
         href={href}
+        // A signed-out prefetch of /submit caches its redirect to sign-in, which the browser then reuses after sign-in.
+        prefetch={href === "/submit" ? false : undefined}
         aria-current={current ? "page" : undefined}
         className={`${row} ${current ? "bg-brand-tint" : ""}`}
       >

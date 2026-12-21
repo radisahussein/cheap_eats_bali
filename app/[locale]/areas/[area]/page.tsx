@@ -117,7 +117,7 @@ async function AreaLinks({ area }: { area: string }) {
       >
         {t("seeOnMap", { area })}
       </Link>
-      <Link href="/submit" className={buttonStyles.secondary}>
+      <Link href="/submit" prefetch={false} className={buttonStyles.secondary}>
         {t("addPlace")}
       </Link>
     </div>

@@ -27,7 +27,11 @@ export async function Band() {
       <div className="flex h-14 items-center gap-2 pr-2 pl-4 lg:h-16 lg:gap-3 lg:px-8">
         <BandStart />
         <LanguageSwitch tone="band" className="max-lg:hidden" />
-        <Link href="/submit" className={`${buttonStyles.onBand} max-lg:hidden`}>
+        <Link
+          href="/submit"
+          prefetch={false}
+          className={`${buttonStyles.onBand} max-lg:hidden`}
+        >
           <Plus aria-hidden="true" />
           {t("addPlace")}
         </Link>
