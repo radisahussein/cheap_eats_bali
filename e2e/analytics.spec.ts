@@ -162,7 +162,9 @@ test("saving a review sends review_added from the server, tied to the member and
   const added = await eventNamed(
     page,
     "review_added",
-    (e) => e.distinct_id === member.id && e.properties.place_id === target.id,
+    (e) => e.properties.place_id === target.id,
   );
+  // A new random id per event: PostHog cannot tie it to the member.
+  expect(added.distinct_id).not.toBe(member.id);
   expect(added.properties).toMatchObject({ place_id: target.id });
 });

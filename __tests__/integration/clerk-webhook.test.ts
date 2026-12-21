@@ -101,7 +101,10 @@ describe("Clerk webhook", () => {
       JSON.parse(String((init as RequestInit).body)),
     );
     expect(bodies).toEqual([
-      expect.objectContaining({ event: "signed_up", distinct_id: user.id }),
+      expect.objectContaining({
+        event: "signed_up",
+        distinct_id: expect.not.stringContaining(user.id),
+      }),
     ]);
   });
 

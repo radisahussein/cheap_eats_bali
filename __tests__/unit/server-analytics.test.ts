@@ -23,7 +23,7 @@ describe("serverTrack", () => {
     const sent = vi.fn(async () => new Response());
     vi.stubGlobal("fetch", sent);
     const { serverTrack } = await load({ NEXT_PUBLIC_POSTHOG_KEY: "phc_test" });
-    serverTrack("u1", "signed_up");
+    serverTrack("signed_up");
     expect(sent).not.toHaveBeenCalled();
     expect(scheduled).toHaveLength(1);
     await scheduled[0]();
@@ -42,7 +42,7 @@ describe("serverTrack", () => {
       }),
     );
     const { serverTrack } = await load({ NEXT_PUBLIC_POSTHOG_KEY: "phc_test" });
-    serverTrack("u1", "signed_up");
+    serverTrack("signed_up");
     await expect(scheduled[0]()).resolves.toBeUndefined();
   });
 
@@ -52,7 +52,24 @@ describe("serverTrack", () => {
       after: (task: never) => scheduled.push(task),
     }));
     const { serverTrack } = await load({ NEXT_PUBLIC_POSTHOG_KEY: "" });
-    serverTrack("u1", "signed_up");
+    serverTrack("signed_up");
     expect(scheduled).toHaveLength(0);
+  });
+
+  // The privacy page says visitors cannot be followed from one day to the next; member events must keep that promise.
+  it("sends each event under a new random id, so two events cannot be tied together", async () => {
+    const bodies: { distinct_id: string }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: unknown, init: RequestInit) => {
+        bodies.push(JSON.parse(String(init.body)));
+        return new Response();
+      }),
+    );
+    const { serverTrack } = await load({ NEXT_PUBLIC_POSTHOG_KEY: "phc_test" });
+    serverTrack("place_added");
+    serverTrack("place_added");
+    await vi.waitFor(() => expect(bodies).toHaveLength(2));
+    expect(bodies[0].distinct_id).not.toBe(bodies[1].distinct_id);
   });
 });

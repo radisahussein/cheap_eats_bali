@@ -354,7 +354,7 @@ describe("review_added", () => {
     expect(bodies).toEqual([
       expect.objectContaining({
         event: "review_added",
-        distinct_id: komang.id,
+        distinct_id: expect.not.stringContaining(komang.id),
         properties: { place_id: place.id, $process_person_profile: false },
       }),
     ]);

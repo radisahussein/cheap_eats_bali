@@ -10,20 +10,19 @@ const TIMEOUT_MS = 3000;
  * Schedules an event for PostHog's capture endpoint, doing nothing without a project key. after() keeps a serverless
  * function alive until the call ends without making the member's save or page wait for it, and a failure is swallowed
  * because counting must never break a save.
- * The event is anonymous: the id is only a stable stand-in for the member, and PostHog makes no profile for it.
+ * Each event goes under a new random id and makes no profile, so PostHog cannot tie two of a member's events together,
+ * as the privacy page promises. Contributors are counted from the site's own database instead.
  */
 export function serverTrack(
-  distinctId: string,
   event: ServerEvent,
   properties: Record<string, string> = {},
 ) {
   const apiKey = env.NEXT_PUBLIC_POSTHOG_KEY;
-  if (apiKey) after(() => send(apiKey, distinctId, event, properties));
+  if (apiKey) after(() => send(apiKey, event, properties));
 }
 
 async function send(
   apiKey: string,
-  distinctId: string,
   event: ServerEvent,
   properties: Record<string, string>,
 ) {
@@ -34,7 +33,7 @@ async function send(
       body: JSON.stringify({
         api_key: apiKey,
         event,
-        distinct_id: distinctId,
+        distinct_id: crypto.randomUUID(),
         properties: { ...properties, $process_person_profile: false },
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),

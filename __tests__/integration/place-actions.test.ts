@@ -242,7 +242,7 @@ describe("place_added", () => {
     expect(JSON.parse(String(init.body))).toEqual({
       api_key: "phc_test",
       event: "place_added",
-      distinct_id: member.id,
+      distinct_id: expect.not.stringContaining(member.id),
       properties: {
         place_id: saved.data.id,
         area: "Canggu",

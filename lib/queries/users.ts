@@ -34,7 +34,7 @@ export async function upsertClerkUser(account: {
     .returning();
   if (created) {
     // The first sighting of the account, whether from Clerk's webhook or the first visit, counts once.
-    serverTrack(created.id, "signed_up");
+    serverTrack("signed_up");
     return created;
   }
   const [user] = await db
