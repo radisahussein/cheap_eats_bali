@@ -456,7 +456,7 @@ Acceptance criteria:
 Proved by:
 
 - `e2e/profile.spec.ts` › "signed-out visitors to my profile sign in and land back on it", "my profile with no reviews leads to the map to find a place to review"
-- `e2e/review.spec.ts` › "a member deletes their own review, from the place page or their profile, and may review again"
+- `e2e/review.spec.ts` › "reviewing a place: sign in, rate, post, then react and tag", "a member deletes their own review, from the place page or their profile, and may review again"
 - `__tests__/integration/profile.test.ts` › "lists your own anonymous reviews to you, without your name on them"
 - `__tests__/integration/review-delete.test.ts` › "takes back the writer's review with its helpful marks and reports, so they can write a new one", "refuses another member's review and sends a signed-out visitor to sign in", "leaves a review an admin removed, so the writer cannot wipe it and post again"
 
@@ -472,9 +472,9 @@ As the admin, I want to decide on each reported place or review, so that the map
 
 Acceptance criteria:
 
-1. `/admin` opens on Reports. Each item shows whether it is a place or review, the number of reports, whether
-   it was hidden automatically, each reason in the admin's language with the reporter's own note, and who
-   reported it.
+1. `/admin` opens on Reports. Each item shows whether it is a place or review, the place's name (for a
+   review, the place it is on and the start of its text), the number of reports, whether it was hidden
+   automatically, each reason in the admin's language with the reporter's own note, and who reported it.
 2. Keep shows the item again and closes its reports, even with fewer than three reports; it never brings back
    an item that was removed.
 3. Remove takes the item off the site and closes its reports; Undo in the confirmation restores it, even
@@ -487,7 +487,7 @@ Proved by:
 - `e2e/admin.spec.ts` › "three members' reports hide a place until the admin keeps it"
 - `e2e/admin.spec.ts` › "the admin removes a reported review, and Undo brings it back"
 - `e2e/shell.spec.ts` › "a member who opens the admin page is told it is for admins only"
-- `__tests__/components/report-queue.test.tsx` › "keeps the Undo toast after removing the last report empties the queue", "shows each report's reason in the admin's language, beside the reporter's own note"
+- `__tests__/components/report-queue.test.tsx` › "keeps the Undo toast after removing the last report empties the queue", "names the place of each reported review and quotes the review's text when it has any", "shows each report's reason in the admin's language, beside the reporter's own note"
 - `__tests__/integration/admin-actions.test.ts` › "sends a signed-out visitor to sign in and changes nothing", "refuses a member with a 403 and changes nothing", "keeps a hidden place: it shows again and leaves the queue", "keeps a place that is still on the map with fewer than three reports", "does not bring a removed place back when an admin keeps it", "removes a reported review and closes its reports, then restores it"
 
 Status: resolved.

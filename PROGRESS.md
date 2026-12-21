@@ -430,6 +430,47 @@ First paint stays at 0.91 s on all three pages. The map pages' largest paint is 
 
 ---
 
+## Final check round ✅ DONE
+
+**Date:** 2026-12-21
+
+### What was done
+
+- Ran the whole gate, then started the app with no environment variables and walked all 23 stories in
+  `docs/user-stories.md` as a person would: in English and Indonesian on a 390x844 phone, and in English on
+  desktop, with a screenshot of every screen.
+- Breaks found and fixed, each with a test that fails without the fix:
+  - My profile listed the reviews I posted without my name but did not say so; their rating line now ends
+    with Anonymous (`e2e/review.spec.ts` › "reviewing a place: sign in, rate, post, then react and tag").
+  - The report queue showed a reported review by its text alone, so a review without text was an empty link
+    with no place. Each review now links to its place by name and quotes its text when it has any
+    (`__tests__/components/report-queue.test.tsx` › "names the place of each reported review and quotes the
+    review's text when it has any", `__tests__/integration/admin-actions.test.ts`, `e2e/admin.spec.ts`).
+  - A phone map test could fail at random: once the map closed in on the search results, the result's pin
+    matched the list row's name. The test now reads the row from the list.
+  - `next dev` wrote an untracked `AGENTS.md` into every clone; `agentRules: false` and
+    `experimental.agentUpgrade: false` in `next.config.ts` turn that off.
+
+### What was verified
+
+- `bun run lint`, `type-check`, `dead-code`, `test` (271 tests) and `build` with no environment variables pass;
+  each commit passes lint, type-check and tests.
+- `bun run test:e2e` passes: 165 tests on desktop and phone, 5 phone-only tests skipped on desktop.
+- Starting the app with one Clerk key, a MySQL database address, two of three Cloudinary values, demo mode
+  beside Clerk keys, or a production database without `IP_HASH_SALT` stops it with the variable named.
+- A fresh clone with no `.env` file installs, starts with `bun run dev`, serves the map, a place page, a profile
+  and the demo sign-in from the sample data, and leaves `git status` clean.
+
+### Known and left
+
+- On a phone, a pin at the edge of the fitted map can sit partly under the locate button or the chips, or be
+  cut by the screen edge; it is still listed in the results.
+- An unknown `area` in a shared link is kept as a filter, so the map shows no places with a chip to remove it.
+- In development only, Escape on the map preview returns focus to the page instead of the pin; the production
+  build returns it to the pin.
+
+---
+
 ## Phases
 
 | Phase | Focus | Status |
@@ -445,3 +486,4 @@ First paint stays at 0.91 s on all three pages. The map pages' largest paint is 
 | — | Design fixes round | Done |
 | — | Speed round | Done |
 | — | Security round | Done |
+| — | Final check round | Done |
