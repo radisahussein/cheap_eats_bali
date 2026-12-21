@@ -112,6 +112,46 @@ bun run build
 
 Install the browser once with `bunx playwright install chromium`. The end-to-end tests walk the main journeys of visitors, members and admins, plus an axe accessibility check of every screen, on a desktop and a phone viewport. [docs/user-stories.md](docs/user-stories.md) lists each user story with its acceptance criteria and the tests that prove it. GitHub Actions runs all of it on pushes to `main` and `stage` and on pull requests, with no secrets, and uploads the Playwright report when a test fails.
 
+## Growth case study
+
+Can a new community map find its first users in six weeks with no ad budget? This section is the case study of that run. The method and numbers below are fixed; the **Results** table is filled from the six weekly readouts in [docs/growth](docs/growth/plan.md), so nothing in it is an estimate.
+
+**The one number:** Directions taps, a visitor heading out to eat. Target 450 in six weeks from 3,000 visits, with no ads and a free `vercel.app` address. The audience was Bali locals first, in Indonesian.
+
+**What was built first.** Before any promotion the site got what growth needs: `/en` and `/id` addresses with hreflang, about 10 fixed areas with an area page each, a Directions button and a WhatsApp share, link-preview images, a sitemap, cookieless PostHog with nine events (no banner), and a guard so the fictional sample places never show on a live site. Two switches split visitors for site tests.
+
+**The plan.**
+
+| Stage | Target | Share of the stage before |
+|---|---|---|
+| Visits | 3,000 | |
+| Open a place | 1,200 | 40% |
+| Directions taps | 450 | 15% of visits |
+| Sign-ups | 90 | 3% of visits |
+| Add a place or review | 45 | 1.5% of visits |
+
+Channels were short videos (three a week), a weekly area list in Bali groups, friends and WhatsApp, and QR stickers at ten warungs. Area pages for search were expected to pay off later, since new sites take months to rank. Week 1 measured the real rates and the targets were reset once.
+
+**Two site tests,** each read once when it reached its size (95% confidence, 80% power): phone home page, map first or list first, measured by visits that open a place (876 visits per version); place page, share icon or labelled WhatsApp button, measured by share taps per place visit (586 visits per version). If a test had not reached its size by week 6, the honest result is "not enough visitors to tell", not a winner.
+
+### Results
+
+Fill from `bun scripts/growth-readout.ts growth-weeks.json` after week 6. Leave a cell as `not measured` rather than guess.
+
+| Stage | Target | Result | Share of the stage before |
+|---|---|---|---|
+| Visits | 3,000 | not measured | |
+| Open a place | 1,200 | not measured | |
+| Directions taps | 450 | not measured | |
+| Sign-ups | 90 | not measured | |
+| Add a place or review | 45 | not measured | |
+
+- **What moved it:** _best channel by `utm_source`, from the readouts_
+- **What did not:** _channels and weeks that fell short of pace_
+- **Home page test:** _winner, or "not enough visitors to tell"_
+- **Share button test:** _winner, or "not enough visitors to tell"_
+- **What I would do differently:** _a few lines_
+
 ## Status
 
 All seven phases are done, and every user story in [docs/user-stories.md](docs/user-stories.md) is resolved. See [PROGRESS.md](PROGRESS.md) for the detail. Deliberate differences from the original spec are listed at the end of the user stories. Known limits: OpenStreetMap's public tile server and Nominatim are for light use, so switch providers before heavy traffic (see [docs/launch.md](docs/launch.md)); photos need Cloudinary.
