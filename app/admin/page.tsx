@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { z } from "zod";
 import { PlaceManager } from "@/components/admin/place-manager";
 import { ReportQueue } from "@/components/admin/report-queue";
 import { UserManager } from "@/components/admin/user-manager";
@@ -18,11 +19,12 @@ import {
 export default async function AdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; saved?: string }>;
+  searchParams: Promise<{ q?: string | string[]; saved?: string }>;
 }) {
   const admin = await requireAdmin();
   const { q: query, saved } = await searchParams;
-  const q = query?.slice(0, 100) ?? "";
+  // A repeated q arrives as a list; that is no search rather than a broken page.
+  const q = z.string().catch("").parse(query).slice(0, 100);
   const [stats, reports, places, users, t] = await Promise.all([
     getAdminStats(),
     getReportQueue(),

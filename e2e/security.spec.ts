@@ -122,3 +122,17 @@ test("no page, not even one on this site, can show the app inside a frame", asyn
     )
     .toBe("chrome-error://chromewebdata/");
 });
+
+test("an admin link that repeats the place search opens the admin page", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  // Zod reads every input: the address can carry q twice, which arrives as a list rather than one search.
+  await actAs(context, baseURL, "admin_demo");
+  const response = await page.goto("/admin?q=Warung&q=Babi");
+  expect(response?.status()).toBe(200);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Admin" }),
+  ).toBeVisible();
+});
