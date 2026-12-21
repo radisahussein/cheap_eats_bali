@@ -32,7 +32,8 @@ jobs:
 
   e2e:
     name: Playwright e2e (chromium)
-    runs-on: ubuntu-latest
+    # A release Playwright supports: Playwright 1.60 has no Chromium build for Ubuntu 26.04, and its install step fails at once there.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
