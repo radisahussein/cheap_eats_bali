@@ -1,6 +1,6 @@
-# Going live on a free vercel.app address
+# Going live at cheap.radisa.cc
 
-Everything here uses free tiers: Vercel (Hobby), Neon, Clerk, Cloudinary, PostHog and Google Search Console. No domain is bought and there are no ads.
+Everything here uses free tiers: Vercel (Hobby), Neon, Clerk, Cloudinary, PostHog and Google Search Console. The site is served at `https://cheap.radisa.cc`, a subdomain of a domain you already own, so nothing is bought, and there are no ads. The DNS record for it is set up separately from this guide (Vercel shows the record it expects when you add the domain to the project).
 
 ## 1. Put your real places in a file
 
@@ -29,14 +29,14 @@ Make `places.json`, a list with one object per place (40 for launch):
 | Variable | Where it comes from |
 | --- | --- |
 | `DATABASE_URL` | Neon: your project's connection string |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CLERK_WEBHOOK_SECRET` | Clerk application; the webhook points to `/api/webhooks/clerk` on your vercel.app address |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CLERK_WEBHOOK_SECRET` | Clerk application; the webhook points to `https://cheap.radisa.cc/api/webhooks/clerk` |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Cloudinary |
 | `NEXT_PUBLIC_POSTHOG_KEY` | PostHog project |
 | `ARCJET_KEY` | Arcjet |
 | `GOOGLE_SITE_VERIFICATION` | Search Console, "HTML tag" method: the `content` value only |
 | `IP_HASH_SALT` | Any random string of 16 or more characters |
 
-Leave `ALLOW_SAMPLE_DATA` and `DEMO_MODE` unset: with a database set, sample places never load. `NEXT_PUBLIC_SITE_URL` can stay unset; Vercel's production address is used.
+Leave `ALLOW_SAMPLE_DATA` and `DEMO_MODE` unset: with a database set, sample places never load. Set `NEXT_PUBLIC_SITE_URL=https://cheap.radisa.cc` so canonical links, the sitemap and link previews use it (without it they use Vercel's own production address).
 
 ## 3. Prepare the database, then deploy
 
@@ -47,7 +47,7 @@ bun run db:migrate
 bun run db:import-places places.json
 ```
 
-Deploy by importing the repository on Vercel. Then add the vercel.app address to Search Console as a URL-prefix property, verify with the tag, and submit `/sitemap.xml`.
+Deploy by importing the repository on Vercel and adding `cheap.radisa.cc` as its domain. Then add `https://cheap.radisa.cc` to Search Console as a URL-prefix property, verify with the tag, and submit `/sitemap.xml`.
 
 ## 4. Check it
 
