@@ -135,7 +135,7 @@ test("a place opened from an area page's list counts once, as coming from the ar
   ).toHaveLength(1);
 });
 
-test("saving a review sends review_added from the server, tied to the member and the place", async ({
+test("saving a review sends review_added from the server for the place, never under the member's id", async ({
   page,
   context,
   baseURL,
