@@ -4,7 +4,7 @@ Everything here uses free tiers: Vercel (Hobby), Neon, Clerk, Cloudinary, PostHo
 
 ## 1. Put your real places in a file
 
-Make `places.json`, a list with one object per place (40 for launch):
+Make `places.json`, a list with one object per place (as many as you have; the first launch had 24):
 
 ```json
 [
@@ -70,4 +70,4 @@ That opens `/admin`, where the report queue and place management live.
 
 ## 5. Check it
 
-Open the address: the map shows only the places from your file (count them: 40) and no sample notice, `/sitemap.xml` lists them, `/robots.txt` allows crawling, and a place's Directions button opens the maps app. Then add a review with one photo to any place, check the photo shows, and remove the review; this proves sign-in and photo upload work with the live keys. The photo stays in Cloudinary after the review is gone, so delete it from your Cloudinary media library.
+Open the address: the map shows only the places from your file (as many as the rows in your file) and no sample notice, `/sitemap.xml` lists them, `/robots.txt` allows crawling, and a place's Directions button opens the maps app. Then add a review with one photo to any place, check the photo shows, and remove the review; this proves sign-in and photo upload work with the live keys. The photo stays in Cloudinary after the review is gone, so delete it from your Cloudinary media library.
