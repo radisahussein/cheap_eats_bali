@@ -17,6 +17,20 @@ interface MapPoint {
 }
 
 /** A map that only shows where places are, one close up or several fitted in view; the person cannot move or zoom it. */
+/** One place sits centred at a fixed zoom; several are fitted into view. */
+function startView(points: MapPoint[]) {
+  if (points.length > 1) {
+    return {
+      bounds: latLngBounds(points.map((p) => [p.lat, p.lng])),
+      boundsOptions: { padding: FIT_PADDING },
+    };
+  }
+  return {
+    center: [points[0].lat, points[0].lng] as [number, number],
+    zoom: ZOOM,
+  };
+}
+
 export default function MiniMapCanvas({
   points,
   tileUrl,
@@ -42,16 +56,10 @@ export default function MiniMapCanvas({
       ),
     [points],
   );
-  const [first] = points;
-  const fit = points.length > 1;
+  if (points.length === 0) return null;
   return (
     <MapContainer
-      {...(fit
-        ? {
-            bounds: latLngBounds(points.map((p) => [p.lat, p.lng])),
-            boundsOptions: { padding: FIT_PADDING },
-          }
-        : { center: [first.lat, first.lng], zoom: ZOOM })}
+      {...startView(points)}
       maxZoom={MAP_MAX_ZOOM}
       dragging={false}
       touchZoom={false}

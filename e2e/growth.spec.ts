@@ -140,10 +140,20 @@ test("with PostHog running, the site sets no cookie of its own and stores nothin
 // Growth plan: a place page has a readable address, and the old id address redirects to it.
 test("a place opens at its readable address, and its id address redirects there with the query kept", async ({
   page,
+  request,
 }) => {
   expect(place.slug).toBe("warung-nasi-sambal-kebun-canggu");
-  await page.goto(`/en/places/${place.id}?added=1`);
-  await expect(page).toHaveURL(`/en/places/${place.slug}?added=1`);
+  // The redirect itself, before any page script runs: the place page removes some queries (such as ?added) on load.
+  const redirect = await request.get(
+    `/en/places/${place.id}?utm_source=qr&utm_campaign=warung`,
+    { maxRedirects: 0 },
+  );
+  expect(redirect.status()).toBe(308);
+  expect(redirect.headers().location).toBe(
+    `/en/places/${place.slug}?utm_source=qr&utm_campaign=warung`,
+  );
+  await page.goto(`/en/places/${place.id}`);
+  await expect(page).toHaveURL(`/en/places/${place.slug}`);
   await expect(
     page.getByRole("heading", { level: 1, name: place.name }),
   ).toBeVisible();
@@ -182,16 +192,32 @@ test("an area page orders its places cheapest first, filters by price chip and s
   ).toBeGreaterThan(0);
 });
 
-test("an area page with fewer than 3 places asks search engines not to index it, and one with 3 does not", async ({
+test("an area page with fewer than 3 places is noindex, and a sample-data copy keeps every area noindex", async ({
   page,
 }) => {
-  await page.goto("/en/areas/kuta");
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-    "content",
-    /noindex/,
-  );
-  await page.goto("/en/areas/seminyak");
-  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  // This run loads the sample data, so the layout's own noindex covers Seminyak (3 places) as well. The case where a
+  // 3-place area is indexable is proved in __tests__/integration/area-metadata.test.ts, where sample data is not the issue.
+  for (const area of ["kuta", "seminyak"]) {
+    await page.goto(`/en/areas/${area}`);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      /noindex/,
+    );
+  }
+});
+
+// A price chip that keeps no place must show a line, not crash the page.
+test("an area page price chip that matches no place says so instead of failing", async ({
+  page,
+}) => {
+  await page.goto("/en/areas/kuta?price=20-50k");
+  await expect(
+    page.getByText("No places in this area match this price yet."),
+  ).toBeVisible();
+  await expect(page.getByRole("figure")).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { level: 1, name: /Kuta/ }),
+  ).toBeVisible();
 });
 
 // Growth plan: a link preview image per place and per area, also for a place with no photo.

@@ -17,14 +17,20 @@ async function sent(page: Page): Promise<Sent[]> {
   return response.json();
 }
 
-/** Waits for an event to arrive; PostHog batches what the browser sends, so it can take a few seconds. */
-async function eventNamed(page: Page, event: string): Promise<Sent> {
+/**
+ * Waits for an event to arrive; PostHog batches what the browser sends, so it can take a few seconds. The stand-in is
+ * shared with the review and submit tests running beside this one, so a test names the event it means with `mine`.
+ */
+async function eventNamed(
+  page: Page,
+  event: string,
+  mine: (sent: Sent) => boolean = () => true,
+): Promise<Sent> {
+  const match = (e: Sent) => e.event === event && mine(e);
   await expect
-    .poll(async () => (await sent(page)).some((e) => e.event === event), {
-      timeout: 15_000,
-    })
+    .poll(async () => (await sent(page)).some(match), { timeout: 15_000 })
     .toBe(true);
-  const found = (await sent(page)).find((e) => e.event === event);
+  const found = (await sent(page)).find(match);
   if (!found) throw new Error(`No ${event} event arrived`);
   return found;
 }
@@ -66,6 +72,7 @@ test("a place page opened from a shared link sends place_opened and a page view 
     from: "share",
     region: "bali",
     language: "en",
+    $process_person_profile: false,
   });
   const view = await eventNamed(page, "$pageview");
   expect(view.properties).toMatchObject({ utm_source: "share" });
@@ -110,6 +117,24 @@ test("an area page and a price filter send area_page_viewed and filter_used", as
   });
 });
 
+// In-app links do not update document.referrer, so the source has to come from the page the visitor just left.
+test("a place opened from an area page's list counts once, as coming from the area page", async ({
+  page,
+}) => {
+  await page.goto("/en/areas/seminyak");
+  await page.getByRole("link", { name: /Food Court Pasar Petang/ }).click();
+  await expect(page).toHaveURL(/\/places\/food-court-pasar-petang/);
+  const opened = await eventNamed(
+    page,
+    "place_opened",
+    (e) => e.properties.area === "Seminyak",
+  );
+  expect(opened.properties).toMatchObject({ from: "area_page" });
+  expect(
+    (await sent(page)).filter((e) => e.event === "place_opened"),
+  ).toHaveLength(1);
+});
+
 test("saving a review sends review_added from the server, tied to the member and the place", async ({
   page,
   context,
@@ -134,7 +159,10 @@ test("saving a review sends review_added from the server, tied to the member and
   await expect(page.getByRole("region", { name: /^Reviews/ })).toContainText(
     "1",
   );
-  const added = await eventNamed(page, "review_added");
-  expect(added.distinct_id).toBe(member.id);
+  const added = await eventNamed(
+    page,
+    "review_added",
+    (e) => e.distinct_id === member.id && e.properties.place_id === target.id,
+  );
   expect(added.properties).toMatchObject({ place_id: target.id });
 });

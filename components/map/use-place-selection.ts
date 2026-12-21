@@ -28,11 +28,7 @@ export function usePlaceSelection(places: MapPlace[]) {
 
   const select: SelectPlace = useCallback(
     (next, from = "map") => {
-      track("place_opened", {
-        place_id: next,
-        area: places.find((place) => place.id === next)?.area ?? "",
-        from,
-      });
+      trackOpen(places, next, from);
       const url = new URL(window.location.href);
       const open = url.searchParams.has(PARAM);
       url.searchParams.set(PARAM, next);
@@ -68,6 +64,11 @@ export function usePlaceSelection(places: MapPlace[]) {
   }, [selectedId]);
 
   return { selected, select, close, headingRef };
+}
+
+function trackOpen(places: MapPlace[], id: string, from: OpenSource) {
+  const area = places.find((place) => place.id === id)?.area ?? "";
+  track("place_opened", { place_id: id, area, from });
 }
 
 /** Focus moves to the place's heading on open, and back to the pin or row that opened it on close. */

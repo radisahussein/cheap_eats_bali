@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import {
   type AnalyticsEvent,
+  cameFromPath,
   placePageSource,
   track,
 } from "@/lib/analytics-events";
@@ -33,8 +34,7 @@ export function PlaceOpenedOnMount({
   useEffect(() => {
     const from = placePageSource(
       window.location.search,
-      document.referrer,
-      window.location.origin,
+      cameFromPath(document.referrer, window.location.origin),
     );
     if (from) track("place_opened", { place_id: placeId, area, from });
   }, [placeId, area]);

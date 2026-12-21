@@ -417,6 +417,7 @@
     "addPlace": "Tambah tempat",
     "priceChips": "Saring menurut harga",
     "chipAll": "Semua harga",
+    "noneAtPrice": "Belum ada tempat di area ini dengan harga ini.",
     "chipUnder20": "Di bawah Rp 20 rb",
     "chip20to50": "Rp 20–50 rb",
     "updated": "Harga terakhir dicek {date}.",

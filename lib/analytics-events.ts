@@ -38,7 +38,8 @@ export function startAnalytics(
       api_host: apiHost,
       defaults: "2026-05-30",
       cookieless_mode: "always",
-      person_profiles: "identified_only",
+      // The browser never identifies anyone, so no anonymous visitor gets a person profile.
+      person_profiles: "never",
       // Pages are named by their address only; no text typed into the site is captured automatically.
       autocapture: false,
       disable_session_recording: true,
@@ -68,19 +69,30 @@ export type OpenSource =
   | "qr"
   | "direct";
 
+let currentPath: string | undefined;
+
+/** Called by the layout after each page change; a page's own effects run first, so they still see the page left behind. */
+export function recordPath(path: string) {
+  currentPath = path;
+}
+
+/** The page a visitor came from: the last in-app page, which soft navigation leaves out of document.referrer, else the referrer's. */
+export function cameFromPath(referrer: string, origin: string) {
+  if (currentPath) return currentPath;
+  return referrer.startsWith(`${origin}/`) ? new URL(referrer).pathname : null;
+}
+
 /**
- * Reads a place page visit's source from its link tags and the page that linked to it. A visit from the home page
- * is null: the map or list already counted that open when the place was chosen there.
+ * Reads a place page visit's source from its link tags and the path it came from (null: another site, or none). A
+ * visit from the home page is null: the map or list already counted that open when the place was chosen there.
  */
 export function placePageSource(
   search: string,
-  referrer: string,
-  origin: string,
+  cameFrom: string | null,
 ): OpenSource | null {
   const tag = new URLSearchParams(search).get("utm_source");
   if (tag === "share" || tag === "qr") return tag;
-  if (!referrer.startsWith(`${origin}/`)) return "direct";
-  const path = new URL(referrer).pathname;
-  if (/^\/[a-z]{2}\/?$/.test(path)) return null;
-  return /^\/[a-z]{2}\/areas\//.test(path) ? "area_page" : "direct";
+  if (cameFrom === null) return "direct";
+  if (/^\/[a-z]{2}\/?$/.test(cameFrom)) return null;
+  return /^\/[a-z]{2}\/areas\//.test(cameFrom) ? "area_page" : "direct";
 }

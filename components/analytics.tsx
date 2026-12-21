@@ -1,7 +1,8 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { startAnalytics } from "@/lib/analytics-events";
+import { recordPath, startAnalytics } from "@/lib/analytics-events";
 
 /** Starts PostHog only when a project key is configured; otherwise nothing loads. */
 export function Analytics({
@@ -15,6 +16,8 @@ export function Analytics({
   context: Record<string, string>;
 }) {
   const serialized = JSON.stringify(context);
+  const pathname = usePathname();
+  useEffect(() => recordPath(pathname), [pathname]);
   useEffect(() => {
     if (apiKey) startAnalytics(apiKey, apiHost, JSON.parse(serialized));
   }, [apiKey, apiHost, serialized]);

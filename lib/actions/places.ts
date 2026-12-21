@@ -76,7 +76,7 @@ export async function submitPlace(
     }
   }
   revalidateLocalized("/");
-  await serverTrack(user.id, "place_added", {
+  serverTrack(user.id, "place_added", {
     place_id: place.id,
     area: fields.area,
   });

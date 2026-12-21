@@ -417,6 +417,7 @@
     "addPlace": "Add a place",
     "priceChips": "Filter by price",
     "chipAll": "All prices",
+    "noneAtPrice": "No places in this area match this price yet.",
     "chipUnder20": "Under Rp 20k",
     "chip20to50": "Rp 20–50k",
     "updated": "Prices last checked {date}.",

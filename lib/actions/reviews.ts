@@ -52,7 +52,7 @@ export async function submitReview(
   }
   revalidateLocalized(`/places/${fields.placeId}`);
   revalidateLocalized("/");
-  await serverTrack(user.id, "review_added", { place_id: fields.placeId });
+  serverTrack(user.id, "review_added", { place_id: fields.placeId });
   return { success: true, data: { id: review.id } };
 }
 

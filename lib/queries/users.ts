@@ -30,11 +30,11 @@ export async function upsertClerkUser(account: {
   const [created] = await db
     .insert(users)
     .values({ clerkId: account.clerkId, ...fields })
-    .onConflictDoNothing()
+    .onConflictDoNothing({ target: users.clerkId })
     .returning();
   if (created) {
     // The first sighting of the account, whether from Clerk's webhook or the first visit, counts once.
-    await serverTrack(created.id, "signed_up");
+    serverTrack(created.id, "signed_up");
     return created;
   }
   const [user] = await db

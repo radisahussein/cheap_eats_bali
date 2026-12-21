@@ -74,6 +74,20 @@ export async function generateMetadata({
   };
 }
 
+/** The old id address, and any other spelling, sends visitors and search engines on to the slug, keeping the query. */
+async function redirectToSlug(
+  locale: Locale,
+  slug: string,
+  searchParams: Promise<Record<string, string | undefined>>,
+): Promise<never> {
+  const query = new URLSearchParams(
+    (await searchParams) as Record<string, string>,
+  ).toString();
+  return permanentRedirect(
+    `/${locale}/places/${slug}${query ? `?${query}` : ""}`,
+  );
+}
+
 export default async function PlacePage({
   params,
   searchParams,
@@ -84,15 +98,8 @@ export default async function PlacePage({
   const { slug, locale } = await params;
   const place = await loadPlace(slug);
   if (!place) notFound();
-  // The old id address, and any other spelling, sends visitors and search engines on to the slug.
-  if (place.slug !== slug) {
-    const query = new URLSearchParams(
-      (await searchParams) as Record<string, string>,
-    ).toString();
-    permanentRedirect(
-      `/${locale}/places/${place.slug}${query ? `?${query}` : ""}`,
-    );
-  }
+  if (place.slug !== slug)
+    await redirectToSlug(locale, place.slug, searchParams);
   if (place.status === "flagged") return <PlaceUnderReview />;
   const [t, tCommunity, user, { added, deleted }] = await Promise.all([
     getTranslations("placePage"),

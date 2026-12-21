@@ -70,4 +70,19 @@ describe("MiniMap", () => {
       await within(figure).findByRole("link", { name: "Leaflet" }),
     ).toBeTruthy();
   });
+
+  // An area page's price chip can keep no place at all; reading the first of no points threw and showed the error page.
+  it("draws nothing, and does not throw, when it has no places to show", async () => {
+    renderWithIntl(
+      <MiniMap
+        points={[]}
+        tileUrl="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution="&copy; OpenStreetMap contributors"
+        className="h-40"
+      />,
+    );
+    scrollNear(true);
+    await act(() => import("@/components/place/mini-map-canvas"));
+    expect(document.querySelector(".leaflet-container")).toBeNull();
+  });
 });
