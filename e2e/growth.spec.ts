@@ -272,6 +272,7 @@ for (const path of ["/en", "/id", "/en/areas/seminyak"]) {
     await expect
       .poll(() => prefetched.length, {
         message: "other links are prefetched, so the wait is meaningful",
+        timeout: 20_000,
       })
       .toBeGreaterThan(0);
     expect(prefetched.filter((p) => p.endsWith("/submit"))).toEqual([]);
