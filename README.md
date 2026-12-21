@@ -114,4 +114,4 @@ Install the browser once with `bunx playwright install chromium`. The end-to-end
 
 ## Status
 
-All seven phases are done, and every user story in [docs/user-stories.md](docs/user-stories.md) is resolved. See [PROGRESS.md](PROGRESS.md) for the detail. Deliberate differences from the original spec are listed at the end of the user stories. Known limits: OpenStreetMap's public tile server and Nominatim are for light use, so pick providers before a public launch; photos need Cloudinary.
+All seven phases are done, and every user story in [docs/user-stories.md](docs/user-stories.md) is resolved. See [PROGRESS.md](PROGRESS.md) for the detail. Deliberate differences from the original spec are listed at the end of the user stories. Known limits: OpenStreetMap's public tile server and Nominatim are for light use, so switch providers before heavy traffic (see [docs/launch.md](docs/launch.md)); photos need Cloudinary.

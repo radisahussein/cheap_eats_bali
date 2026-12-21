@@ -45,6 +45,8 @@ Leave `ALLOW_SAMPLE_DATA` and `DEMO_MODE` unset: with a database set, sample pla
 
 ## 3. Prepare the database, then deploy
 
+Use a new, empty Neon database (or a new branch of an empty one). A database that ever ran `db:seed` keeps about 30 sample places, their reviews and demo accounts, one of them an admin, and the site would show them to everyone. If you must reuse a database, first confirm it holds no places.
+
 With `DATABASE_URL` set in your shell:
 
 ```bash
@@ -68,4 +70,4 @@ That opens `/admin`, where the report queue and place management live.
 
 ## 5. Check it
 
-Open the address: the map shows your places and no sample notice, `/sitemap.xml` lists them, `/robots.txt` allows crawling, and a place's Directions button opens the maps app.
+Open the address: the map shows only the places from your file (count them: 40) and no sample notice, `/sitemap.xml` lists them, `/robots.txt` allows crawling, and a place's Directions button opens the maps app. Then add a review with one photo to any place, check the photo shows, and remove the review; this proves sign-in and photo upload work with the live keys. The photo stays in Cloudinary after the review is gone, so delete it from your Cloudinary media library.
