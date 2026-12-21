@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 // Fails dev, build and start with a clear message when the environment is misconfigured.
-import "./lib/env";
+import { env } from "./lib/env";
+import { securityHeaders } from "./lib/security-headers";
 
 const withNextIntl = createNextIntlPlugin("./i18n/config.ts");
 
@@ -12,6 +13,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: { "/*": ["./drizzle/migrations/**/*"] },
   // Enables forbidden() for requireAdmin.
   experimental: { authInterrupts: true },
+  poweredByHeader: false,
+  headers: async () => [{ source: "/:path*", headers: securityHeaders(env) }],
 };
 
 export default withNextIntl(nextConfig);
