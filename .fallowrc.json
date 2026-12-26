@@ -1,1 +1,1 @@
-{ "entry": ["i18n/config.ts"] }
+{ "entry": ["i18n/config.ts", "scripts/growth-readout.ts"] }

@@ -1,13 +1,13 @@
 /** Six-week targets of the growth plan (CHEB-3): the numbers the weekly readout is judged against. */
-export const SPRINT_WEEKS = 6;
-export const TARGETS = {
+const SPRINT_WEEKS = 6;
+const TARGETS = {
   visits: 3000,
   placeOpens: 1200,
   directions: 450,
   signups: 90,
   contributors: 45,
 } as const;
-export type Stage = keyof typeof TARGETS;
+type Stage = keyof typeof TARGETS;
 export type Counts = Record<Stage, number>;
 
 const Z_ALPHA = 1.959964; // two-sided 95% confidence
@@ -20,7 +20,7 @@ export function sampleSizePerArm(p1: number, p2: number) {
 }
 
 export type Arm = { n: number; hits: number };
-export type TestReading =
+type TestReading =
   | { verdict: "wait"; needPerArm: number; have: number }
   | { verdict: "no-difference" | "a-wins" | "b-wins"; p: number };
 
