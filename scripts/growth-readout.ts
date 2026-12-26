@@ -36,7 +36,7 @@ for (const row of funnel(input.weeks)) {
 }
 const tests = [
   {
-    name: "Home page: map first (a) or list first (b)",
+    name: "Phone map page: map first (a) or list first (b)",
     arms:
       input.homeView && ([input.homeView.map, input.homeView.list] as const),
     need: sampleSizePerArm(0.25, 0.31),

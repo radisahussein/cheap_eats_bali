@@ -3,6 +3,7 @@
 import { SignOutButton } from "@clerk/nextjs";
 import {
   BookOpen,
+  House,
   Info,
   Languages,
   Lock,
@@ -117,6 +118,7 @@ function MenuRows({
   const t = useTranslations("nav");
   return (
     <ul>
+      <NavLink href="/" icon={House} label={t("home")} />
       <NavLink href="/map" icon={MapIcon} label={t("map")} />
       <NavLink href="/submit" icon={MapPinPlus} label={t("addPlace")} />
       <AreaLinks />

@@ -3,7 +3,7 @@ import { funnel, readTest, sampleSizePerArm } from "@/lib/growth-readout";
 
 // Growth plan: the two site tests are sized to 1,756 phone visits (25% vs 31%) and 1,176 place visits (2% vs 5%).
 describe("sampleSizePerArm", () => {
-  it("matches the plan's size for the home page test", () => {
+  it("matches the plan's size for the phone map page test", () => {
     expect(sampleSizePerArm(0.25, 0.31) * 2).toBeGreaterThanOrEqual(1750);
     expect(sampleSizePerArm(0.25, 0.31) * 2).toBeLessThanOrEqual(1760);
   });

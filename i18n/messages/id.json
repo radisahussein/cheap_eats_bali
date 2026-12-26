@@ -1,7 +1,9 @@
 {
   "metadata": {
     "title": "Cheap Eats Bali: warung dan kaki lima murah",
-    "description": "Peta warung, kaki lima, dan food court murah di Bali, diisi oleh warga yang makan di sana. Tanpa iklan, tanpa tempat berbayar."
+    "description": "Peta warung, kaki lima, dan food court murah di Bali, diisi oleh warga yang makan di sana. Tanpa iklan, tanpa tempat berbayar.",
+    "mapTitle": "Peta makan murah di Bali",
+    "mapDescription": "Lihat semua warung murah, jajanan kaki lima dan food court di Bali di satu peta, lalu saring menurut harga dan masakan."
   },
   "shell": {
     "skipToContent": "Langsung ke konten",
@@ -25,7 +27,8 @@
     "about": "Tentang Cheap Eats Bali",
     "privacy": "Privasi",
     "areas": "Makan murah per area",
-    "aboutPage": "Cara kerja"
+    "aboutPage": "Cara kerja",
+    "home": "Beranda"
   },
   "home": {
     "placesInView": "{count} tempat di area ini",
@@ -50,13 +53,10 @@
   },
   "landing": {
     "hero": {
-      "headline": "Makanan enak, harga warung.",
       "body": "Peta gratis warung murah, jajanan kaki lima dan food court di Bali, ditambahkan oleh orang yang makan di sana. Tanpa iklan, tanpa tempat berbayar.",
       "searchLabel": "Cari tempat",
       "searchPlaceholder": "Coba babi guling, nasi campur atau Ubud",
-      "search": "Cari",
-      "nearMe": "Cari makanan di dekat saya",
-      "browse": "Lihat peta"
+      "search": "Cari"
     },
     "stats": {
       "places": "tempat",

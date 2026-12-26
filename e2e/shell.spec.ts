@@ -30,9 +30,7 @@ test("the map shows the layout shell, the place count and the sample-data notice
   await expect(
     page.getByRole("link", { name: isMobile ? "Add" : "Add a place" }),
   ).toBeVisible();
-  await expect(page).toHaveTitle(
-    "Cheap Eats Bali: cheap warungs and street food",
-  );
+  await expect(page).toHaveTitle("Map of cheap eats in Bali");
 });
 
 test("the language switch opens the same page at its /id address, which survives a reload", async ({
@@ -114,14 +112,14 @@ test("Escape closes the menu and puts focus back on its button", async ({
   await expect(button).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Tab");
   await expect(
-    page.getByRole("link", { name: "Map", exact: true }),
+    page.getByRole("link", { name: "Home", exact: true }),
   ).toBeFocused();
 
   await page.keyboard.press("Escape");
   await expect(button).toHaveAttribute("aria-expanded", "false");
   await expect(button).toBeFocused();
   await expect(
-    page.getByRole("link", { name: "Map", exact: true }),
+    page.getByRole("link", { name: "Home", exact: true }),
   ).toBeHidden();
 });
 

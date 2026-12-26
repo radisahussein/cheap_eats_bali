@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Analytics } from "@/components/analytics";
 import { PlaceOpenedOnMount, TrackOnMount } from "@/components/track-on-mount";
 
-let pathname = "/en";
+let pathname = "/en/map";
 vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
 
 const capture = vi.fn();
@@ -46,7 +46,7 @@ describe("an event tracked before PostHog has started", () => {
 // Growth plan: place_opened says "area_page" for a visit from an area page. Opening it with a link inside the site
 // leaves document.referrer untouched, so the layout's record of the page just left has to say it.
 describe("a place opened by in-app navigation", () => {
-  it("counts as coming from the area page the visitor left, and a visit from the home page counts nothing more", async () => {
+  it("counts as coming from the area page the visitor left, and a visit from the map counts nothing more", async () => {
     const layout = (
       <Analytics
         apiKey="phc_test"
@@ -74,7 +74,7 @@ describe("a place opened by in-app navigation", () => {
     view.unmount();
 
     capture.mockClear();
-    pathname = "/en";
+    pathname = "/en/map";
     const home = render(layout);
     pathname = "/en/places/warung-ubud";
     home.rerender(

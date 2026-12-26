@@ -51,16 +51,16 @@ export function RankingDemo() {
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
       <div className="rounded-lg border border-raised-border bg-surface-raised p-5 shadow-1">
         <dl className="space-y-3">
-          <div className="flex items-baseline justify-between gap-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3">
             <dt className="font-semibold">{t("established")}</dt>
             <dd className="font-display text-xl">{established.toFixed(2)}</dd>
+            <dd className="w-full text-muted text-sm">
+              {t("establishedDetail", {
+                count: ESTABLISHED.reviews,
+                average: ESTABLISHED.average,
+              })}
+            </dd>
           </div>
-          <p className="text-muted text-sm">
-            {t("establishedDetail", {
-              count: ESTABLISHED.reviews,
-              average: ESTABLISHED.average,
-            })}
-          </p>
           <div className="flex items-baseline justify-between gap-3 border-line border-t pt-3">
             <dt className="font-semibold">{t("fresh")}</dt>
             <dd className="font-display text-brand-text text-xl">

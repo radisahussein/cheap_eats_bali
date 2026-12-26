@@ -56,7 +56,7 @@ As a visitor, I want to see cheap places to eat on a map of Bali, so that I can 
 
 Acceptance criteria:
 
-1. The home page is a full-screen map of Bali. Its heading says how many places are in view, and a notice
+1. The map page (`/en/map`, `/id/map`) is a full-screen map of Bali. Its heading says how many places are in view, and a notice
    says the places are sample data when no database is set.
 2. Every listed place shows on the map as a price pin, or inside a cluster that names how many places it holds.
 3. Pins show the price tier as text; the two cheaper tiers are filled, the pricier ones outlined.
@@ -68,7 +68,8 @@ Acceptance criteria:
 
 Proved by:
 
-- `e2e/shell.spec.ts` › "the home page shows the layout shell, the place count and the sample-data notice"
+- `e2e/shell.spec.ts` › "the map shows the layout shell, the place count and the sample-data notice"
+- `e2e/home.spec.ts` › "the home page shows the pitch, the live counts, the area chips and how the ranking works", "old map links with filters answer a permanent redirect to the same query under /map"
 - `e2e/map.spec.ts` › "the map shows every listed place, as a price pin or inside a cluster"
 - `e2e/map.spec.ts` › "first-time visitors see the opening once"
 - `e2e/map.spec.ts` › "Near me lists the nearest places first", "Near me outside Bali says so and keeps every place on the map", "the map says it can't load when its tiles keep failing"

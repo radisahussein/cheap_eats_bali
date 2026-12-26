@@ -84,7 +84,7 @@ export function cameFromPath(referrer: string, origin: string) {
 
 /**
  * Reads a place page visit's source from its link tags and the path it came from (null: another site, or none). A
- * visit from the home page is null: the map or list already counted that open when the place was chosen there.
+ * visit from the map is null: the map or list already counted that open when the place was chosen there.
  */
 export function placePageSource(
   search: string,
@@ -93,6 +93,6 @@ export function placePageSource(
   const tag = new URLSearchParams(search).get("utm_source");
   if (tag === "share" || tag === "qr") return tag;
   if (cameFrom === null) return "direct";
-  if (/^\/[a-z]{2}\/?$/.test(cameFrom)) return null;
+  if (/^\/[a-z]{2}\/map\/?$/.test(cameFrom)) return null;
   return /^\/[a-z]{2}\/areas\//.test(cameFrom) ? "area_page" : "direct";
 }

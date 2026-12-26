@@ -22,7 +22,6 @@ const MAP_PARAMS = [
   "tag",
   "place",
   "intro",
-  "near",
 ] as const;
 
 const sectionHeading =
@@ -61,15 +60,16 @@ export default async function HomePage({
   if (oldSearch !== null) {
     permanentRedirect(`/${locale}/map${oldSearch ? `?${oldSearch}` : ""}`);
   }
-  const [t, counts] = await Promise.all([
+  const [t, opening, counts] = await Promise.all([
     getTranslations("landing"),
+    getTranslations("opening"),
     getSiteCounts(),
   ]);
   return (
     <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-16 lg:px-8">
       <section className="pt-10 pb-10 lg:pt-16 lg:pb-14">
         <h1 className="max-w-[14ch] font-display text-6xl uppercase leading-[0.92] lg:text-8xl">
-          {t("hero.headline")}
+          {opening("headline")}
         </h1>
         <p className="mt-5 max-w-[56ch] text-lg text-muted">{t("hero.body")}</p>
         <search className="mt-7 max-w-xl">
@@ -101,11 +101,11 @@ export default async function HomePage({
         <div className="mt-4 flex flex-wrap gap-3">
           <Link href="/map?near=1" className={buttonStyles.secondary}>
             <LocateFixed aria-hidden="true" />
-            {t("hero.nearMe")}
+            {opening("nearMe")}
           </Link>
           <Link href="/map" className={buttonStyles.secondary}>
             <Compass aria-hidden="true" />
-            {t("hero.browse")}
+            {opening("browse")}
           </Link>
         </div>
         <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">

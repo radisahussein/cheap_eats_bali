@@ -49,7 +49,7 @@ lucky gap gives false wins; the readout prints `wait` until the size is reached.
 
 | Test | Switch (env var on Vercel, then redeploy) | Versions | Measures | Size |
 |---|---|---|---|---|
-| Home page on phones | `EXPERIMENT_HOME_VIEW=on` | map first (current) or list first | visits that open a place, 25% vs 31% | 876 phone visits per version |
+| Phone map page | `EXPERIMENT_HOME_VIEW=on` | map first (current) or list first | visits that open a place, 25% vs 31% | 876 phone visits per version |
 | Place page | `EXPERIMENT_SHARE_BUTTON=on` | share icon (current) or labelled WhatsApp button | share taps per place visit, 2% vs 5% | 586 place visits per version |
 
 The sizes come from `sampleSizePerArm` (95% confidence, 80% power). **Risk:** with no ads, 876 phone visits per

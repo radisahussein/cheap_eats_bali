@@ -31,6 +31,7 @@ const openTab = (name: RegExp) => async (page: Page) => {
 };
 
 const SCREENS: Screen[] = [
+  { name: "the home page", path: "/" },
   { name: "the opening on a first visit", path: "/map", firstVisit: true },
   { name: "the map", path: "/map" },
   { name: "the map's filter panel", path: "/map", open: openDialog("Filter") },

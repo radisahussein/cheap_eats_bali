@@ -24,7 +24,7 @@ interface MapScreenProps {
   tileUrl: string;
   attribution: string;
   firstVisit: boolean;
-  /** Phones open the results list instead of the map; the home-page test's second version. */
+  /** Phones open the results list instead of the map; the phone map-or-list test's second version. */
   listFirst: boolean;
 }
 
@@ -42,13 +42,15 @@ function useEscape(onEscape: () => void) {
   }, []);
 }
 
-/** The home page's Find food near me opens the map with ?near, which asks for the location once. */
-function useNearOnArrival(locate: () => void) {
+/** The home page's Find food near me opens the map with ?near: it asks for the location once and, like the opening's own button, closes the opening. */
+function useNearOnArrival(locate: () => void, dismissOpening: () => void) {
   const asked = useSearchParams().has("near");
-  const latest = useRef(locate);
-  latest.current = locate;
+  const latest = useRef({ locate, dismissOpening });
+  latest.current = { locate, dismissOpening };
   useEffect(() => {
-    if (asked) latest.current();
+    if (!asked) return;
+    latest.current.locate();
+    latest.current.dismissOpening();
   }, [asked]);
 }
 
@@ -60,7 +62,7 @@ export function MapScreen(props: MapScreenProps) {
   const place = useOpenPlace(props.places);
   const opening = useOpening(props.firstVisit);
   const here = useLocate(map, toast.show);
-  useNearOnArrival(here.locate);
+  useNearOnArrival(here.locate, opening.dismiss);
   const list = useSheetMode(props.places.length === 0, props.listFirst);
   const view = useSettledBounds();
   const sheetHeight = coverHeight(place, opening);

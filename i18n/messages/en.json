@@ -1,7 +1,9 @@
 {
   "metadata": {
     "title": "Cheap Eats Bali: cheap warungs and street food",
-    "description": "A map of cheap warungs, street food and food courts in Bali, added by the people who eat there. No ads, no paid spots."
+    "description": "A map of cheap warungs, street food and food courts in Bali, added by the people who eat there. No ads, no paid spots.",
+    "mapTitle": "Map of cheap eats in Bali",
+    "mapDescription": "Browse every cheap warung, street food stall and food court in Bali on one map, and filter by price and cuisine."
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -25,7 +27,8 @@
     "about": "About Cheap Eats Bali",
     "privacy": "Privacy",
     "areas": "Cheap eats by area",
-    "aboutPage": "How it works"
+    "aboutPage": "How it works",
+    "home": "Home"
   },
   "home": {
     "placesInView": "{count, plural, one {# place in view} other {# places in view}}",
@@ -50,13 +53,10 @@
   },
   "landing": {
     "hero": {
-      "headline": "Good food, warung prices.",
       "body": "A free map of cheap warungs, street food and food courts in Bali, added by the people who eat there. No ads, no paid spots.",
       "searchLabel": "Search places",
       "searchPlaceholder": "Try babi guling, nasi campur or Ubud",
-      "search": "Search",
-      "nearMe": "Find food near me",
-      "browse": "Browse the map"
+      "search": "Search"
     },
     "stats": {
       "places": "places",

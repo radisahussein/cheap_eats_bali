@@ -67,7 +67,7 @@ describe("NavMenu", () => {
 
     await user.click(button);
     await user.tab();
-    expect(document.activeElement?.textContent).toBe("Map");
+    expect(document.activeElement?.textContent).toBe("Home");
 
     await user.keyboard("{Escape}");
     expect(button.getAttribute("aria-expanded")).toBe("false");
@@ -87,6 +87,7 @@ describe("NavMenu", () => {
   it("shows Admin only to admins", () => {
     renderWithIntl(<NavMenu user={komang} signOutVia="demo" />);
     expect(panelLinks()).toEqual([
+      "Home",
       "Map",
       "Add a place",
       ...AREAS,
@@ -100,6 +101,7 @@ describe("NavMenu", () => {
     cleanup();
     renderWithIntl(<NavMenu user={admin} signOutVia="demo" />);
     expect(panelLinks()).toEqual([
+      "Home",
       "Map",
       "Add a place",
       ...AREAS,
@@ -117,6 +119,7 @@ describe("NavMenu", () => {
     renderWithIntl(<NavMenu user={null} signOutVia="demo" />, "id");
     expect(screen.getByRole("button", { name: "Menu" })).toBeDefined();
     expect(panelLinks()).toEqual([
+      "Beranda",
       "Peta",
       "Tambah tempat",
       ...AREAS,

@@ -132,7 +132,7 @@ Can a new community map find its first users in six weeks with no ad budget? Thi
 
 Channels were short videos (three a week), a weekly area list in Bali groups, friends and WhatsApp, and QR stickers at ten warungs. Area pages for search were expected to pay off later, since new sites take months to rank. Week 1 measured the real rates and the targets were reset once.
 
-**Two site tests,** each read once when it reached its size (95% confidence, 80% power): phone home page, map first or list first, measured by visits that open a place (876 visits per version); place page, share icon or labelled WhatsApp button, measured by share taps per place visit (586 visits per version). If a test had not reached its size by week 6, the honest result is "not enough visitors to tell", not a winner.
+**Two site tests,** each read once when it reached its size (95% confidence, 80% power): phone map page, map first or list first, measured by visits that open a place (876 visits per version); place page, share icon or labelled WhatsApp button, measured by share taps per place visit (586 visits per version). If a test had not reached its size by week 6, the honest result is "not enough visitors to tell", not a winner.
 
 ### Results
 
@@ -148,7 +148,7 @@ Fill from `bun scripts/growth-readout.ts growth-weeks.json` after week 6. Leave 
 
 - **What moved it:** _best channel by `utm_source`, from the readouts_
 - **What did not:** _channels and weeks that fell short of pace_
-- **Home page test:** _winner, or "not enough visitors to tell"_
+- **Phone map page test:** _winner, or "not enough visitors to tell"_
 - **Share button test:** _winner, or "not enough visitors to tell"_
 - **What I would do differently:** _a few lines_
 

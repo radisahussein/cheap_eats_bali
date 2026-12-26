@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { preconnect } from "react-dom";
 import { MapScreen } from "@/components/map/map-screen";
 import { INTRO_COOKIE, type Locale } from "@/lib/constants";
@@ -14,7 +15,13 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: Locale }>;
 }): Promise<Metadata> {
-  return { alternates: pageAlternates((await params).locale, "/map") };
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "metadata" });
+  return {
+    title: t("mapTitle"),
+    description: t("mapDescription"),
+    alternates: pageAlternates(locale, "/map"),
+  };
 }
 
 /** The map: the places matching the URL's filters, best first, with the first-visit opening. */

@@ -7,7 +7,7 @@ import { env, ipHashSalt } from "./env";
  * other. A test that is switched off shows everyone the current version.
  */
 const EXPERIMENTS = {
-  /** Phone home page: map first (current) or list first. */
+  /** Phone map page: map first (current) or list first. */
   homeView: {
     variants: ["map", "list"],
     on: env.EXPERIMENT_HOME_VIEW === "on",

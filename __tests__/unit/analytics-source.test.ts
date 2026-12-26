@@ -11,7 +11,7 @@ const ORIGIN = "https://cheapeats.example";
 // Growth plan: place_opened says where the visit came from: map, list, area page, share, QR or direct.
 describe("placePageSource", () => {
   it("reads a share or QR tag from the link before anything else", () => {
-    expect(placePageSource("?utm_source=share", "/en")).toBe("share");
+    expect(placePageSource("?utm_source=share", "/en/map")).toBe("share");
     expect(placePageSource("?utm_source=qr&utm_campaign=warung", null)).toBe(
       "qr",
     );
@@ -26,9 +26,10 @@ describe("placePageSource", () => {
     expect(placePageSource("", "/id/areas/canggu")).toBe("area_page");
   });
 
-  it("counts nothing for a visit from the home page, where the map or list already counted the open", () => {
-    expect(placePageSource("", "/en")).toBeNull();
-    expect(placePageSource("", "/id/")).toBeNull();
+  it("counts nothing for a visit from the map, where the map or list already counted the open", () => {
+    expect(placePageSource("", "/en/map")).toBeNull();
+    expect(placePageSource("", "/id/map/")).toBeNull();
+    expect(placePageSource("", "/en")).toBe("direct");
   });
 });
 

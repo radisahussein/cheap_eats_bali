@@ -10,7 +10,7 @@ const seed = buildSeed();
 const places = seed.places;
 const areas = new Set(places.map((place) => place.area));
 
-// SCR-145: the root is a product home page; the map is one tap away at /map.
+// The root is a product home page; the map is one tap away at /map.
 test("the home page shows the pitch, the live counts, the area chips and how the ranking works", async ({
   page,
 }) => {
@@ -33,6 +33,9 @@ test("the home page shows the pitch, the live counts, the area chips and how the
     page.getByRole("link", { name: "Add a place" }).last(),
   ).toHaveAttribute("href", "/en/submit");
   await expect(page.getByRole("contentinfo")).toBeVisible();
+  await expect(page).toHaveTitle(
+    "Cheap Eats Bali: cheap warungs and street food",
+  );
 });
 
 test("the Indonesian home page is in Indonesian", async ({ page }) => {
@@ -40,7 +43,7 @@ test("the Indonesian home page is in Indonesian", async ({ page }) => {
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Makanan enak, harga warung.",
+      name: "Makan enak, harga warung.",
     }),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "Lihat peta" })).toHaveAttribute(
@@ -134,4 +137,20 @@ test("Find food near me opens the map and asks for the location once", async ({
       page.evaluate(() => (window as never as { asked: number }).asked),
     )
     .toBe(1);
+});
+
+test("on a first visit, Find food near me closes the opening it would repeat", async ({
+  page,
+  context,
+}) => {
+  await context.clearCookies();
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: -8.65, longitude: 115.216 });
+  await page.goto("/en");
+  await page.getByRole("link", { name: "Find food near me" }).click();
+  await expect(page).toHaveURL(/\/en\/map\?near=1$/);
+  await expect(page.getByLabel("Map of places to eat in Bali")).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Good food, warung prices." }),
+  ).toHaveCount(0);
 });
