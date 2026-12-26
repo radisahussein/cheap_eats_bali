@@ -47,7 +47,7 @@ describe("the map's filter bar", () => {
     expect(mid.getAttribute("aria-pressed")).toBe("false");
 
     await user.click(mid);
-    expect(replace).toHaveBeenCalledWith("/?price=lt20k,20-50k", {
+    expect(replace).toHaveBeenCalledWith("/map?price=lt20k,20-50k", {
       scroll: false,
     });
   });
@@ -55,7 +55,7 @@ describe("the map's filter bar", () => {
   it("goes back to the plain map address when the last price chip is turned off", async () => {
     const user = renderAt("price=lt20k");
     await user.click(screen.getByRole("button", { name: "<20K" }));
-    expect(lastAddress()).toBe("/");
+    expect(lastAddress()).toBe("/map");
   });
 
   it("tells how many filters inside the panel are on", () => {
@@ -88,19 +88,19 @@ describe("the map's filter bar", () => {
     await user.click(
       within(panel).getByRole("button", { name: "Street food" }),
     );
-    expect(lastAddress()).toBe("/?cat=street_food");
+    expect(lastAddress()).toBe("/map?cat=street_food");
 
     await user.selectOptions(
       within(panel).getByRole("combobox", { name: "Area" }),
       "Ubud",
     );
-    expect(lastAddress()).toBe("/?area=Ubud");
+    expect(lastAddress()).toBe("/map?area=Ubud");
 
     await user.click(within(panel).getByRole("radio", { name: "4.5+" }));
-    expect(lastAddress()).toBe("/?min=4.5");
+    expect(lastAddress()).toBe("/map?min=4.5");
 
     await user.click(within(panel).getByRole("button", { name: "Balinese" }));
-    expect(lastAddress()).toBe("/?cuisine=bali");
+    expect(lastAddress()).toBe("/map?cuisine=bali");
   });
 
   it("clears the panel's filters but keeps the search and the price chips", async () => {
@@ -109,7 +109,7 @@ describe("the map's filter bar", () => {
     );
     const panel = await openPanel(user);
     await user.click(within(panel).getByRole("button", { name: "Clear all" }));
-    expect(lastAddress()).toBe("/?q=babi+guling&price=lt20k");
+    expect(lastAddress()).toBe("/map?q=babi+guling&price=lt20k");
   });
 
   it("counts the matching places on the button that closes the panel", async () => {

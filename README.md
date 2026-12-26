@@ -22,7 +22,7 @@ The screenshots come from the running app in zero-config mode, so the places are
 - **Community:** one review per person with stars, emoji, text and photos, an anonymous option, reactions (even signed out), tags, helpful votes and reports. Members can delete their own reviews. Three open reports from signed-in members hide a place or review until an admin decides.
 - **Ranking:** a Bayesian average of review ratings, so one five-star review does not beat fifty good ones.
 - **Profiles and admin:** public profiles; an admin page with a report queue, place management (edit, remove, restore) and user management (make admin, make member, suspend, reinstate).
-- **English and Indonesian**, each at its own address (`/en`, `/id`) with hreflang links; a bare address follows the browser.
+- **English and Indonesian**, each at its own address (`/en`, `/id`) with hreflang links; a bare address follows the browser. `/en` and `/id` are the home page; the map is at `/en/map` and `/id/map`, and old map links with filters (`/en?price=lt20k`) redirect there.
 - **Area pages and search:** `/en/areas/ubud` lists one area's places with structured data; a sitemap, robots file, link-preview images and a privacy page come with it.
 - **Counting what matters:** PostHog runs cookieless, so there is no banner; it counts the Directions tap above all. Two switches split visitors for the growth plan's site tests.
 - **Accessible and mobile first:** keyboard journeys for the map, a skip link to the list, light and dark themes, reduced motion honoured, and an automated accessibility check of every screen.

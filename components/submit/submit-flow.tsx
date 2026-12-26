@@ -82,7 +82,7 @@ function StepHeader({
     <div className="flex items-center gap-2 border-b border-line bg-surface px-4 py-1 lg:px-8">
       {first ? (
         <Link
-          href={editing ? "/admin" : "/"}
+          href={editing ? "/admin" : "/map"}
           aria-label={editing ? t("backToAdmin") : t("backToMap")}
           className={backStyles}
         >

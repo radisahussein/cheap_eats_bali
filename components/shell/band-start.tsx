@@ -13,7 +13,7 @@ const MIN_QUERY_LENGTH = 2;
 /** The band's start: the wordmark, and on the map the search field, which takes its place on phones. */
 export function BandStart() {
   const t = useTranslations("shell");
-  const onMap = usePathname() === "/";
+  const onMap = usePathname() === "/map";
   return (
     <>
       <Link

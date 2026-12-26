@@ -17,7 +17,7 @@ test("the map's tiles meet without lines between them at its opening zoom", asyn
     route.fulfill({ contentType: "image/png", body: RED_TILE }),
   );
   await context.addCookies([{ name: INTRO_COOKIE, value: "1", url: baseURL }]);
-  await page.goto("/");
+  await page.goto("/map");
 
   // Leaflet fades each tile in, and keeps the last zoom's tiles until the new ones show.
   const tiles = page.locator(".leaflet-tile-container");

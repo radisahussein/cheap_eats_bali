@@ -57,7 +57,7 @@ test("my profile with no reviews leads to the map to find a place to review", as
     .getByRole("tabpanel", { name: /^Reviews/ })
     .getByRole("link", { name: "Find a place to review" })
     .click();
-  await expect(page).toHaveURL("/en");
+  await expect(page).toHaveURL("/en/map");
 });
 
 test("an unknown username shows the not-found page", async ({ page }) => {

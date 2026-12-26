@@ -110,7 +110,7 @@ test("an area page and a price filter send area_page_viewed and filter_used", as
   expect((await eventNamed(page, "area_page_viewed")).properties).toMatchObject(
     { area: "Seminyak", language: "id" },
   );
-  await page.goto("/en");
+  await page.goto("/en/map");
   await page.getByRole("button", { name: "<20K", exact: true }).first().click();
   expect((await eventNamed(page, "filter_used")).properties).toMatchObject({
     filter: "price",

@@ -23,7 +23,7 @@ export default function ErrorPage({
         <RefreshCw aria-hidden="true" />
         {t("reload")}
       </button>
-      <Link href="/" className={buttonStyles.secondary}>
+      <Link href="/map" className={buttonStyles.secondary}>
         <MapIcon aria-hidden="true" />
         {t("backToMap")}
       </Link>

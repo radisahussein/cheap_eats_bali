@@ -5,7 +5,7 @@
   },
   "shell": {
     "skipToContent": "Skip to content",
-    "home": "Cheap Eats Bali, back to the map",
+    "home": "Cheap Eats Bali, home page",
     "sampleData": "These are sample places for the demo."
   },
   "nav": {
@@ -47,6 +47,53 @@
     "clearAllFilters": "Clear all filters",
     "noSearchBody": "Search looks across all of Bali. Try one of these:",
     "noSearchAdd": "Know the place? Add it to the map."
+  },
+  "landing": {
+    "hero": {
+      "headline": "Good food, warung prices.",
+      "body": "A free map of cheap warungs, street food and food courts in Bali, added by the people who eat there. No ads, no paid spots.",
+      "searchLabel": "Search places",
+      "searchPlaceholder": "Try babi guling, nasi campur or Ubud",
+      "search": "Search",
+      "nearMe": "Find food near me",
+      "browse": "Browse the map"
+    },
+    "stats": {
+      "places": "places",
+      "areas": "areas"
+    },
+    "areas": {
+      "title": "Start with an area",
+      "intro": "Each area page lists its cheapest and best-reviewed places."
+    },
+    "steps": {
+      "title": "How it works",
+      "one": {
+        "title": "Find a place",
+        "body": "Search, filter by price and cuisine, or let the map show what is near you."
+      },
+      "two": {
+        "title": "Check the price",
+        "body": "Every place shows a price range in rupiah and lists its dishes, before you walk in."
+      },
+      "three": {
+        "title": "Read and add",
+        "body": "Reviews come from people who ate there. Know a warung that is missing? Add it."
+      }
+    },
+    "ranking": {
+      "title": "Honest ranking, no paid spots",
+      "intro": "A new place starts near an average and earns its way up as reviews arrive. Move the slider to see it overtake an established one."
+    },
+    "prices": {
+      "title": "Four price ranges, readable from across the map"
+    },
+    "cta": {
+      "title": "Know a warung that is missing?",
+      "body": "Add it in a minute. Signing up is free, and the map needs no account to browse.",
+      "add": "Add a place",
+      "more": "More on how it works"
+    }
   },
   "signIn": {
     "headline": "Good food, warung prices.",

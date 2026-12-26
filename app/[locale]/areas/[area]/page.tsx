@@ -112,7 +112,7 @@ async function AreaLinks({ area }: { area: string }) {
   return (
     <div className="mt-8 flex flex-wrap gap-3">
       <Link
-        href={`/?area=${encodeURIComponent(area)}`}
+        href={`/map?area=${encodeURIComponent(area)}`}
         className={buttonStyles.primary}
       >
         {t("seeOnMap", { area })}

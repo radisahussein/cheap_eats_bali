@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const perArea = Map.groupBy(rows, (row) => row.area);
   const paths = [
     "",
+    "/map",
     "/about",
     "/privacy",
     // The same rule as the area page's noindex, so the sitemap never lists a page that asks not to be indexed.

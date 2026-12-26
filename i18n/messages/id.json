@@ -5,7 +5,7 @@
   },
   "shell": {
     "skipToContent": "Langsung ke konten",
-    "home": "Cheap Eats Bali, kembali ke peta",
+    "home": "Cheap Eats Bali, beranda",
     "sampleData": "Isinya masih data contoh untuk demo."
   },
   "nav": {
@@ -47,6 +47,53 @@
     "clearAllFilters": "Hapus semua filter",
     "noSearchBody": "Pencarian mencakup seluruh Bali. Coba salah satu ini:",
     "noSearchAdd": "Tahu tempatnya? Tambahkan ke peta."
+  },
+  "landing": {
+    "hero": {
+      "headline": "Makanan enak, harga warung.",
+      "body": "Peta gratis warung murah, jajanan kaki lima dan food court di Bali, ditambahkan oleh orang yang makan di sana. Tanpa iklan, tanpa tempat berbayar.",
+      "searchLabel": "Cari tempat",
+      "searchPlaceholder": "Coba babi guling, nasi campur atau Ubud",
+      "search": "Cari",
+      "nearMe": "Cari makanan di dekat saya",
+      "browse": "Lihat peta"
+    },
+    "stats": {
+      "places": "tempat",
+      "areas": "area"
+    },
+    "areas": {
+      "title": "Mulai dari satu area",
+      "intro": "Setiap halaman area memuat tempat termurah dan yang ulasannya terbaik."
+    },
+    "steps": {
+      "title": "Cara kerjanya",
+      "one": {
+        "title": "Temukan tempat",
+        "body": "Cari, saring menurut harga dan masakan, atau biarkan peta menunjukkan yang ada di dekat Anda."
+      },
+      "two": {
+        "title": "Cek harganya",
+        "body": "Setiap tempat menampilkan kisaran harga dalam rupiah dan daftar hidangannya, sebelum Anda masuk."
+      },
+      "three": {
+        "title": "Baca dan tambahkan",
+        "body": "Ulasan datang dari orang yang makan di sana. Tahu warung yang belum ada? Tambahkan."
+      }
+    },
+    "ranking": {
+      "title": "Peringkat yang jujur, tanpa tempat berbayar",
+      "intro": "Tempat baru mulai dari rata-rata dan naik seiring ulasan masuk. Geser untuk melihatnya menyalip tempat yang sudah mapan."
+    },
+    "prices": {
+      "title": "Empat kisaran harga, terbaca dari seberang peta"
+    },
+    "cta": {
+      "title": "Tahu warung yang belum ada?",
+      "body": "Tambahkan dalam semenit. Mendaftar gratis, dan peta bisa dilihat tanpa akun.",
+      "add": "Tambah tempat",
+      "more": "Selengkapnya tentang cara kerjanya"
+    }
   },
   "signIn": {
     "headline": "Makan enak, harga warung.",

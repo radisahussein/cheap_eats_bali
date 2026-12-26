@@ -35,7 +35,7 @@ async function placesOnMap(page: Page) {
 test("the map shows every listed place, as a price pin or inside a cluster", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/map");
   const listed = Number(
     (await resultsHeading(page).innerText()).match(/^\d+/)?.[0],
   );
@@ -46,9 +46,9 @@ test("the map shows every listed place, as a price pin or inside a cluster", asy
 test("a price chip filters the map and the list, and the address keeps the filter", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/map");
   await chip(page, "<20K").click();
-  await expect(page).toHaveURL("/en?price=lt20k");
+  await expect(page).toHaveURL("/en/map?price=lt20k");
   // 14 of the 30 sample places cost under Rp20K a person.
   await expect(resultsHeading(page, "14 places in view")).toBeVisible();
   expect(await placesOnMap(page)).toBe(14);
@@ -61,7 +61,7 @@ test("a price chip filters the map and the list, and the address keeps the filte
 test("filters that match nothing say so, and removing one brings places back", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/map");
   await page.getByRole("button", { name: /^Filter/ }).click();
   const panel = page.getByRole("dialog", { name: "Filter" });
   await panel.getByRole("button", { name: "Street food" }).click();
@@ -69,32 +69,32 @@ test("filters that match nothing say so, and removing one brings places back", a
   await expect(panel).toBeHidden();
   await chip(page, "100K+").click();
 
-  await expect(page).toHaveURL("/en?price=gt100k&cat=street_food");
+  await expect(page).toHaveURL("/en/map?price=gt100k&cat=street_food");
   await expect(page.getByText("No places match.")).toBeVisible();
   await page
     .getByRole("button", { name: "Remove filter: Street food" })
     .click();
-  await expect(page).toHaveURL("/en?price=gt100k");
+  await expect(page).toHaveURL("/en/map?price=gt100k");
   await expect(resultsHeading(page, "2 places in view")).toBeVisible();
 });
 
 test("Clear all filters returns to the whole map", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/map");
   const everything = await resultsHeading(page).innerText();
-  await page.goto("/?price=gt100k&cat=street_food&min=4.5");
+  await page.goto("/map?price=gt100k&cat=street_food&min=4.5");
   await page.getByRole("button", { name: "Clear all filters" }).click();
-  await expect(page).toHaveURL("/en");
+  await expect(page).toHaveURL("/en/map");
   await expect(resultsHeading(page, everything)).toBeVisible();
 });
 
 test("searching by dish finds places across Bali, and clearing the search restores the map", async ({
   page,
 }, testInfo) => {
-  await page.goto("/");
+  await page.goto("/map");
   await page
     .getByRole("searchbox", { name: "Search places" })
     .fill("babi guling");
-  await expect(page).toHaveURL("/en?q=babi+guling");
+  await expect(page).toHaveURL("/en/map?q=babi+guling");
   // On phones the closed list's heading invites a tap that opens it.
   const found = "3 results for “babi guling”";
   await expect(
@@ -103,14 +103,14 @@ test("searching by dish finds places across Bali, and clearing the search restor
   expect(await placesOnMap(page)).toBe(3);
 
   await page.getByRole("button", { name: "Clear search" }).click();
-  await expect(page).toHaveURL("/en");
+  await expect(page).toHaveURL("/en/map");
   await expect(resultsHeading(page, /places in view$/)).toBeVisible();
 });
 
 test("a pin opens the place's preview, Back closes it, and View place opens its page", async ({
   page,
 }) => {
-  await page.goto("/?q=babi+guling");
+  await page.goto("/map?q=babi+guling");
   const pin = placePin(page, "Warung Babi Guling Bli Gede");
   const preview = page.getByRole("article", {
     name: "Warung Babi Guling Bli Gede",
@@ -121,7 +121,7 @@ test("a pin opens the place's preview, Back closes it, and View place opens its 
 
   await page.goBack();
   await expect(preview).toBeHidden();
-  await expect(page).toHaveURL("/en?q=babi+guling");
+  await expect(page).toHaveURL("/en/map?q=babi+guling");
 
   await pin.click();
   await preview.getByRole("link", { name: "View place" }).click();
@@ -137,7 +137,7 @@ test("a pin opens the place's preview, Back closes it, and View place opens its 
 test("keyboard users open a place from its pin, and Escape takes them back to it", async ({
   page,
 }) => {
-  await page.goto("/?q=babi+guling");
+  await page.goto("/map?q=babi+guling");
   const pin = placePin(page, "Warung Babi Guling Bli Gede");
   await pin.focus();
   await page.keyboard.press("Enter");
@@ -156,7 +156,7 @@ test("keyboard users open a place from its pin, and Escape takes them back to it
 test("the skip link leads to the list, whose rows open the same places", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/map");
   await page.getByRole("link", { name: "Skip to the list of places" }).focus();
   await page.keyboard.press("Enter");
   await expect(resultsHeading(page)).toBeFocused();
@@ -176,7 +176,7 @@ test("the skip link leads to the list, whose rows open the same places", async (
 
 test("first-time visitors see the opening once", async ({ page, context }) => {
   await context.clearCookies();
-  await page.goto("/");
+  await page.goto("/map");
   const opening = page.getByRole("region", {
     name: "Good food, warung prices.",
   });
@@ -198,7 +198,7 @@ test("Near me lists the nearest places first", async ({
 }, testInfo) => {
   await context.grantPermissions(["geolocation"]);
   await context.setGeolocation({ latitude: -8.6478, longitude: 115.1385 });
-  await page.goto("/");
+  await page.goto("/map");
   await page.getByRole("button", { name: "Show my location" }).click();
   await expect(
     page.getByText(
@@ -224,7 +224,7 @@ test("Near me outside Bali says so and keeps every place on the map", async ({
   await context.grantPermissions(["geolocation"]);
   // Central Jakarta.
   await context.setGeolocation({ latitude: -6.1754, longitude: 106.8272 });
-  await page.goto("/");
+  await page.goto("/map");
   await page.getByRole("button", { name: "Show my location" }).click();
   await expect(
     page.getByText("You're outside Bali, so the map shows all places."),
@@ -240,7 +240,7 @@ test("the map says it can't load when its tiles keep failing", async ({
   await page.route("https://tile.openstreetmap.org/**", (route) =>
     route.abort("internetdisconnected"),
   );
-  await page.goto("/");
+  await page.goto("/map");
   await expect(
     page.getByRole("status").filter({
       hasText: "The map can't load. Are you offline?",
@@ -254,15 +254,15 @@ test("the map says it can't load when its tiles keep failing", async ({
 test("a filter moves the map to show every place it keeps", async ({
   page,
 }) => {
-  await page.goto("/?q=bakso+gerobak");
+  await page.goto("/map?q=bakso+gerobak");
   // The pin stands alone only once the map has loaded and closed in on the search.
   await expect(placePin(page, "Bakso Gerobak Pak Darto")).toBeVisible();
   await page.getByRole("button", { name: "Clear search" }).click();
-  await expect(page).toHaveURL("/en");
+  await expect(page).toHaveURL("/en/map");
   await expect(resultsHeading(page, /^[0-9] places? in view$/)).toBeVisible();
 
   await chip(page, "100K+").click();
-  await expect(page).toHaveURL("/en?price=gt100k");
+  await expect(page).toHaveURL("/en/map?price=gt100k");
   await expect(resultsHeading(page, "2 places in view")).toBeVisible();
 });
 
@@ -274,7 +274,7 @@ test("sending a search from the phone's keyboard opens its results", async ({
     byProject(testInfo, true, false),
     "The list is always open on desktop.",
   );
-  await page.goto("/");
+  await page.goto("/map");
   const search = page.getByRole("searchbox", { name: "Search places" });
   await search.fill("babi guling");
   await search.press("Enter");
@@ -294,10 +294,10 @@ test("sending a search from the phone's keyboard opens its results", async ({
 test("a search that finds nothing offers cuisines to try instead", async ({
   page,
 }) => {
-  await page.goto("/?q=pizza");
+  await page.goto("/map?q=pizza");
   await expect(page.getByText("No “pizza”")).toHaveCount(0);
   await page.getByRole("button", { name: "Balinese", exact: true }).click();
-  await expect(page).toHaveURL("/en?cuisine=bali");
+  await expect(page).toHaveURL("/en/map?cuisine=bali");
   await expect(
     page.getByRole("searchbox", { name: "Search places" }),
   ).toHaveValue("");
@@ -324,7 +324,7 @@ test("on a phone the place page leads with its prices and links back to the map"
   expect(review).toBeLessThan(reactions);
 
   await page.getByRole("link", { name: "Map", exact: true }).click();
-  await expect(page).toHaveURL(`/en?place=${place.id}`);
+  await expect(page).toHaveURL(`/en/map?place=${place.id}`);
   await expect(page.getByRole("article", { name: place.name })).toBeVisible();
 });
 
@@ -389,7 +389,7 @@ test("on a phone the results sheet follows a finger up to open and down to peek"
     byProject(testInfo, true, false),
     "The list is always open on desktop.",
   );
-  await page.goto("/");
+  await page.goto("/map");
   const toggle = page.locator("#results-heading button");
   const sheet = page.locator("section", { has: toggle });
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -422,7 +422,7 @@ test("on a phone the results sheet follows a 200 px drag up from the peek one to
     byProject(testInfo, true, false),
     "The list is always open on desktop.",
   );
-  await page.goto("/");
+  await page.goto("/map");
   const toggle = page.locator("#results-heading button");
   const sheet = page.locator("section", { has: toggle });
   await settled(toggle);
@@ -442,7 +442,7 @@ test("on a phone the open place's sheet closes when dragged down", async ({
     "Desktops show the place above the list, with no sheet to drag.",
   );
   const place = seededPlace("Warung Nasi Sambal Kebun");
-  await page.goto(`/?place=${place.id}`);
+  await page.goto(`/map?place=${place.id}`);
   const preview = page.getByRole("article", { name: place.name });
   await settled(preview);
   const box = await preview.boundingBox();
@@ -452,5 +452,5 @@ test("on a phone the open place's sheet closes when dragged down", async ({
   await drag.slide(250);
   await drag.lift();
   await expect(preview).toHaveCount(0);
-  await expect(page).toHaveURL("/en");
+  await expect(page).toHaveURL("/en/map");
 });

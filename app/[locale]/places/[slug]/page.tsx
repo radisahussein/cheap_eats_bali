@@ -233,7 +233,7 @@ async function PlaceUnderReview() {
   ]);
   return (
     <StatusPage title={t("reviewTitle")} body={t("reviewBody")}>
-      <Link href="/" className={buttonStyles.primary}>
+      <Link href="/map" className={buttonStyles.primary}>
         {tStatus("backToMap")}
       </Link>
     </StatusPage>

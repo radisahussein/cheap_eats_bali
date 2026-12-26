@@ -58,7 +58,7 @@ export function PlaceFiltersProvider({ children }: { children: ReactNode }) {
         }
         const search = placeFiltersToSearch(next);
         // Replace, not push: Back leaves the map instead of stepping through every chip press.
-        router.replace(search ? `/?${search}` : "/", { scroll: false });
+        router.replace(search ? `/map?${search}` : "/map", { scroll: false });
       }),
     [router, setOptimistic, committed],
   );

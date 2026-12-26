@@ -16,11 +16,11 @@ async function openMenu(page: Page, name: string) {
   return page.getByRole("navigation", { name: "Menu" });
 }
 
-test("the home page shows the layout shell, the place count and the sample-data notice", async ({
+test("the map shows the layout shell, the place count and the sample-data notice", async ({
   page,
   isMobile,
 }) => {
-  await page.goto("/");
+  await page.goto("/map");
   await expect(
     page.getByRole("heading", { level: 1, name: "30 places in view" }),
   ).toBeVisible();
@@ -39,12 +39,12 @@ test("the language switch opens the same page at its /id address, which survives
   page,
   isMobile,
 }) => {
-  await page.goto("/");
+  await page.goto("/map");
   const scope = isMobile
     ? await openMenu(page, "Menu")
     : page.locator("header");
   await scope.getByRole("link", { name: "Bahasa Indonesia" }).click();
-  await expect(page).toHaveURL("/id");
+  await expect(page).toHaveURL("/id/map");
 
   const heading = page.getByRole("heading", {
     level: 1,
@@ -86,7 +86,7 @@ test("a member who opens the admin page is told it is for admins only", async ({
   await page
     .getByRole("link", { name: "Back to the map", exact: true })
     .click();
-  await expect(page).toHaveURL("/en");
+  await expect(page).toHaveURL("/en/map");
 });
 
 test("the menu lists Admin for admins, and signing out returns to signed-out state", async ({

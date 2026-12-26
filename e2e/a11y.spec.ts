@@ -31,12 +31,12 @@ const openTab = (name: RegExp) => async (page: Page) => {
 };
 
 const SCREENS: Screen[] = [
-  { name: "the opening on a first visit", path: "/", firstVisit: true },
-  { name: "the map", path: "/" },
-  { name: "the map's filter panel", path: "/", open: openDialog("Filter") },
+  { name: "the opening on a first visit", path: "/map", firstVisit: true },
+  { name: "the map", path: "/map" },
+  { name: "the map's filter panel", path: "/map", open: openDialog("Filter") },
   {
     name: "a place preview on the map",
-    path: `/?place=${place.id}`,
+    path: `/map?place=${place.id}`,
     open: (page) =>
       expect(page.getByRole("article", { name: place.name })).toBeVisible(),
   },

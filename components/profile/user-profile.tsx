@@ -150,7 +150,7 @@ async function ReviewsTab({
             ? t("ownNoReviews")
             : t("otherNoReviews", { username: profile.username })
         }
-        action={own ? { label: t("findPlace"), href: "/" } : undefined}
+        action={own ? { label: t("findPlace"), href: "/map" } : undefined}
       />
     );
   return (

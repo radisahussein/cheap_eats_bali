@@ -4,6 +4,7 @@ import {
   asc,
   avg,
   count,
+  countDistinct,
   desc,
   eq,
   gte,
@@ -154,4 +155,19 @@ export async function listAreas(): Promise<string[]> {
     .where(eq(places.status, "active"))
     .orderBy(asc(places.area));
   return rows.map((row) => row.area);
+}
+
+/** How many active places and areas the site lists, for the home page's headline numbers. */
+export async function getSiteCounts(): Promise<{
+  places: number;
+  areas: number;
+}> {
+  const [row] = await db
+    .select({
+      places: count(),
+      areas: countDistinct(places.area),
+    })
+    .from(places)
+    .where(eq(places.status, "active"));
+  return { places: row?.places ?? 0, areas: row?.areas ?? 0 };
 }

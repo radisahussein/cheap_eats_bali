@@ -31,7 +31,7 @@ export async function MapLink({
   return (
     <div className={className}>
       <Link
-        href={`/?place=${placeId}`}
+        href={`/map?place=${placeId}`}
         className="-ml-2 inline-flex h-11 items-center gap-1.5 rounded-sm px-2 text-sm font-semibold text-brand-text"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />

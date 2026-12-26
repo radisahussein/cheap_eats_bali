@@ -6,10 +6,11 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { PriceLadder } from "@/components/about/price-ladder";
 import { RankingDemo } from "@/components/about/ranking-demo";
 import { buttonStyles } from "@/components/ui/styles";
 import { Link } from "@/i18n/navigation";
-import { type Locale, PRICE_RANGES } from "@/lib/constants";
+import type { Locale } from "@/lib/constants";
 import { pageAlternates } from "@/lib/seo";
 
 const FEATURES = [
@@ -18,9 +19,6 @@ const FEATURES = [
   { key: "reviews", icon: MessageSquareText },
   { key: "languages", icon: Languages },
 ] as const;
-
-// Bar lengths read the price ladder's steps, not place counts: the page lists no data of its own.
-const LADDER_WIDTH = ["w-1/4", "w-2/4", "w-3/4", "w-full"] as const;
 
 export async function generateMetadata({
   params,
@@ -42,7 +40,6 @@ const sectionHeading =
 /** What the site is and how it ranks, drawn rather than described, with the way to start. */
 export default async function AboutPage() {
   const t = await getTranslations("about");
-  const places = await getTranslations("place");
   return (
     <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-16 lg:px-8">
       <section className="pt-10 pb-12 lg:pt-16">
@@ -51,7 +48,7 @@ export default async function AboutPage() {
         </h1>
         <p className="mt-5 max-w-[60ch] text-lg text-muted">{t("intro")}</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/" className={buttonStyles.primary}>
+          <Link href="/map" className={buttonStyles.primary}>
             {t("browse")}
           </Link>
           <Link href="/sign-up" className={buttonStyles.secondary}>
@@ -97,20 +94,7 @@ export default async function AboutPage() {
           {t("prices.title")}
         </h2>
         <p className="mt-3 mb-6 max-w-[65ch] text-muted">{t("prices.intro")}</p>
-        <ol className="space-y-3 rounded-lg border border-raised-border bg-surface-raised p-5 shadow-1">
-          {PRICE_RANGES.map((range, index) => (
-            <li key={range} className="flex items-center gap-4">
-              <span className="w-28 shrink-0 rounded-full border-[1.5px] border-brand px-3 py-1 text-center font-semibold text-brand-text text-sm">
-                {places(`priceShort.${range}`)}
-              </span>
-              <span
-                aria-hidden="true"
-                className={`h-3 rounded-full bg-brand ${LADDER_WIDTH[index]}`}
-              />
-              <span className="sr-only">{places(`priceFull.${range}`)}</span>
-            </li>
-          ))}
-        </ol>
+        <PriceLadder />
       </section>
 
       <section
@@ -127,7 +111,7 @@ export default async function AboutPage() {
           <Link href="/sign-up" className={buttonStyles.onBand}>
             {t("signUp")}
           </Link>
-          <Link href="/" className="text-center font-semibold underline">
+          <Link href="/map" className="text-center font-semibold underline">
             {t("browse")}
           </Link>
           <p className="text-center text-on-band-muted text-sm">

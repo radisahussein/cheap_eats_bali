@@ -1,6 +1,7 @@
 "use client";
 
 import type { Map as LeafletMap } from "leaflet";
+import { useSearchParams } from "next/navigation";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useToast } from "@/components/ui/toast";
 import type { MapPlace } from "@/lib/queries/places";
@@ -41,7 +42,17 @@ function useEscape(onEscape: () => void) {
   }, []);
 }
 
-/** The home screen: the map, the results list or sheet, the open place and the first-visit opening. */
+/** The home page's Find food near me opens the map with ?near, which asks for the location once. */
+function useNearOnArrival(locate: () => void) {
+  const asked = useSearchParams().has("near");
+  const latest = useRef(locate);
+  latest.current = locate;
+  useEffect(() => {
+    if (asked) latest.current();
+  }, [asked]);
+}
+
+/** The map screen: the map, the results list or sheet, the open place and the first-visit opening. */
 export function MapScreen(props: MapScreenProps) {
   const [map, setMap] = useState<LeafletMap | null>(null);
   const toast = useToast("top");
@@ -49,6 +60,7 @@ export function MapScreen(props: MapScreenProps) {
   const place = useOpenPlace(props.places);
   const opening = useOpening(props.firstVisit);
   const here = useLocate(map, toast.show);
+  useNearOnArrival(here.locate);
   const list = useSheetMode(props.places.length === 0, props.listFirst);
   const view = useSettledBounds();
   const sheetHeight = coverHeight(place, opening);

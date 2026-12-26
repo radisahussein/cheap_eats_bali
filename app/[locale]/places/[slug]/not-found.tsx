@@ -11,7 +11,7 @@ export default async function PlaceNotFound() {
   ]);
   return (
     <StatusPage title={t("notFoundTitle")} body={t("notFoundBody")}>
-      <Link href="/" className={buttonStyles.primary}>
+      <Link href="/map" className={buttonStyles.primary}>
         <MapIcon aria-hidden="true" />
         {tStatus("backToMap")}
       </Link>

@@ -27,7 +27,7 @@ for (const path of ["/", "/privacy", "/sign-in"]) {
 
 // The map and the pin step fill the screen, so the footer must show without any scrolling.
 test("the map's footer is on screen without scrolling", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/map");
   await expect(page.getByRole("contentinfo")).toBeInViewport({ ratio: 1 });
 });
 

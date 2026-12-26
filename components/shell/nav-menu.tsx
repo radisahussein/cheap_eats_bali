@@ -117,7 +117,7 @@ function MenuRows({
   const t = useTranslations("nav");
   return (
     <ul>
-      <NavLink href="/" icon={MapIcon} label={t("map")} />
+      <NavLink href="/map" icon={MapIcon} label={t("map")} />
       <NavLink href="/submit" icon={MapPinPlus} label={t("addPlace")} />
       <AreaLinks />
       {user ? (
@@ -133,7 +133,7 @@ function MenuRows({
         <span className="flex-1">{t("language")}</span>
         <LanguageSwitch tone="surface" />
       </li>
-      <NavLink href="/?intro" icon={Info} label={t("about")} />
+      <NavLink href="/map?intro" icon={Info} label={t("about")} />
       <NavLink href="/about" icon={BookOpen} label={t("aboutPage")} />
       <NavLink href="/privacy" icon={Lock} label={t("privacy")} />
       {user && <SignOutRow via={signOutVia} />}

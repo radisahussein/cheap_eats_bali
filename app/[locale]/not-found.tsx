@@ -8,7 +8,7 @@ export default async function NotFound() {
   const t = await getTranslations("status");
   return (
     <StatusPage title={t("notFoundTitle")} body={t("notFoundBody")}>
-      <Link href="/" className={buttonStyles.primary}>
+      <Link href="/map" className={buttonStyles.primary}>
         <MapIcon aria-hidden="true" />
         {t("backToMap")}
       </Link>
