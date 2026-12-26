@@ -156,9 +156,11 @@ test("saving a review sends review_added from the server for the place, never un
   });
   await form.getByRole("radio", { name: "4 stars" }).click();
   await form.getByRole("button", { name: "Post review" }).click();
-  await expect(page.getByRole("region", { name: /^Reviews/ })).toContainText(
-    "1",
-  );
+  // The seed's reviews plus the one just posted; the text never depends on the date.
+  const total = seed.reviews.filter((r) => r.placeId === target.id).length + 1;
+  await expect(
+    page.getByRole("region", { name: `Reviews ${total}` }),
+  ).toContainText("@putu_demo");
   const added = await eventNamed(
     page,
     "review_added",
